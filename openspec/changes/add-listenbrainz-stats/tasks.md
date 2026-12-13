@@ -1,0 +1,39 @@
+# Tasks
+
+## 1. Persistencia del nombre de usuario
+
+- [ ] 1.1 Crear `ListenBrainzConfigService` con clave nueva en `localStorage` y el username expuesto como signal (`setUsername`, `clearUsername`), siguiendo el patrón de `KodiConfigService`; verificar con spec zoneless (stub de `localStorage`, sin `zone.js/testing`) que persiste, cambia y borra el valor
+- [ ] 1.2 Añadir en la página de **Ajustes** un campo para editar y borrar el username de ListenBrainz; verificar que al guardar se refleja en el signal del servicio
+
+## 2. Capa de dominio (`domains/listenbrainz/domain/`)
+
+- [ ] 2.1 Definir entidades `Listen`, `StatEntry` (top de artistas/álbumes/grabaciones) y `ListeningActivity`, con sus factorías de mapeo; verificar con specs de factoría que un payload de ejemplo mapea los campos esperados
+- [ ] 2.2 Definir la interfaz de repositorio `ListenBrainzRepository` con solo métodos de lectura (`getListens`, `getTopArtists`, `getTopReleases`, `getTopRecordings`, `getListeningActivity`); verificar que la interfaz no declara ninguna operación de escritura
+
+## 3. Capa de infraestructura (`domains/listenbrainz/infrastructure/`)
+
+- [ ] 3.1 Implementar `ListenBrainzHttpRepository` con `HttpClient` contra `https://api.listenbrainz.org` (base `/1`), solo métodos GET; confirmar endpoints, tokens de `range` y nombres de campos contra la documentación oficial. Verificar con spec que usa `HttpTestingController`, que las URLs y parámetros son los esperados y que no se emite ninguna petición que no sea GET
+- [ ] 3.2 Implementar la paginación del historial por `max_ts` (siguiente página = ts de la escucha más antigua ya recibida); verificar con spec que la segunda llamada envía el `max_ts` correcto
+- [ ] 3.3 Mapear respuestas especiales a resultados de dominio: `204 No Content` de estadísticas → "sin datos todavía", 404/usuario sin datos → "inexistente o privado", error de red/429 → error reintetable; verificar con specs de `HttpTestingController` cada caso
+
+## 4. Capa de aplicación (`domains/listenbrainz/application/`)
+
+- [ ] 4.1 Crear un facade con estado basado en signals para el historial (lista acumulada, cargar más) y para las estadísticas (tops + actividad) con el rango seleccionado; verificar con spec zoneless que cambiar el username recarga y que "cargar más" no duplica escuchas
+- [ ] 4.2 Modelar el estado discriminado de vista (sin-username / inexistente-o-privado / sin-datos / error / ok) y el cambio de rango que recarga estadísticas; verificar con spec que cada respuesta del repositorio produce el estado correcto
+
+## 5. Capa de presentación (`domains/listenbrainz/presentation/`)
+
+- [ ] 5.1 Crear el componente contenedor de la sección ListenBrainz (standalone, OnPush, signals) con entrada inline del username cuando está vacío; verificar en navegador que sin username pide uno y que al guardarlo carga datos
+- [ ] 5.2 Crear la vista de historial (lista de escuchas con artista, título y fecha, y acción "cargar más"); verificar en navegador el orden descendente y la carga incremental
+- [ ] 5.3 Crear la vista de estadísticas (top de artistas, álbumes y grabaciones + actividad) con selector de rango semana/mes/año/todo; verificar en navegador que cambiar el rango recarga
+- [ ] 5.4 Implementar los estados vacío y de error (sin datos, inexistente/privado, fallo con reintento que conserva el username); verificar en navegador cada estado
+
+## 6. Navegación e integración
+
+- [ ] 6.1 Registrar la ruta `listenbrainz` (lazy) y añadir la entrada de menú "ListenBrainz" en el shell (`layout/`); verificar que la entrada navega a la sección
+- [ ] 6.2 Exponer el API público del dominio por su `index.ts`; verificar que la app compila importando solo desde el barrel del dominio
+
+## 7. Verificación global
+
+- [ ] 7.1 Pasar `npm run build`, `npm test` (suite completa, zoneless) y el empaquetado del add-on (`make package`); verificar que todo queda en verde y que el zip no incluye nada nuevo de escritura hacia ListenBrainz
+- [ ] 7.2 Revisión manual de solo-lectura: inspeccionar las peticiones de red de la sección y confirmar que todas son GET a `api.listenbrainz.org`, sin token ni cuerpo de envío
