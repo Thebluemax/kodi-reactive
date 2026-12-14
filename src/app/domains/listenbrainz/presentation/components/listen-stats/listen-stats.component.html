@@ -1,0 +1,93 @@
+<ion-segment [value]="range()" (ionChange)="onRangeChange($event)">
+  @for (option of rangeOptions; track option.value) {
+    <ion-segment-button [value]="option.value">
+      <ion-label>{{ option.label }}</ion-label>
+    </ion-segment-button>
+  }
+</ion-segment>
+
+@switch (view().status) {
+  @case ('loading') {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner name="crescent" />
+    </div>
+  }
+  @case ('ok') {
+    @if (view().stats; as stats) {
+      @if (stats.topArtists?.length) {
+        <ion-list>
+          <ion-list-header><ion-label>Top artistas</ion-label></ion-list-header>
+          @for (entry of stats.topArtists; track entry.name) {
+            <ion-item>
+              <ion-label>{{ entry.name }}</ion-label>
+              <ion-note slot="end">{{ entry.listenCount }}</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+      @if (stats.topReleases?.length) {
+        <ion-list>
+          <ion-list-header><ion-label>Top álbumes</ion-label></ion-list-header>
+          @for (entry of stats.topReleases; track entry.name) {
+            <ion-item>
+              <ion-label>
+                <h2>{{ entry.name }}</h2>
+                <p>{{ entry.artistName }}</p>
+              </ion-label>
+              <ion-note slot="end">{{ entry.listenCount }}</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+      @if (stats.topRecordings?.length) {
+        <ion-list>
+          <ion-list-header><ion-label>Top grabaciones</ion-label></ion-list-header>
+          @for (entry of stats.topRecordings; track entry.name) {
+            <ion-item>
+              <ion-label>
+                <h2>{{ entry.name }}</h2>
+                <p>{{ entry.artistName }}</p>
+              </ion-label>
+              <ion-note slot="end">{{ entry.listenCount }}</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+      @if (stats.activity?.length) {
+        <ion-list>
+          <ion-list-header><ion-label>Actividad de escucha</ion-label></ion-list-header>
+          @for (bucket of stats.activity; track bucket.label) {
+            <ion-item>
+              <ion-label>{{ bucket.label }}</ion-label>
+              <ion-note slot="end">{{ bucket.listenCount }}</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    }
+  }
+  @case ('empty') {
+    <app-empty-state
+      icon="bar-chart-outline"
+      message="ListenBrainz aún no ha calculado estas estadísticas"
+      hint="Vuelve a intentarlo más tarde."
+    />
+  }
+  @case ('not-found') {
+    <app-empty-state
+      icon="person-outline"
+      message="Usuario no encontrado o sin datos públicos"
+      hint="Revisa el nombre de usuario en Ajustes."
+    />
+  }
+  @case ('error') {
+    <app-empty-state
+      icon="cloud-offline-outline"
+      [error]="view().error"
+      (retry)="retry.emit()"
+    />
+  }
+}

@@ -32,6 +32,6 @@ Kodi conoce lo que el usuario reproduce, pero no ofrece una lectura de sus hábi
 - **Infraestructura nueva**: un repositorio/cliente HTTP que habla con `api.listenbrainz.org` vía `HttpClient` de Angular. Es la primera salida HTTP del proyecto hacia un servicio externo distinto de Kodi; no reutiliza el andamiaje JSON-RPC.
 - **Persistencia**: una clave nueva en `localStorage` para el username de ListenBrainz, expuesta por un servicio con signals (análogo a `KodiConfigService`). Se integra en la página de **Ajustes** existente para editarla.
 - **Navegación**: nueva ruta y entrada de menú "ListenBrainz" en el shell (`layout/`).
-- **Red**: peticiones salientes a `https://api.listenbrainz.org`. En producción el add-on corre dentro de Kodi; las llamadas van directas al dominio público por HTTPS (CORS lo permite la API pública de ListenBrainz).
+- **Red / CORS**: peticiones salientes a `https://api.listenbrainz.org`. ListenBrainz no envía cabeceras CORS, así que la base de la API es configurable: en desarrollo pasa por el proxy local `ops/proxy.js`, y en producción por una URL de proxy opcional en Ajustes (vacía = directa). Ver `design.md` D6.
 - **Privacidad**: solo se envía el username que el propio usuario introduce. No se transmite ningún otro dato del usuario ni de su biblioteca de Kodi.
 - **Sin dependencias nuevas de paquetes** previstas; usa `HttpClient`, signals y componentes standalone ya en uso.

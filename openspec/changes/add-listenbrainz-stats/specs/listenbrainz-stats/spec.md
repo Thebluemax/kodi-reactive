@@ -44,6 +44,21 @@ El sistema SHALL acceder a ListenBrainz únicamente mediante la API pública por
 - **THEN** el historial y las estadísticas de ListenBrainz siguen pudiéndose cargar
 - **AND** las peticiones no pasan por el canal JSON-RPC ni por el WebSocket de Kodi
 
+### Requirement: URL de proxy configurable
+
+Dado que ListenBrainz no envía cabeceras CORS, el sistema SHALL permitir configurar y persistir una URL de proxy opcional a través de la cual enrutar las lecturas. Cuando no haya proxy configurado, el sistema SHALL llamar directamente al valor por defecto del entorno.
+
+#### Scenario: Con proxy configurado
+
+- **WHEN** hay una URL de proxy guardada
+- **THEN** las peticiones a ListenBrainz se dirigen a esa URL
+- **AND** el cambio aplica sin recargar la aplicación
+
+#### Scenario: Sin proxy configurado
+
+- **WHEN** no hay URL de proxy guardada
+- **THEN** las peticiones usan la base por defecto del entorno
+
 ### Requirement: Ver el historial de escuchas
 
 El sistema SHALL mostrar el historial de escuchas recientes del usuario configurado, con al menos artista, título y marca de tiempo por escucha, y SHALL permitir cargar escuchas más antiguas de forma paginada.

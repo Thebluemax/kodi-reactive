@@ -23,6 +23,7 @@ import {
 import { ThemeService, ThemePreference } from '@shared/services/theme.service';
 import { KodiConfigService } from '@shared/services/kodi-config.service';
 import { NotificationService } from '@shared/services/notification.service';
+import { ListenBrainzConfigService } from '@domains/listenbrainz';
 import { LibraryFacade } from '@domains/library/application/library.facade';
 import {
   LibraryType,
@@ -65,6 +66,7 @@ export class SettingsPageComponent {
   readonly themeService = inject(ThemeService);
   readonly config = inject(KodiConfigService);
   readonly library = inject(LibraryFacade);
+  readonly listenBrainz = inject(ListenBrainzConfigService);
 
   private readonly alertController = inject(AlertController);
   private readonly notifications = inject(NotificationService);
@@ -105,6 +107,14 @@ export class SettingsPageComponent {
     if (!isNaN(port) && port > 0 && port <= 65535) {
       this.config.setWsPort(port);
     }
+  }
+
+  onListenBrainzUserChange(event: CustomEvent): void {
+    this.listenBrainz.setUsername((event.detail.value as string) ?? '');
+  }
+
+  onListenBrainzProxyChange(event: CustomEvent): void {
+    this.listenBrainz.setProxyUrl((event.detail.value as string) ?? '');
   }
 
   onScan(type: LibraryType): void {

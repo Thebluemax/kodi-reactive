@@ -35,6 +35,11 @@ export const LAYOUT_ROUTES: Routes = [
           ),
       },
       {
+        path: 'listenbrainz',
+        loadChildren: () =>
+          import('../domains/listenbrainz').then((m) => m.LISTENBRAINZ_ROUTES),
+      },
+      {
         path: 'settings',
         loadChildren: () =>
           import('../domains/settings/presentation/settings.routes').then(

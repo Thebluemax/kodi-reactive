@@ -1,0 +1,56 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>ListenBrainz</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (!facade.username()) {
+    <!-- Sin usuario: pedir uno en lugar de intentar cargar datos. -->
+    <ion-item>
+      <ion-icon slot="start" name="person-outline" />
+      <ion-input
+        label="Usuario de ListenBrainz"
+        labelPlacement="stacked"
+        placeholder="tu-usuario"
+        [value]="draftUsername()"
+        (ionInput)="onUsernameInput($event)"
+        (keyup.enter)="onSaveUsername()"
+      />
+      <ion-button slot="end" (click)="onSaveUsername()">Guardar</ion-button>
+    </ion-item>
+    <ion-note class="ion-padding-start">
+      Solo se consultan datos públicos. La aplicación nunca envía ni modifica tus escuchas.
+    </ion-note>
+  } @else {
+    <ion-item lines="none">
+      <ion-icon slot="start" name="person-circle-outline" />
+      <ion-label>{{ facade.username() }}</ion-label>
+      <ion-button slot="end" fill="clear" (click)="onChangeUser()">Cambiar</ion-button>
+    </ion-item>
+
+    <ion-segment [value]="tab()" (ionChange)="onTabChange($event)">
+      <ion-segment-button value="history">
+        <ion-label>Historial</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="stats">
+        <ion-label>Estadísticas</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    @if (tab() === 'history') {
+      <app-listen-history
+        [view]="facade.historyView()"
+        (loadMore)="facade.loadMore()"
+        (retry)="facade.retryHistory()"
+      />
+    } @else {
+      <app-listen-stats
+        [view]="facade.statsView()"
+        [range]="facade.range()"
+        (rangeChange)="onRangeChange($event)"
+        (retry)="facade.retryStats()"
+      />
+    }
+  }
+</ion-content>

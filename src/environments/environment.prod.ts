@@ -11,4 +11,8 @@ export const environment = {
   kodiHttpPort: 8080,
   apiPort: 8080,
   jsonrpcVersion: '2.0',
+  // PENDIENTE (CORS en producción): ListenBrainz no envía cabeceras CORS y en
+  // producción no hay proxy. Este valor directo solo funcionará si la llamada
+  // deja de estar sujeta a CORS; el mecanismo definitivo está por decidir.
+  listenBrainzApiUrl: 'https://api.listenbrainz.org/1',
 };

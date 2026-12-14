@@ -6,6 +6,11 @@ const http = require('http');
 const KODI_URL = process.env.KODI_URL || 'http://localhost:8080';
 const urlPath = `${KODI_URL.replace(/\/$/, '')}/jsonrpc`;
 
+// ListenBrainz no envia cabeceras CORS, asi que en desarrollo se reenvia aqui,
+// bajo el prefijo /listenbrainz, para anadirselas. Solo lectura (GET).
+const LISTENBRAINZ_URL = 'https://api.listenbrainz.org';
+const LISTENBRAINZ_PREFIX = '/listenbrainz';
+
 async function postData(url, data) {
   const response = await axios.post(url, data);
   return response;
@@ -23,6 +28,23 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
     res.end();
+    return;
+  }
+
+  // ── ListenBrainz: solo lectura, se reenvia el GET anadiendo CORS ──────────
+  if (req.url.startsWith(`${LISTENBRAINZ_PREFIX}/`)) {
+    const target = `${LISTENBRAINZ_URL}${req.url.slice(LISTENBRAINZ_PREFIX.length)}`;
+
+    try {
+      const response = await axios.get(target, { validateStatus: () => true });
+      res.statusCode = response.status;
+      // 204 (sin calcular todavia) viaja sin cuerpo.
+      res.end(response.status === 204 ? '' : JSON.stringify(response.data));
+    } catch (error) {
+      console.error('ListenBrainz error:', error.message);
+      res.statusCode = 502;
+      res.end(JSON.stringify({ error: error.message }));
+    }
     return;
   }
 
