@@ -41,8 +41,9 @@
 ## 9. Visualización de estadísticas (gráficos)
 
 - [x] 9.1 Registrar en el registro global de iconos (`src/icons.ts`) `statsChartOutline` (botón de la barra, antes invisible), `barChartOutline` y `personOutline` (estados vacíos de la sección); verificar que el botón de la barra muestra icono
-- [x] 9.2 Sustituir las listas de tops (artistas, álbumes, grabaciones) por gráficos de barras horizontales CSS puros (sin dependencia nueva, compatibles con el add-on estático): rango, nombre, subtítulo de artista y recuento, con ancho proporcional al máximo del grupo
-- [x] 9.3 Mostrar la actividad de escucha como gráfico de barras verticales con recuento y etiqueta por tramo
+- [x] 9.2 Mostrar los tops (artistas, álbumes, grabaciones) como gráficos de barras horizontales con Chart.js (componente reutilizable `BarChartComponent`, canvas, dibujado imperativo en un effect acorde con zoneless, registrando solo los módulos de barras); álbumes y grabaciones incluyen el artista en la etiqueta
+- [x] 9.3 Mostrar la actividad de escucha como gráfico de barras verticales con Chart.js
+- [x] 9.6 Añadir la dependencia `chart.js` y tomar los colores de las variables de tema de Ionic (claro/oscuro); tooltips con el número de escuchas
 - [x] 9.4 Etiquetar cada barra con `role="img"` y `aria-label` (nombre + escuchas) para accesibilidad
 - [ ] 9.5 Revisión manual en navegador: comprobar que el icono de la barra aparece y que los gráficos (tops y actividad) se ven y escalan bien en tema claro y oscuro
 
