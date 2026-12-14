@@ -13,60 +13,125 @@
     </div>
   }
   @case ('ok') {
-    @if (view().stats; as stats) {
-      @if (stats.topArtists?.length) {
-        <ion-list>
-          <ion-list-header><ion-label>Top artistas</ion-label></ion-list-header>
-          @for (entry of stats.topArtists; track entry.name) {
-            <ion-item>
-              <ion-label>{{ entry.name }}</ion-label>
-              <ion-note slot="end">{{ entry.listenCount }}</ion-note>
-            </ion-item>
+    @if (topArtists().length) {
+      <section class="lb-stat">
+        <h2 class="lb-stat__title">Top artistas</h2>
+        <div class="lb-bars">
+          @for (entry of topArtists(); track entry.name; let i = $index) {
+            <div
+              class="lb-bar"
+              role="img"
+              [attr.aria-label]="entry.name + ': ' + entry.listenCount + ' escuchas'"
+            >
+              <span class="lb-bar__rank">{{ i + 1 }}</span>
+              <div class="lb-bar__body">
+                <div class="lb-bar__head">
+                  <span class="lb-bar__name">{{ entry.name }}</span>
+                  <span class="lb-bar__count">{{ entry.listenCount }}</span>
+                </div>
+                <div class="lb-bar__track">
+                  <div
+                    class="lb-bar__fill"
+                    [style.width.%]="barPct(entry.listenCount, maxArtists())"
+                  ></div>
+                </div>
+              </div>
+            </div>
           }
-        </ion-list>
-      }
+        </div>
+      </section>
+    }
 
-      @if (stats.topReleases?.length) {
-        <ion-list>
-          <ion-list-header><ion-label>Top álbumes</ion-label></ion-list-header>
-          @for (entry of stats.topReleases; track entry.name) {
-            <ion-item>
-              <ion-label>
-                <h2>{{ entry.name }}</h2>
-                <p>{{ entry.artistName }}</p>
-              </ion-label>
-              <ion-note slot="end">{{ entry.listenCount }}</ion-note>
-            </ion-item>
+    @if (topReleases().length) {
+      <section class="lb-stat">
+        <h2 class="lb-stat__title">Top álbumes</h2>
+        <div class="lb-bars">
+          @for (entry of topReleases(); track entry.name; let i = $index) {
+            <div
+              class="lb-bar"
+              role="img"
+              [attr.aria-label]="
+                entry.name + ' de ' + entry.artistName + ': ' + entry.listenCount + ' escuchas'
+              "
+            >
+              <span class="lb-bar__rank">{{ i + 1 }}</span>
+              <div class="lb-bar__body">
+                <div class="lb-bar__head">
+                  <span class="lb-bar__name">
+                    {{ entry.name }}
+                    <small class="lb-bar__sub">{{ entry.artistName }}</small>
+                  </span>
+                  <span class="lb-bar__count">{{ entry.listenCount }}</span>
+                </div>
+                <div class="lb-bar__track">
+                  <div
+                    class="lb-bar__fill"
+                    [style.width.%]="barPct(entry.listenCount, maxReleases())"
+                  ></div>
+                </div>
+              </div>
+            </div>
           }
-        </ion-list>
-      }
+        </div>
+      </section>
+    }
 
-      @if (stats.topRecordings?.length) {
-        <ion-list>
-          <ion-list-header><ion-label>Top grabaciones</ion-label></ion-list-header>
-          @for (entry of stats.topRecordings; track entry.name) {
-            <ion-item>
-              <ion-label>
-                <h2>{{ entry.name }}</h2>
-                <p>{{ entry.artistName }}</p>
-              </ion-label>
-              <ion-note slot="end">{{ entry.listenCount }}</ion-note>
-            </ion-item>
+    @if (topRecordings().length) {
+      <section class="lb-stat">
+        <h2 class="lb-stat__title">Top grabaciones</h2>
+        <div class="lb-bars">
+          @for (entry of topRecordings(); track entry.name; let i = $index) {
+            <div
+              class="lb-bar"
+              role="img"
+              [attr.aria-label]="
+                entry.name + ' de ' + entry.artistName + ': ' + entry.listenCount + ' escuchas'
+              "
+            >
+              <span class="lb-bar__rank">{{ i + 1 }}</span>
+              <div class="lb-bar__body">
+                <div class="lb-bar__head">
+                  <span class="lb-bar__name">
+                    {{ entry.name }}
+                    <small class="lb-bar__sub">{{ entry.artistName }}</small>
+                  </span>
+                  <span class="lb-bar__count">{{ entry.listenCount }}</span>
+                </div>
+                <div class="lb-bar__track">
+                  <div
+                    class="lb-bar__fill"
+                    [style.width.%]="barPct(entry.listenCount, maxRecordings())"
+                  ></div>
+                </div>
+              </div>
+            </div>
           }
-        </ion-list>
-      }
+        </div>
+      </section>
+    }
 
-      @if (stats.activity?.length) {
-        <ion-list>
-          <ion-list-header><ion-label>Actividad de escucha</ion-label></ion-list-header>
-          @for (bucket of stats.activity; track bucket.label) {
-            <ion-item>
-              <ion-label>{{ bucket.label }}</ion-label>
-              <ion-note slot="end">{{ bucket.listenCount }}</ion-note>
-            </ion-item>
+    @if (activity().length) {
+      <section class="lb-stat">
+        <h2 class="lb-stat__title">Actividad de escucha</h2>
+        <div class="lb-activity">
+          @for (bucket of activity(); track bucket.label) {
+            <div
+              class="lb-activity__col"
+              role="img"
+              [attr.aria-label]="bucket.label + ': ' + bucket.listenCount + ' escuchas'"
+            >
+              <span class="lb-activity__count">{{ bucket.listenCount }}</span>
+              <div class="lb-activity__track">
+                <div
+                  class="lb-activity__fill"
+                  [style.height.%]="barPct(bucket.listenCount, maxActivity())"
+                ></div>
+              </div>
+              <span class="lb-activity__label">{{ bucket.label }}</span>
+            </div>
           }
-        </ion-list>
-      }
+        </div>
+      </section>
     }
   }
   @case ('empty') {
