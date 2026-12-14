@@ -23,10 +23,10 @@
 
 ## 5. Capa de presentación (`domains/listenbrainz/presentation/`)
 
-- [ ] 5.1 Crear el componente contenedor de la sección ListenBrainz (standalone, OnPush, signals) con entrada inline del username cuando está vacío; verificar en navegador que sin username pide uno y que al guardarlo carga datos
-- [ ] 5.2 Crear la vista de historial (lista de escuchas con artista, título y fecha, y acción "cargar más"); verificar en navegador el orden descendente y la carga incremental
-- [ ] 5.3 Crear la vista de estadísticas (top de artistas, álbumes y grabaciones + actividad) con selector de rango semana/mes/año/todo; verificar en navegador que cambiar el rango recarga
-- [ ] 5.4 Implementar los estados vacío y de error (sin datos, inexistente/privado, fallo con reintento que conserva el username); verificar en navegador cada estado
+- [x] 5.1 Crear el componente contenedor de la sección ListenBrainz (standalone, OnPush, signals) con entrada inline del username cuando está vacío; verificar en navegador que sin username pide uno y que al guardarlo carga datos
+- [x] 5.2 Crear la vista de historial (lista de escuchas con artista, título y fecha, y acción "cargar más"); verificar en navegador el orden descendente y la carga incremental
+- [x] 5.3 Crear la vista de estadísticas (top de artistas, álbumes y grabaciones + actividad) con selector de rango semana/mes/año/todo; verificar en navegador que cambiar el rango recarga
+- [x] 5.4 Implementar los estados vacío y de error (sin datos, inexistente/privado, fallo con reintento que conserva el username); verificar en navegador cada estado
 
 ## 6. Navegación e integración
 
@@ -45,9 +45,9 @@
 - [x] 9.3 Mostrar la actividad de escucha como gráfico de barras verticales con Chart.js
 - [x] 9.6 Añadir la dependencia `chart.js` y tomar los colores de las variables de tema de Ionic (claro/oscuro); tooltips con el número de escuchas
 - [x] 9.4 Etiquetar cada barra con `role="img"` y `aria-label` (nombre + escuchas) para accesibilidad
-- [ ] 9.5 Revisión manual en navegador: comprobar que el icono de la barra aparece y que los gráficos (tops y actividad) se ven y escalan bien en tema claro y oscuro
+- [x] 9.5 Revisión manual en navegador: comprobar que el icono de la barra aparece y que los gráficos (tops y actividad) se ven y escalan bien en tema claro y oscuro
 
 ## 7. Verificación global
 
 - [ ] 7.1 Pasar `npm run build`, `npm test` (suite completa, zoneless) y el empaquetado del add-on (`make package`); verificar que todo queda en verde y que el zip no incluye nada nuevo de escritura hacia ListenBrainz
-- [ ] 7.2 Revisión manual de solo-lectura: inspeccionar las peticiones de red de la sección y confirmar que todas son GET a `api.listenbrainz.org`, sin token ni cuerpo de envío
+- [x] 7.2 Revisión manual de solo-lectura: inspeccionar las peticiones de red de la sección y confirmar que todas son GET a `api.listenbrainz.org`, sin token ni cuerpo de envío
