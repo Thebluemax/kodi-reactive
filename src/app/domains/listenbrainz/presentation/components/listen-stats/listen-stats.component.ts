@@ -23,6 +23,7 @@ import {
   StatEntry,
   StatsRange
 } from '../../../domain/entities/stats.entity';
+import { BarChartComponent } from '../bar-chart/bar-chart.component';
 
 const RANGE_OPTIONS: ReadonlyArray<{ value: StatsRange; label: string }> = [
   { value: StatsRange.Week, label: 'Semana' },
@@ -30,13 +31,6 @@ const RANGE_OPTIONS: ReadonlyArray<{ value: StatsRange; label: string }> = [
   { value: StatsRange.Year, label: 'Año' },
   { value: StatsRange.AllTime, label: 'Todo' }
 ];
-
-function maxCount(items: ReadonlyArray<{ listenCount: number }> | null): number {
-  if (!items?.length) {
-    return 0;
-  }
-  return items.reduce((max, item) => Math.max(max, item.listenCount), 0);
-}
 
 @Component({
   selector: 'app-listen-stats',
@@ -46,7 +40,8 @@ function maxCount(items: ReadonlyArray<{ listenCount: number }> | null): number 
     IonSegmentButton,
     IonLabel,
     IonSpinner,
-    EmptyStateComponent
+    EmptyStateComponent,
+    BarChartComponent
   ],
   templateUrl: './listen-stats.component.html',
   styleUrl: './listen-stats.component.scss',
@@ -63,26 +58,41 @@ export class ListenStatsComponent {
 
   private readonly stats = computed(() => this.view().stats);
 
-  readonly topArtists = computed<StatEntry[]>(() => this.stats()?.topArtists ?? []);
-  readonly topReleases = computed<StatEntry[]>(() => this.stats()?.topReleases ?? []);
-  readonly topRecordings = computed<StatEntry[]>(
+  private readonly topArtists = computed<StatEntry[]>(
+    () => this.stats()?.topArtists ?? []
+  );
+  private readonly topReleases = computed<StatEntry[]>(
+    () => this.stats()?.topReleases ?? []
+  );
+  private readonly topRecordings = computed<StatEntry[]>(
     () => this.stats()?.topRecordings ?? []
   );
-  readonly activity = computed<ActivityBucket[]>(() => this.stats()?.activity ?? []);
+  private readonly activity = computed<ActivityBucket[]>(
+    () => this.stats()?.activity ?? []
+  );
 
-  readonly maxArtists = computed(() => maxCount(this.topArtists()));
-  readonly maxReleases = computed(() => maxCount(this.topReleases()));
-  readonly maxRecordings = computed(() => maxCount(this.topRecordings()));
-  readonly maxActivity = computed(() => maxCount(this.activity()));
+  // ── Series para los gráficos ───────────────────────────────────────────────
+  readonly artistLabels = computed(() => this.topArtists().map(e => e.name));
+  readonly artistValues = computed(() => this.topArtists().map(e => e.listenCount));
+  readonly hasArtists = computed(() => this.artistLabels().length > 0);
 
-  /** Porcentaje de llenado de una barra respecto al máximo del grupo. */
-  barPct(count: number, max: number): number {
-    if (max <= 0) {
-      return 0;
-    }
-    // Mínimo visible del 4% para que un valor pequeño no quede invisible.
-    return Math.max(4, Math.round((count / max) * 100));
-  }
+  readonly releaseLabels = computed(() =>
+    this.topReleases().map(e => (e.artistName ? `${e.name} · ${e.artistName}` : e.name))
+  );
+  readonly releaseValues = computed(() => this.topReleases().map(e => e.listenCount));
+  readonly hasReleases = computed(() => this.releaseLabels().length > 0);
+
+  readonly recordingLabels = computed(() =>
+    this.topRecordings().map(e => (e.artistName ? `${e.name} · ${e.artistName}` : e.name))
+  );
+  readonly recordingValues = computed(() =>
+    this.topRecordings().map(e => e.listenCount)
+  );
+  readonly hasRecordings = computed(() => this.recordingLabels().length > 0);
+
+  readonly activityLabels = computed(() => this.activity().map(b => b.label));
+  readonly activityValues = computed(() => this.activity().map(b => b.listenCount));
+  readonly hasActivity = computed(() => this.activityLabels().length > 0);
 
   onRangeChange(event: CustomEvent): void {
     this.rangeChange.emit(event.detail.value as StatsRange);
