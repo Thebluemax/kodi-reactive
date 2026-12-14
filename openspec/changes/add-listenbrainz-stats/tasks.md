@@ -38,6 +38,14 @@
 - [x] 8.1 Resolver la base de la API desde `environment.listenBrainzApiUrl` y añadir el prefijo `/listenbrainz` a `ops/proxy.js` (GET, añade CORS) para desarrollo; verificar que en desarrollo la sección carga datos con el proxy en marcha
 - [x] 8.2 Añadir en `ListenBrainzConfigService` una URL de proxy opcional persistida y un `baseUrl()` que la anteponga, con campo en Ajustes; verificar con spec que con proxy la base es `<proxy>/1` y sin proxy el valor del entorno
 
+## 9. Visualización de estadísticas (gráficos)
+
+- [x] 9.1 Registrar en el registro global de iconos (`src/icons.ts`) `statsChartOutline` (botón de la barra, antes invisible), `barChartOutline` y `personOutline` (estados vacíos de la sección); verificar que el botón de la barra muestra icono
+- [x] 9.2 Sustituir las listas de tops (artistas, álbumes, grabaciones) por gráficos de barras horizontales CSS puros (sin dependencia nueva, compatibles con el add-on estático): rango, nombre, subtítulo de artista y recuento, con ancho proporcional al máximo del grupo
+- [x] 9.3 Mostrar la actividad de escucha como gráfico de barras verticales con recuento y etiqueta por tramo
+- [x] 9.4 Etiquetar cada barra con `role="img"` y `aria-label` (nombre + escuchas) para accesibilidad
+- [ ] 9.5 Revisión manual en navegador: comprobar que el icono de la barra aparece y que los gráficos (tops y actividad) se ven y escalan bien en tema claro y oscuro
+
 ## 7. Verificación global
 
 - [ ] 7.1 Pasar `npm run build`, `npm test` (suite completa, zoneless) y el empaquetado del add-on (`make package`); verificar que todo queda en verde y que el zip no incluye nada nuevo de escritura hacia ListenBrainz
