@@ -78,6 +78,14 @@
         size="small"
         fill="clear"
         color="dark"
+        (click)="navigateTo('local-player')"
+      >
+        <ion-icon slot="icon-only" ios="headset-outline" md="headset-outline" />
+      </ion-button>
+      <ion-button
+        size="small"
+        fill="clear"
+        color="dark"
         (click)="themeService.toggleTheme()"
       >
         <ion-icon

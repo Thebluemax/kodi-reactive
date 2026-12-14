@@ -1,0 +1,42 @@
+.lp-now {
+  margin-bottom: 1rem;
+
+  &__title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  &__meta {
+    margin: 0.2rem 0 0.75rem;
+    color: var(--ion-color-medium);
+  }
+
+  &__error {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.lp-seek__time {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}
+
+.lp-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.lp-volume {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  ion-range {
+    flex: 1 1 auto;
+  }
+}

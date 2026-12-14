@@ -35,6 +35,11 @@ export const LAYOUT_ROUTES: Routes = [
           ),
       },
       {
+        path: 'local-player',
+        loadChildren: () =>
+          import('../domains/local-player').then((m) => m.LOCAL_PLAYER_ROUTES),
+      },
+      {
         path: 'settings',
         loadChildren: () =>
           import('../domains/settings/presentation/settings.routes').then(

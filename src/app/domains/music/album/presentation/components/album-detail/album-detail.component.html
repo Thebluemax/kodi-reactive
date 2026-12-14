@@ -24,6 +24,10 @@
           <ion-icon slot="start" name="duplicate-outline" />
           Agregar a cola
         </ion-button>
+        <ion-button fill="outline" (click)="onListenAlbumLocally()">
+          <ion-icon slot="start" name="headset-outline" />
+          Escuchar aquí
+        </ion-button>
         <ion-button fill="outline" (click)="onEdit()">
           <ion-icon slot="start" name="create" />
           Editar
@@ -58,6 +62,9 @@
               </ion-button>
               <ion-button (click)="onPlayTrack(track)">
                 <ion-icon slot="icon-only" size="small" name="play" />
+              </ion-button>
+              <ion-button (click)="onListenTrackLocally(track)">
+                <ion-icon slot="icon-only" size="small" name="headset-outline" />
               </ion-button>
             </ion-buttons>
           </ion-item>

@@ -17,6 +17,7 @@ import { VIDEO_GENRE_PROVIDERS } from '@domains/video/genre';
 import { FILE_PROVIDERS } from '@domains/files';
 import { REMOTE_PROVIDERS } from '@domains/remote';
 import { LIBRARY_PROVIDERS } from '@domains/library';
+import { LOCAL_PLAYER_PROVIDERS } from '@domains/local-player';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -37,6 +38,7 @@ export const appConfig: ApplicationConfig = {
     ...VIDEO_GENRE_PROVIDERS,
     ...FILE_PROVIDERS,
     ...REMOTE_PROVIDERS,
-    ...LIBRARY_PROVIDERS
+    ...LIBRARY_PROVIDERS,
+    ...LOCAL_PLAYER_PROVIDERS
   ]
 };

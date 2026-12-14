@@ -1,0 +1,101 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Reproductor local</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (facade.queue().length === 0) {
+    <app-empty-state
+      icon="headset-outline"
+      message="La cola del reproductor local está vacía"
+      hint="Añade un álbum o pistas desde la biblioteca para escucharlas aquí."
+    />
+  } @else {
+    @if (facade.currentItem(); as item) {
+      <section class="lp-now">
+        <h2 class="lp-now__title">{{ item.title }}</h2>
+        <p class="lp-now__meta">{{ artistLabel(item) }}{{ item.album ? ' · ' + item.album : '' }}</p>
+
+        @if (facade.state().status === Status.Error) {
+          <ion-note color="danger" class="lp-now__error">
+            {{ facade.state().error }}
+          </ion-note>
+        }
+
+        <ion-range
+          class="lp-seek"
+          [min]="0"
+          [max]="facade.state().duration || item.duration || 0"
+          [value]="facade.state().position"
+          [disabled]="isLoading()"
+          (ionChange)="onSeek($event)"
+        >
+          <span slot="start" class="lp-seek__time">
+            {{ floor(facade.state().position) | secondsToStr }}
+          </span>
+          <span slot="end" class="lp-seek__time">
+            {{ floor(facade.state().duration || item.duration) | secondsToStr }}
+          </span>
+        </ion-range>
+
+        <div class="lp-controls">
+          <ion-button fill="clear" color="dark" (click)="facade.previous()">
+            <ion-icon slot="icon-only" name="play-skip-back-outline" />
+          </ion-button>
+
+          <ion-button fill="clear" color="dark" size="large" (click)="facade.toggle()">
+            @if (isLoading()) {
+              <ion-spinner slot="icon-only" name="crescent" />
+            } @else {
+              <ion-icon slot="icon-only" [name]="isPlaying() ? 'pause' : 'play'" />
+            }
+          </ion-button>
+
+          <ion-button fill="clear" color="dark" (click)="facade.next()">
+            <ion-icon slot="icon-only" name="play-skip-forward-outline" />
+          </ion-button>
+        </div>
+
+        <div class="lp-volume">
+          <ion-icon name="volume-low" aria-hidden="true" />
+          <ion-range
+            [min]="0"
+            [max]="1"
+            [step]="0.01"
+            [value]="facade.state().volume"
+            (ionChange)="onVolume($event)"
+            aria-label="Volumen del reproductor local"
+          />
+          <ion-icon name="volume-high" aria-hidden="true" />
+        </div>
+      </section>
+    }
+
+    <ion-list>
+      @for (track of facade.queue(); track track.songId; let i = $index) {
+        <ion-item
+          button
+          [color]="i === facade.state().currentIndex ? 'light' : undefined"
+          (click)="facade.playAt(i)"
+        >
+          <ion-label>
+            <h3>{{ track.title }}</h3>
+            <p>{{ artistLabel(track) }}</p>
+          </ion-label>
+          @if (i === facade.state().currentIndex && isPlaying()) {
+            <ion-icon slot="end" name="volume-high" color="primary" aria-label="Sonando" />
+          }
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="medium"
+            (click)="facade.removeAt(i); $event.stopPropagation()"
+          >
+            <ion-icon slot="icon-only" name="close-outline" />
+          </ion-button>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>
