@@ -7,7 +7,7 @@ export const environment = {
   kodiHttpPort: 8081,
   apiPort: 8008,
   jsonrpcVersion: '2.0',
-  // ListenBrainz no envía cabeceras CORS, así que en desarrollo pasa por el
-  // mismo proxy local que Kodi (ops/proxy.js), bajo el prefijo /listenbrainz.
-  listenBrainzApiUrl: 'http://localhost:8008/listenbrainz/1',
+  // La API pública de ListenBrainz envía CORS (ACAO: *), así que se llama
+  // directamente, sin proxy.
+  listenBrainzApiUrl: 'https://api.listenbrainz.org/1',
 };

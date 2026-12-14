@@ -113,10 +113,6 @@ export class SettingsPageComponent {
     this.listenBrainz.setUsername((event.detail.value as string) ?? '');
   }
 
-  onListenBrainzProxyChange(event: CustomEvent): void {
-    this.listenBrainz.setProxyUrl((event.detail.value as string) ?? '');
-  }
-
   onScan(type: LibraryType): void {
     this.library.scan(type);
   }

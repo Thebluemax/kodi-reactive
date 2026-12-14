@@ -1,70 +1,43 @@
 // ==========================================================================
 // APPLICATION - ListenBrainz Config Service
 // ==========================================================================
-// Persiste lo que el usuario aporta: su nombre de usuario de ListenBrainz y,
-// opcionalmente, la URL de un proxy. Mismo patron que KodiConfigService:
-// valores en localStorage, expuestos como signals.
+// Persiste lo que el usuario aporta: su nombre de usuario de ListenBrainz.
+// Mismo patron que KodiConfigService: valor en localStorage, expuesto como
+// signal.
 //
-// ListenBrainz no envia cabeceras CORS y en produccion el add-on es estatico
-// (sin servidor que las anada), asi que quien quiera usar la seccion en
-// produccion apunta este proxy a un reenvio propio hacia api.listenbrainz.org.
-// Vacio = se llama directamente al valor del entorno.
+// La API publica de ListenBrainz envia cabeceras CORS (Access-Control-Allow-
+// Origin: *), asi que se llama directamente desde el navegador y no hace falta
+// proxy, ni en desarrollo ni en produccion.
 // ==========================================================================
 
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { environment } from 'src/environments/environment';
 
 const USERNAME_KEY = 'listenbrainz-username';
-const PROXY_KEY = 'listenbrainz-proxy-url';
 
 @Injectable({ providedIn: 'root' })
 export class ListenBrainzConfigService {
   /** Nombre de usuario guardado, o cadena vacia si no hay ninguno. */
   readonly username = signal<string>(this.load(USERNAME_KEY));
 
-  /** URL de proxy opcional; vacia = llamada directa. */
-  readonly proxyUrl = signal<string>(this.load(PROXY_KEY));
-
-  /**
-   * Raiz de la API que usa el repositorio. Con proxy, cuelga `/1` de el; sin
-   * proxy, el valor del entorno (en desarrollo, el proxy local ops/proxy.js).
-   */
-  readonly baseUrl = computed(() => {
-    const proxy = this.proxyUrl();
-    return proxy ? `${proxy.replace(/\/+$/, '')}/1` : environment.listenBrainzApiUrl;
-  });
+  /** Raiz de la API publica de ListenBrainz (valor del entorno). */
+  readonly baseUrl = (): string => environment.listenBrainzApiUrl;
 
   setUsername(username: string): void {
-    this.setOrClear(USERNAME_KEY, this.username, username);
-  }
-
-  clearUsername(): void {
-    this.clear(USERNAME_KEY, this.username);
-  }
-
-  setProxyUrl(url: string): void {
-    this.setOrClear(PROXY_KEY, this.proxyUrl, url);
-  }
-
-  clearProxyUrl(): void {
-    this.clear(PROXY_KEY, this.proxyUrl);
-  }
-
-  private setOrClear(key: string, target: ReturnType<typeof signal<string>>, value: string): void {
-    const trimmed = value.trim();
+    const trimmed = username.trim();
 
     if (!trimmed) {
-      this.clear(key, target);
+      this.clearUsername();
       return;
     }
 
-    target.set(trimmed);
-    localStorage.setItem(key, trimmed);
+    this.username.set(trimmed);
+    localStorage.setItem(USERNAME_KEY, trimmed);
   }
 
-  private clear(key: string, target: ReturnType<typeof signal<string>>): void {
-    target.set('');
-    localStorage.removeItem(key);
+  clearUsername(): void {
+    this.username.set('');
+    localStorage.removeItem(USERNAME_KEY);
   }
 
   private load(key: string): string {

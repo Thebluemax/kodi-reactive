@@ -150,21 +150,6 @@
         placeholder="tu-usuario"
       />
     </ion-item>
-
-    <ion-item>
-      <ion-icon slot="start" name="git-network-outline" />
-      <ion-label>
-        <h2>URL de proxy</h2>
-        <p>Opcional. Vacío = conexión directa. ListenBrainz no admite CORS, así que en producción hace falta un proxy propio</p>
-      </ion-label>
-      <ion-input
-        slot="end"
-        type="url"
-        [value]="listenBrainz.proxyUrl()"
-        (ionChange)="onListenBrainzProxyChange($event)"
-        placeholder="https://mi-proxy/…"
-      />
-    </ion-item>
   </ion-list>
 
 </ion-content>

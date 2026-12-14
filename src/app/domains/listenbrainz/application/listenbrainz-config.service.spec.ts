@@ -5,7 +5,6 @@ import { environment } from 'src/environments/environment';
 import { ListenBrainzConfigService } from './listenbrainz-config.service';
 
 const STORAGE_KEY = 'listenbrainz-username';
-const PROXY_KEY = 'listenbrainz-proxy-url';
 
 describe('ListenBrainzConfigService', () => {
   function create(): ListenBrainzConfigService {
@@ -17,12 +16,10 @@ describe('ListenBrainzConfigService', () => {
 
   beforeEach(() => {
     localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(PROXY_KEY);
   });
 
   afterEach(() => {
     localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(PROXY_KEY);
     TestBed.resetTestingModule();
   });
 
@@ -62,28 +59,7 @@ describe('ListenBrainzConfigService', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
-  describe('baseUrl / proxy', () => {
-    it('sin proxy usa el valor del entorno', () => {
-      expect(create().baseUrl()).toBe(environment.listenBrainzApiUrl);
-    });
-
-    it('con proxy cuelga /1 de la URL configurada (sin barra final doble)', () => {
-      const service = create();
-      service.setProxyUrl('https://mi-proxy.example/lb/');
-
-      expect(service.proxyUrl()).toBe('https://mi-proxy.example/lb/');
-      expect(service.baseUrl()).toBe('https://mi-proxy.example/lb/1');
-      expect(localStorage.getItem(PROXY_KEY)).toBe('https://mi-proxy.example/lb/');
-    });
-
-    it('borrar el proxy vuelve a la conexión directa', () => {
-      const service = create();
-      service.setProxyUrl('https://mi-proxy.example');
-      service.clearProxyUrl();
-
-      expect(service.proxyUrl()).toBe('');
-      expect(service.baseUrl()).toBe(environment.listenBrainzApiUrl);
-      expect(localStorage.getItem(PROXY_KEY)).toBeNull();
-    });
+  it('baseUrl es el valor del entorno (API directa, sin proxy)', () => {
+    expect(create().baseUrl()).toBe(environment.listenBrainzApiUrl);
   });
 });

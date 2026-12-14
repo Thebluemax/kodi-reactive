@@ -11,7 +11,6 @@ import {
   ListenBrainzHttpRepository,
   LISTENBRAINZ_API_URL
 } from './listenbrainz-http.repository';
-import { ListenBrainzConfigService } from '../../application/listenbrainz-config.service';
 import { StatsRange } from '../../domain/entities/stats.entity';
 import { StatEntry, ActivityBucket } from '../../domain/entities/stats.entity';
 import { Listen } from '../../domain/entities/listen.entity';
@@ -21,9 +20,6 @@ describe('ListenBrainzHttpRepository', () => {
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
-    // Sin proxy configurado: la base es el valor del entorno (LISTENBRAINZ_API_URL).
-    localStorage.removeItem('listenbrainz-proxy-url');
-
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
@@ -38,7 +34,6 @@ describe('ListenBrainzHttpRepository', () => {
 
   afterEach(() => {
     httpMock.verify();
-    localStorage.removeItem('listenbrainz-proxy-url');
     TestBed.resetTestingModule();
   });
 
@@ -137,12 +132,11 @@ describe('ListenBrainzHttpRepository', () => {
     });
   });
 
-  it('usa la URL de proxy cuando está configurada', () => {
-    TestBed.inject(ListenBrainzConfigService).setProxyUrl('https://mi-proxy.example/lb/');
+  it('llama directamente a la base de la API del entorno', () => {
     repository.getListens('alice').subscribe();
 
     const req = httpMock.expectOne(r =>
-      r.url === 'https://mi-proxy.example/lb/1/user/alice/listens'
+      r.url === `${LISTENBRAINZ_API_URL}/user/alice/listens`
     );
 
     expect(req.request.method).toBe('GET');

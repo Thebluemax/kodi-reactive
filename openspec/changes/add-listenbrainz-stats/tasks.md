@@ -33,10 +33,10 @@
 - [x] 6.1 Registrar la ruta `listenbrainz` (lazy) y añadir la entrada de menú "ListenBrainz" en el shell (`layout/`); verificar que la entrada navega a la sección
 - [x] 6.2 Exponer el API público del dominio por su `index.ts`; verificar que la app compila importando solo desde el barrel del dominio
 
-## 8. CORS y proxy (ListenBrainz no envía cabeceras CORS)
+## 8. CORS (llamada directa a la API pública)
 
-- [x] 8.1 Resolver la base de la API desde `environment.listenBrainzApiUrl` y añadir el prefijo `/listenbrainz` a `ops/proxy.js` (GET, añade CORS) para desarrollo; verificar que en desarrollo la sección carga datos con el proxy en marcha
-- [x] 8.2 Añadir en `ListenBrainzConfigService` una URL de proxy opcional persistida y un `baseUrl()` que la anteponga, con campo en Ajustes; verificar con spec que con proxy la base es `<proxy>/1` y sin proxy el valor del entorno
+- [x] 8.1 Comprobado en vivo que `api.listenbrainz.org` envía cabeceras CORS (`Access-Control-Allow-Origin: *`, métodos `OPTIONS, GET, HEAD`) en GET y en el preflight, también en los endpoints de estadísticas
+- [x] 8.2 Resolver la base de la API directamente desde `environment.listenBrainzApiUrl` = `https://api.listenbrainz.org/1` en todos los entornos; sin proxy, sin URL de proxy configurable ni campo en Ajustes; retirada la ruta `/listenbrainz` de `ops/proxy.js`; verificar con spec que el repositorio llama directo a la base del entorno
 
 ## 9. Visualización de estadísticas (gráficos)
 

@@ -51,18 +51,13 @@ El feed carga una página inicial y, al pedir más, repite la llamada con `max_t
 
 Un `ListenBrainzConfigService` (en el dominio o en `shared/`, a decidir al implementar) análogo a `KodiConfigService`: clave nueva en `localStorage`, valor expuesto como signal, con `setUsername`/`clearUsername`. La página de **Ajustes** gana un campo para editarlo; la sección ofrece además entrada inline cuando está vacío. El resto del dominio reacciona al signal del username (recarga al cambiar).
 
-### D6. CORS: base de API configurable con proxy opcional
+### D6. CORS: llamada directa a la API pública
 
-ListenBrainz **no envía cabeceras CORS** (comprobado en vivo: ni en GET ni en el preflight). El navegador bloquea la llamada desde cualquier origen web. Kodi no sufre esto porque el add-on lo sirve su propio webserver —mismo origen que el JSON-RPC—, pero ListenBrainz es otro origen y en producción el add-on es estático: no hay servidor que añada CORS.
+La API pública de ListenBrainz **envía cabeceras CORS** (comprobado en vivo: `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: OPTIONS, GET, HEAD`, también en el preflight y en los endpoints de estadísticas). Por tanto el navegador permite la llamada desde cualquier origen y no hace falta proxy.
 
-Decisión: la base de la API se resuelve en `ListenBrainzConfigService.baseUrl()`:
+Decisión: `environment.listenBrainzApiUrl = https://api.listenbrainz.org/1` en todos los entornos y `ListenBrainzConfigService.baseUrl()` devuelve ese valor. Sin proxy local, sin URL de proxy configurable y sin campo en Ajustes; retirada la ruta `/listenbrainz` de `ops/proxy.js`.
 
-- Si hay una **URL de proxy** configurada (nuevo ajuste, persistido en `localStorage`), se usa esa (`<proxy>/1`).
-- Si no, el valor de `environment.listenBrainzApiUrl`: en desarrollo apunta al proxy local `ops/proxy.js` (prefijo `/listenbrainz`, que añade CORS); en producción, directo a `https://api.listenbrainz.org/1`.
-
-Así la sección funciona en desarrollo sin configurar nada, y en producción quien quiera la activa apuntando el ajuste a un reenvío propio. Se mantiene la privacidad: el proxy lo controla el usuario, no un tercero.
-
-*Alternativas descartadas*: un add-on de servicio (Python) que haga de proxy —demasiado alcance, otro add-on y su empaquetado— y un proxy CORS público —dependencia de un tercero que ve el username—.
+*Nota histórica*: una versión anterior de este cambio enrutaba por un proxy (local en desarrollo, URL configurable en producción) porque en una comprobación previa la API no enviaba CORS. Al verificarlo de nuevo sí los envía, así que se simplificó a llamada directa.
 
 ### D5. Mapeo de estados y errores
 
@@ -70,7 +65,7 @@ La capa `application/` distingue cuatro situaciones que el spec exige separar: s
 
 ## Risks / Trade-offs
 
-- **CORS** → ListenBrainz no envía cabeceras CORS, así que no se puede llamar directa desde el navegador. Resuelto en D6: base de API configurable, proxy local en desarrollo y URL de proxy opcional para producción. Sin proxy en producción, la sección no carga datos y lo comunica con su estado de error.
+- **CORS** → la API pública de ListenBrainz envía cabeceras CORS (ACAO: *), así que se llama directa desde el navegador sin proxy (ver D6). Si en el futuro dejara de enviarlas, habría que reintroducir un reenvío con CORS.
 - **Detalles exactos de la API (campos y tokens de `range`)** → Se confirman contra la documentación oficial al implementar; el mapeo queda aislado en `infrastructure/`, así que un ajuste no toca `domain`, `application` ni `presentation`.
 - **Límite de peticiones (rate limit)** → ListenBrainz aplica rate limiting; cambiar de rango o paginar rápido podría toparse. Mitigación: no refrescar en bucle, cargar bajo demanda, y tratar el 429 dentro del estado de error con reintento.
 - **Datos privados** → Si el usuario tiene el perfil en privado, la API no devuelve datos; se trata como "inexistente o privado" (D5), sin exponerlo como fallo.
