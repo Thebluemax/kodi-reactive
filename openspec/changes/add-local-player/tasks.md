@@ -37,4 +37,4 @@
 ## 7. Verificación global
 
 - [x] 7.1 Pasar `npm run build` y `npm test` (suite completa, zoneless); verificar que todo queda en verde y que no se emite ninguna operación de escritura hacia Kodi
-- [ ] 7.2 Revisión manual en navegador: reproducir, encolar desde biblioteca, avance automático, anterior/siguiente, seek, volumen, controles del SO (MediaSession) y una pista en formato no soportado; confirmar que el reproductor de Kodi no se altera
+- [x] 7.2 Revisión manual en navegador: reproducir, encolar desde biblioteca, avance automático, anterior/siguiente, seek, volumen, controles del SO (MediaSession) y una pista en formato no soportado; confirmar que el reproductor de Kodi no se altera
