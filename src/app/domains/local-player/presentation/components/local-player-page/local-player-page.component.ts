@@ -10,16 +10,15 @@ import {
   IonContent,
   IonButton,
   IonIcon,
-  IonRange,
-  IonList,
-  IonItem,
-  IonLabel,
   IonNote,
-  IonSpinner
+  IonImg
 } from '@ionic/angular/standalone';
 
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { TransportBarComponent } from '@shared/components/transport-bar/transport-bar.component';
+import { SoundComponent } from '@domains/music/player';
 import { SecondsToStringPipe } from '@shared/pipes/seconds-to-string.pipe';
+import { AssetsPipe } from '@shared/pipes/assets.pipe';
 import { LocalPlayerFacade } from '../../../application/local-player.facade';
 import { TransportStatus } from '../../../domain/entities/playback-state.entity';
 import { QueueItemFactory } from '../../../domain/entities/queue-item.entity';
@@ -34,14 +33,13 @@ import { QueueItemFactory } from '../../../domain/entities/queue-item.entity';
     IonContent,
     IonButton,
     IonIcon,
-    IonRange,
-    IonList,
-    IonItem,
-    IonLabel,
     IonNote,
-    IonSpinner,
+    IonImg,
     EmptyStateComponent,
-    SecondsToStringPipe
+    TransportBarComponent,
+    SoundComponent,
+    SecondsToStringPipe,
+    AssetsPipe
   ],
   templateUrl: './local-player-page.component.html',
   styleUrl: './local-player-page.component.scss',
@@ -52,7 +50,6 @@ export class LocalPlayerPageComponent {
 
   readonly Status = TransportStatus;
   readonly artistLabel = QueueItemFactory.artistLabel;
-  readonly floor = Math.floor;
 
   readonly isPlaying = computed(
     () => this.facade.state().status === TransportStatus.Playing
@@ -60,12 +57,10 @@ export class LocalPlayerPageComponent {
   readonly isLoading = computed(
     () => this.facade.state().status === TransportStatus.Loading
   );
-
-  onSeek(event: CustomEvent): void {
-    this.facade.seek(Number(event.detail.value));
-  }
-
-  onVolume(event: CustomEvent): void {
-    this.facade.setVolume(Number(event.detail.value));
-  }
+  readonly totalDuration = computed(() =>
+    this.facade.queue().reduce((sum, track) => sum + track.duration, 0)
+  );
+  readonly canNext = computed(
+    () => this.facade.state().currentIndex + 1 < this.facade.queue().length
+  );
 }

@@ -29,6 +29,8 @@ export interface PlaybackState {
   readonly duration: number;
   /** Volumen en [0, 1]. */
   readonly volume: number;
+  /** Silenciado: el audio no suena, pero `volume` conserva el nivel a restaurar. */
+  readonly isMute: boolean;
   /** Mensaje de error de la pista actual, si `status === Error`. */
   readonly error: string | null;
 }
@@ -39,5 +41,6 @@ export const INITIAL_PLAYBACK_STATE: PlaybackState = {
   position: 0,
   duration: 0,
   volume: 1,
+  isMute: false,
   error: null
 };

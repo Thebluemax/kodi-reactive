@@ -59,6 +59,12 @@ Nuevo dominio `src/app/domains/local-player/`:
 
 Ruta lazy `local-player` y entrada de menú "Reproductor local" en `layout/`.
 
+### D7. Presentación: barra inferior propia y reutilización del volumen
+
+La vista del reproductor local presenta sus controles en una **barra inferior** con el mismo patrón visual que la `.control-nav` del shell (info de pista + transporte + volumen), en lugar de controles sueltos en el cuerpo; el cuerpo queda para la cabecera y la tabla de cola. Para no mostrar dos barras de transporte a la vez, en la ruta `/local-player` el shell **oculta la barra del reproductor de Kodi**, con el mismo mecanismo por ruta que ya usa para `/remote` (`isRemoteActive`).
+
+El control de volumen reutiliza `app-sound` de `music/player`. Para compartirlo entre el mando de Kodi y el reproductor local se **desacopla a presentacional**: deja de inyectar `ToggleMuteUseCase` y emite `muteToggle` por output (cada contenedor lo cablea a su acción), y acepta la escala por input (0–1 local, 0–100 Kodi) para que el icono funcione en ambos. El reproductor local gana **silenciar** en su facade/motor (guardar y restaurar el volumen previo), sin tocar el volumen de Kodi. El transporte sigue con el `app-transport-bar` presentacional ya existente.
+
 ## Risks / Trade-offs
 
 - **Formatos no reproducibles** → el navegador no decodifica todo (ALAC/DSD y otros). Mitigación (D3): detección por `canPlayType`/evento `error`, estado de pista no reproducible y salto a la siguiente; se documenta que no hay transcodificación.

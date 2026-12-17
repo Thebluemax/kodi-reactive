@@ -102,12 +102,12 @@
 </ion-header>
 
 <ion-content id="main-content" class="ion-padding">
-  <div class="canvas-player" [class.canvas-player--no-bar]="isRemoteActive()">
+  <div class="canvas-player" [class.canvas-player--no-bar]="hidePlaybackBar()">
     <div class="flex-div">
       <ion-router-outlet />
     </div>
 
-    @if (!isRemoteActive()) {
+    @if (!hidePlaybackBar()) {
       <div class="control-nav">
         <div
           class="control-nav__bg"
@@ -151,6 +151,7 @@
             [volume]="playBackFacade.volume()"
             [isMute]="playBackFacade.isMute()"
             (volumeChange)="updateVolume($event)"
+            (muteToggle)="toggleMute()"
           />
         </div>
       </div>

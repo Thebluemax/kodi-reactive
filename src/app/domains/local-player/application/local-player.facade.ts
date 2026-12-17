@@ -91,6 +91,29 @@ export class LocalPlayerFacade {
     this.mediaSession.clear();
   }
 
+  /**
+   * Baraja la cola (Fisher-Yates) conservando la pista que suena y su índice.
+   * No interrumpe la reproducción en curso.
+   */
+  shuffle(): void {
+    const queue = this._queue();
+    if (queue.length < 2) {
+      return;
+    }
+
+    const current = this.currentItem();
+    const shuffled = [...queue];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    this._queue.set(shuffled);
+    if (current) {
+      this.patch({ currentIndex: shuffled.indexOf(current) });
+    }
+  }
+
   /** Quita una pista de la cola por índice. */
   removeAt(index: number): void {
     const queue = this._queue();
@@ -205,8 +228,16 @@ export class LocalPlayerFacade {
 
   setVolume(volume: number): void {
     const clamped = Math.min(1, Math.max(0, volume));
+    // Mover el volumen reactiva el sonido: no tiene sentido seguir silenciado.
     this.engine.setVolume(clamped);
-    this.patch({ volume: clamped });
+    this.patch({ volume: clamped, isMute: false });
+  }
+
+  /** Silencia o restaura; `volume` conserva el nivel mientras está en silencio. */
+  toggleMute(): void {
+    const isMute = !this._state().isMute;
+    this.engine.setVolume(isMute ? 0 : this._state().volume);
+    this.patch({ isMute });
   }
 
   // ── Interno ───────────────────────────────────────────────────────────────

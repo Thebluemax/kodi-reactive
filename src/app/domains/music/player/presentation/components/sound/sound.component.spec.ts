@@ -1,23 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
-import { of } from 'rxjs';
 
 import { SoundComponent } from './sound.component';
-import { ToggleMuteUseCase } from '@domains/music/player';
 
 describe('SoundComponent', () => {
   let fixture: ComponentFixture<SoundComponent>;
   let component: SoundComponent;
-  let toggleMute: { execute: jasmine.Spy };
 
   beforeEach(async () => {
-    toggleMute = { execute: jasmine.createSpy('execute').and.returnValue(of(void 0)) };
-
     await TestBed.configureTestingModule({
       imports: [SoundComponent],
       providers: [
-        provideZonelessChangeDetection(),
-        { provide: ToggleMuteUseCase, useValue: toggleMute }
+        provideZonelessChangeDetection()
       ]
     }).compileComponents();
 
@@ -26,9 +20,10 @@ describe('SoundComponent', () => {
     fixture.detectChanges();
   });
 
-  function setInputs(volume: number, isMute = false): void {
+  function setInputs(volume: number, isMute = false, max = 100): void {
     fixture.componentRef.setInput('volume', volume);
     fixture.componentRef.setInput('isMute', isMute);
+    fixture.componentRef.setInput('max', max);
     fixture.detectChanges();
   }
 
@@ -71,10 +66,30 @@ describe('SoundComponent', () => {
     expect(emitted).toBe(65);
   });
 
-  it('silenciar llega a Kodi', () => {
+  it('silenciar emite al contenedor', () => {
+    let muted = false;
+    component.muteToggle.subscribe(() => (muted = true));
+
     component.muteVolume();
 
-    expect(toggleMute.execute).toHaveBeenCalledWith();
+    expect(muted).toBeTrue();
+  });
+
+  it('el icono respeta la escala local (0-1)', () => {
+    // Con max=1 la mitad es 0.5: por debajo es bajo, a partir de ahi alto.
+    setInputs(0.3, false, 1);
+    const below = component.volumeIcon();
+
+    setInputs(0.5, false, 1);
+
+    expect(below).toBe('volume-low');
+    expect(component.volumeIcon()).toBe('volume-high');
+  });
+
+  it('muestra el volumen como porcentaje sea cual sea la escala', () => {
+    setInputs(0.65, false, 1);
+
+    expect(component.volumePercent()).toBe(65);
   });
 
   describe('desplegable', () => {

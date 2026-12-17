@@ -164,6 +164,35 @@ describe('LocalPlayerFacade', () => {
     expect(facade.state().volume).toBe(1);
   });
 
+  it('silenciar lleva el motor a 0 y restaura el volumen al reactivar', () => {
+    setup();
+    facade.setVolume(0.6);
+
+    facade.toggleMute();
+
+    expect(facade.state().isMute).toBeTrue();
+    expect(engine.volume).toBe(0);
+    // El nivel guardado no se pierde.
+    expect(facade.state().volume).toBe(0.6);
+
+    facade.toggleMute();
+
+    expect(facade.state().isMute).toBeFalse();
+    expect(engine.volume).toBe(0.6);
+  });
+
+  it('mover el volumen mientras está silenciado lo reactiva', () => {
+    setup();
+    facade.toggleMute();
+
+    expect(facade.state().isMute).toBeTrue();
+
+    facade.setVolume(0.4);
+
+    expect(facade.state().isMute).toBeFalse();
+    expect(engine.volume).toBe(0.4);
+  });
+
   it('un error del motor marca error y salta a la siguiente', () => {
     setup();
     facade.enqueue([item({ songId: 1, file: '/a.mp3' }), item({ songId: 2, file: '/b.mp3' })]);
@@ -180,6 +209,37 @@ describe('LocalPlayerFacade', () => {
 
     expect(resolve).not.toHaveBeenCalled();
     expect(facade.state().status).toBe(TransportStatus.Error);
+  });
+
+  it('barajar reordena la cola y conserva el índice de la pista que suena', () => {
+    setup();
+    const tracks = Array.from({ length: 10 }, (_, i) =>
+      item({ songId: i + 1, file: `/t${i + 1}.mp3` })
+    );
+    facade.enqueue(tracks);
+    // Suena la primera (index 0) tras encolar.
+    const current = facade.currentItem()!;
+
+    expect(current).toBeTruthy();
+
+    facade.shuffle();
+
+    expect(facade.queue().length).toBe(10);
+    // Mismo conjunto de pistas, posiblemente otro orden.
+    expect(facade.queue().map(t => t.songId).sort((a, b) => a - b)).toEqual(
+      tracks.map(t => t.songId)
+    );
+    // currentIndex sigue apuntando a la pista que sonaba.
+    expect(facade.queue()[facade.state().currentIndex]).toBe(current);
+  });
+
+  it('barajar con menos de dos pistas no cambia la cola', () => {
+    setup();
+    facade.enqueue([item({ songId: 1, file: '/a.mp3' })]);
+    facade.shuffle();
+
+    expect(facade.queue().length).toBe(1);
+    expect(facade.state().currentIndex).toBe(0);
   });
 
   it('una pista que falla al resolver la URL se marca como error', () => {

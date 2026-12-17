@@ -9,6 +9,7 @@ Hoy toda la reproducción ocurre en Kodi: la app es un mando a distancia. A vece
 - Nueva sección **"Reproductor local"**: reproduce pistas de la biblioteca musical de Kodi en el navegador con `<audio>` HTML5, independiente del reproductor de Kodi.
 - Reutiliza el navegador de biblioteca musical existente (`domains/music/`) para elegir álbumes/artistas/pistas y **encolarlas** en el reproductor local.
 - Cola propia con controles play/pausa, anterior/siguiente, seek y volumen; integración con la **MediaSession API** (metadata y controles del SO/pantalla de bloqueo).
+- Presenta los controles en una **barra inferior** con el patrón visual de la barra del shell; en la ruta del reproductor local se oculta la barra del reproductor de Kodi para no mostrar dos a la vez. Reutiliza `app-sound` de `music/`, desacoplándolo a presentacional (sin cambiar el volumen de Kodi), e incorpora silenciar en el reproductor local.
 - Resuelve una URL HTTP reproducible por pista vía JSON-RPC `Files.PrepareDownload` sobre `Track.file`, colgada del webserver HTTP de Kodi (mismo patrón que `getDownloadUrl` del dominio `files`). Sin UPnP (el navegador no puede hacer SSDP/DLNA).
 - Gestiona **formatos no reproducibles** por el navegador (ALAC/DSD y otros): estado de error por pista y salto a la siguiente; sin transcodificación.
 - Nueva ruta y entrada de menú "Reproductor local" en el shell (`layout/`).
@@ -32,4 +33,5 @@ Hoy toda la reproducción ocurre en Kodi: la app es un mando a distancia. A vece
 - **Red**: peticiones de audio al webserver HTTP de Kodi. En producción, mismo origen (el add-on lo sirve Kodi); en desarrollo, por `ops/proxy.js`.
 - **Navegación**: nueva ruta lazy + entrada de menú en `layout/`.
 - **Sin dependencias nuevas de paquetes**: `<audio>`, MediaSession, signals y componentes standalone ya en uso.
+- **Toca ligeramente**: `layout/` (ocultar la barra de Kodi por ruta) y `music/player` (`app-sound` pasa a presentacional, mismo comportamiento para Kodi).
 - **No toca**: el canal WebSocket ni el reproductor/cola de Kodi; son dos reproductores distintos.

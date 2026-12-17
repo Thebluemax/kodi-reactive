@@ -50,7 +50,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
   readonly globalSearch = inject(GlobalSearchService);
   readonly themeService = inject(ThemeService);
 
-  readonly isRemoteActive = signal(false);
+  /**
+   * Oculta la barra de reproduccion de Kodi (`.control-nav`) en las rutas que
+   * tienen su propia barra: el mando (`/remote`) y el reproductor local
+   * (`/local-player`). Asi no se ven dos barras de transporte a la vez.
+   */
+  readonly hidePlaybackBar = signal(false);
 
   private readonly assetsPipe = inject(AssetsPipe);
 
@@ -79,7 +84,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.library.connect();
 
     // Detect initial route
-    this.isRemoteActive.set(this.router.url.startsWith('/remote'));
+    this.hidePlaybackBar.set(this.shouldHideBar(this.router.url));
 
     // Listen for route changes
     this.router.events
@@ -88,7 +93,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(event => {
-        this.isRemoteActive.set(event.urlAfterRedirects.startsWith('/remote'));
+        this.hidePlaybackBar.set(this.shouldHideBar(event.urlAfterRedirects));
       });
   }
 
@@ -101,6 +106,16 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   navigateTo(section: string): void {
     this.router.navigate([`/${section}`]);
+  }
+
+  /** Rutas con barra de transporte propia, donde se oculta la de Kodi. */
+  private shouldHideBar(url: string): boolean {
+    return url.startsWith('/remote') || url.startsWith('/local-player');
+  }
+
+  /** Silencia/reactiva el audio de Kodi (barra global). */
+  toggleMute(): void {
+    this.playBackFacade.toggleMute();
   }
 
   updateVolume(event: number): void {

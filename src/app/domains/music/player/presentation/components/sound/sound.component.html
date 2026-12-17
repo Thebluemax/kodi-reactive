@@ -28,11 +28,11 @@
             [value]="volume()"
             (ionChange)="setVolume($event)"
             [min]="0"
-            [max]="100"
+            [max]="max()"
           />
         </div>
 
-        <span class="volume-value">{{ volume() }}</span>
+        <span class="volume-value">{{ volumePercent() }}</span>
       </div>
     </div>
 

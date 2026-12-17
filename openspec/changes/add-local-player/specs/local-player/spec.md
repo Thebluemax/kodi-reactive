@@ -44,7 +44,7 @@ El sistema SHALL mantener una cola de pistas a la que el usuario puede añadir p
 
 ### Requirement: Controles de transporte y posición
 
-El sistema SHALL ofrecer controles de play/pausa, anterior, siguiente, volumen y una barra de posición (seek) que refleje el tiempo transcurrido y la duración, y que permita saltar a una posición de la pista actual.
+El sistema SHALL ofrecer controles de play/pausa, anterior, siguiente, volumen (incluido silenciar) y una barra de posición (seek) que refleje el tiempo transcurrido y la duración, y que permita saltar a una posición de la pista actual.
 
 #### Scenario: Buscar dentro de la pista
 
@@ -55,6 +55,12 @@ El sistema SHALL ofrecer controles de play/pausa, anterior, siguiente, volumen y
 
 - **WHEN** el usuario cambia el volumen del reproductor local
 - **THEN** cambia el volumen del audio del navegador sin afectar al volumen de Kodi
+
+#### Scenario: Silenciar y restaurar
+
+- **WHEN** el usuario silencia el reproductor local y luego lo reactiva
+- **THEN** el audio del navegador se silencia y al reactivar vuelve al volumen anterior
+- **AND** el volumen de Kodi no cambia
 
 ### Requirement: Integración con los controles del sistema
 
