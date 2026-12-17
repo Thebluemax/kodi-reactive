@@ -52,6 +52,14 @@
           </ion-button>
           <ion-button
             fill="outline"
+            (click)="onListenArtistLocally()"
+            title="Escuchar aquí (reproductor local)"
+          >
+            <ion-icon slot="start" name="headset-outline" />
+            Escuchar aquí
+          </ion-button>
+          <ion-button
+            fill="outline"
             (click)="editRequested.emit(artist)"
             title="Editar artista"
           >
@@ -95,6 +103,17 @@
                       name="add"
                     />
                   </ion-button>
+                  <ion-button
+                    (click)="onListenAlbumLocally(album)"
+                    title="Escuchar el álbum aquí (reproductor local)"
+                  >
+                    <ion-icon
+                      slot="icon-only"
+                      color="dark"
+                      size="large"
+                      name="headset-outline"
+                    />
+                  </ion-button>
                 </ion-buttons>
               </div>
               <div class="tracks-holder">
@@ -123,6 +142,19 @@
                         title="Añadir a la cola"
                       >
                         <ion-icon slot="icon-only" color="dark" name="add" />
+                      </ion-button>
+                      <ion-button
+                        fill="clear"
+                        (click)="
+                          onListenTrackLocally(track); $event.stopPropagation()
+                        "
+                        title="Escuchar aquí (reproductor local)"
+                      >
+                        <ion-icon
+                          slot="icon-only"
+                          color="dark"
+                          name="headset-outline"
+                        />
                       </ion-button>
                     </ion-item>
                   }
