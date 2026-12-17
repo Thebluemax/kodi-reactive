@@ -118,15 +118,26 @@ $lp-bar-height: 90px;
   align-items: center;
   gap: 0.25rem;
   margin: 0.25rem 1rem;
-  padding: 0.15rem 0.35rem 0.15rem 0.7rem;
+  padding: 0.3rem 0.6rem 0.3rem 0.9rem;
   border-radius: 999px;
-  background: var(--ion-color-step-150, rgba(255, 255, 255, 0.08));
+  background: var(--ion-color-step-250, rgba(255, 255, 255, 0.12));
+  border: 1px solid var(--ion-color-step-350, rgba(255, 255, 255, 0.16));
 
   &__count {
     font-size: 0.8rem;
     color: var(--ion-color-medium);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+
+  // El boton de Ionic trae alto y padding propios que tapaban el padding de
+  // la pastilla: se aprieta para que el hueco alrededor se vea.
+  ion-button {
+    --padding-start: 4px;
+    --padding-end: 4px;
+    min-height: auto;
+    height: 1.5rem;
+    margin: 0;
   }
 }
 
