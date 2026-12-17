@@ -23,8 +23,8 @@
 ## 5. Capa de presentación (`domains/local-player/presentation/`)
 
 - [x] 5.1 Crear la **barra inferior** del reproductor local (standalone, OnPush, signals) con el patrón visual de la `.control-nav` del shell: info de pista (carátula/título/artista) + `app-transport-bar` (seek + anterior/play-pausa/siguiente con tiempo y duración) + volumen con `app-sound`; verificar en navegador la reproducción, el seek y el volumen
-- [ ] 5.2 Crear la vista de cola (lista ordenada, pista actual resaltada, reproducir una, quitar); verificar en navegador el avance y el salto manual
-- [ ] 5.3 Implementar el estado de error por pista (formato no reproducible, fallo de red) comunicándolo con claridad; verificar en navegador con una pista en formato no soportado
+- [x] 5.2 Crear la vista de cola (lista ordenada, pista actual resaltada, reproducir una, quitar); verificar en navegador el avance y el salto manual
+- [x] 5.3 Implementar el estado de error por pista (formato no reproducible, fallo de red) comunicándolo con claridad; verificar en navegador con una pista en formato no soportado
 - [ ] 5.4 Acción reutilizable "añadir al reproductor local" desde las vistas de álbum/artista/pista de `music/` (reutilizando sus casos de uso para obtener las pistas); verificar en navegador que encola desde la biblioteca
 - [x] 5.5 Ocultar la barra del reproductor de Kodi en la ruta `/local-player` (shell, mecanismo por ruta como `/remote`); verificar que no se muestran dos barras
 - [x] 5.6 Desacoplar `app-sound` a presentacional (output `muteToggle`, escala por input) y añadir silenciar en la facade/motor del reproductor local; verificar que el mando de Kodi sigue igual y que el local silencia/restaura
