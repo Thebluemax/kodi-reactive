@@ -11,21 +11,6 @@
   padding: 0 1rem;
 }
 
-// ── Cabecera de la lista ──────────────────────────────────────────────────
-.lp-head {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1rem;
-
-  &__meta {
-    margin-inline-start: auto;
-    font-size: 0.85rem;
-    color: var(--ion-color-medium);
-    font-variant-numeric: tabular-nums;
-  }
-}
-
 // ── Barra inferior "sonando ahora" ────────────────────────────────────────
 // Mismo patrón visual que la `.control-nav` del shell (info · transporte ·
 // volumen), fija al fondo. El shell oculta su barra de Kodi en esta ruta.
@@ -116,12 +101,32 @@ $lp-bar-height: 90px;
     margin-top: 0.25rem;
   }
 
-  // Sección 3: volumen
+  // Sección 3: acciones (barajar · volumen)
   &__extras {
     flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    gap: 0.25rem;
+  }
+}
+
+// ── Pastilla de cola en la cabecera ───────────────────────────────────────
+// Fondo suave a la derecha del título: nº de pistas + vaciar. Destaca.
+.lp-queue {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.25rem 1rem;
+  padding: 0.15rem 0.35rem 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--ion-color-step-150, rgba(255, 255, 255, 0.08));
+
+  &__count {
+    font-size: 0.8rem;
+    color: var(--ion-color-medium);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 }
 

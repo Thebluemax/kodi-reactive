@@ -9,6 +9,7 @@ import {
   IonTitle,
   IonContent,
   IonButton,
+  IonButtons,
   IonIcon,
   IonNote,
   IonImg
@@ -32,6 +33,7 @@ import { QueueItemFactory } from '../../../domain/entities/queue-item.entity';
     IonTitle,
     IonContent,
     IonButton,
+    IonButtons,
     IonIcon,
     IonNote,
     IonImg,

@@ -1,6 +1,26 @@
 <ion-header>
   <ion-toolbar>
     <ion-title>Reproductor local</ion-title>
+    @if (facade.queue().length) {
+      <ion-buttons slot="end">
+        <div class="lp-queue">
+          <span class="lp-queue__count">
+            {{ facade.queue().length }}
+            {{ facade.queue().length === 1 ? 'pista' : 'pistas' }}
+            · {{ totalDuration() | secondsToStr }}
+          </span>
+          <ion-button
+            fill="clear"
+            color="medium"
+            size="small"
+            (click)="facade.clear()"
+            aria-label="Vaciar la cola"
+          >
+            <ion-icon slot="icon-only" name="trash-outline" />
+          </ion-button>
+        </div>
+      </ion-buttons>
+    }
   </ion-toolbar>
 </ion-header>
 
@@ -14,33 +34,6 @@
       />
     </div>
   } @else {
-    <!-- Cabecera de la lista: play grande + acciones -->
-    <header class="lp-head">
-      <ion-button
-        fill="clear"
-        color="medium"
-        (click)="facade.shuffle()"
-        aria-label="Barajar la cola"
-      >
-        <ion-icon slot="icon-only" name="shuffle-outline" />
-      </ion-button>
-
-      <ion-button
-        fill="clear"
-        color="medium"
-        (click)="facade.clear()"
-        aria-label="Vaciar la cola"
-      >
-        <ion-icon slot="icon-only" name="trash-outline" />
-      </ion-button>
-
-      <span class="lp-head__meta">
-        {{ facade.queue().length }}
-        {{ facade.queue().length === 1 ? 'pista' : 'pistas' }}
-        · {{ totalDuration() | secondsToStr }}
-      </span>
-    </header>
-
     <!-- Tabla de pistas -->
     <div class="lp-table" role="list">
       <div class="lp-table__head" role="presentation">
@@ -146,6 +139,15 @@
     </div>
 
     <div class="lp-bar__extras">
+      <ion-button
+        fill="clear"
+        color="medium"
+        (click)="facade.shuffle()"
+        aria-label="Barajar la cola"
+      >
+        <ion-icon slot="icon-only" name="shuffle-outline" />
+      </ion-button>
+
       <app-sound
         [volume]="facade.state().volume"
         [isMute]="facade.state().isMute"
