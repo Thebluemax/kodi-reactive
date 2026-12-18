@@ -1,0 +1,46 @@
+@switch (view().status) {
+  @case ('loading') {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner name="crescent" />
+    </div>
+  }
+  @case ('ok') {
+    <ion-list>
+      @for (listen of view().listens; track listen.listenedAt) {
+        <ion-item>
+          <ion-label>
+            <h2>{{ listen.trackName || 'Pista desconocida' }}</h2>
+            <p>{{ listen.artistName }}{{ listen.releaseName ? ' — ' + listen.releaseName : '' }}</p>
+          </ion-label>
+          <ion-note slot="end">{{ listenedAtLabel(listen.listenedAt) }}</ion-note>
+        </ion-item>
+      }
+    </ion-list>
+
+    @if (view().canLoadMore) {
+      <ion-infinite-scroll (ionInfinite)="onInfinite($event)">
+        <ion-infinite-scroll-content loadingSpinner="crescent" />
+      </ion-infinite-scroll>
+    }
+  }
+  @case ('empty') {
+    <app-empty-state
+      icon="musical-notes-outline"
+      message="Este usuario aún no tiene escuchas"
+    />
+  }
+  @case ('not-found') {
+    <app-empty-state
+      icon="person-outline"
+      message="Usuario no encontrado o sin datos públicos"
+      hint="Revisa el nombre de usuario en Ajustes."
+    />
+  }
+  @case ('error') {
+    <app-empty-state
+      icon="cloud-offline-outline"
+      [error]="view().error"
+      (retry)="retry.emit()"
+    />
+  }
+}

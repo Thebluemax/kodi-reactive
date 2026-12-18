@@ -10,4 +10,5 @@ export const environment = {
   kodiHttpPort: 8080,
   apiPort: 8008,
   jsonrpcVersion: '2.0',
+  listenBrainzApiUrl: 'https://api.listenbrainz.org/1',
 };

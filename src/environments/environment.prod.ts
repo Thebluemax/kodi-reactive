@@ -11,4 +11,7 @@ export const environment = {
   kodiHttpPort: 8080,
   apiPort: 8080,
   jsonrpcVersion: '2.0',
+  // La API pública de ListenBrainz envía CORS (ACAO: *), así que el add-on la
+  // llama directamente desde el navegador, sin proxy.
+  listenBrainzApiUrl: 'https://api.listenbrainz.org/1',
 };

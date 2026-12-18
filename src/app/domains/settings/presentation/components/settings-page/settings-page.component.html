@@ -130,4 +130,26 @@
     </ion-item>
   </ion-list>
 
+  <!-- ── ListenBrainz ──────────────────────────────────────────────────── -->
+  <ion-list>
+    <ion-list-header>
+      <ion-label>ListenBrainz</ion-label>
+    </ion-list-header>
+
+    <ion-item>
+      <ion-icon slot="start" name="stats-chart-outline" />
+      <ion-label>
+        <h2>Usuario</h2>
+        <p>Solo lectura de datos públicos; nunca se envían escuchas</p>
+      </ion-label>
+      <ion-input
+        slot="end"
+        type="text"
+        [value]="listenBrainz.username()"
+        (ionChange)="onListenBrainzUserChange($event)"
+        placeholder="tu-usuario"
+      />
+    </ion-item>
+  </ion-list>
+
 </ion-content>

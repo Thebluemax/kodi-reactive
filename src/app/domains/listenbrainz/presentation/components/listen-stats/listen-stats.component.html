@@ -1,0 +1,82 @@
+<ion-segment [value]="range()" (ionChange)="onRangeChange($event)">
+  @for (option of rangeOptions; track option.value) {
+    <ion-segment-button [value]="option.value">
+      <ion-label>{{ option.label }}</ion-label>
+    </ion-segment-button>
+  }
+</ion-segment>
+
+@switch (view().status) {
+  @case ('loading') {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner name="crescent" />
+    </div>
+  }
+  @case ('ok') {
+    @if (hasArtists()) {
+      <section class="lb-stat">
+        <h2 class="lb-stat__title">Top artistas</h2>
+        <app-bar-chart
+          [labels]="artistLabels()"
+          [values]="artistValues()"
+          aria="Top artistas por número de escuchas"
+        />
+      </section>
+    }
+
+    @if (hasReleases()) {
+      <section class="lb-stat">
+        <h2 class="lb-stat__title">Top álbumes</h2>
+        <app-bar-chart
+          [labels]="releaseLabels()"
+          [values]="releaseValues()"
+          aria="Top álbumes por número de escuchas"
+        />
+      </section>
+    }
+
+    @if (hasRecordings()) {
+      <section class="lb-stat">
+        <h2 class="lb-stat__title">Top grabaciones</h2>
+        <app-bar-chart
+          [labels]="recordingLabels()"
+          [values]="recordingValues()"
+          aria="Top grabaciones por número de escuchas"
+        />
+      </section>
+    }
+
+    @if (hasActivity()) {
+      <section class="lb-stat">
+        <h2 class="lb-stat__title">Actividad de escucha</h2>
+        <app-bar-chart
+          [labels]="activityLabels()"
+          [values]="activityValues()"
+          [horizontal]="false"
+          aria="Actividad de escucha por tramo"
+        />
+      </section>
+    }
+  }
+  @case ('empty') {
+    <app-empty-state
+      icon="bar-chart-outline"
+      message="ListenBrainz aún no ha calculado estas estadísticas"
+      hint="Vuelve a intentarlo más tarde."
+    />
+  }
+  @case ('not-found') {
+    <app-empty-state
+      icon="person-outline"
+      message="Usuario no encontrado o sin datos públicos"
+      hint="Revisa el nombre de usuario en Ajustes."
+    />
+  }
+  @case ('error') {
+    <app-empty-state
+      icon="cloud-offline-outline"
+      [error]="view().error"
+      (retry)="retry.emit()"
+    />
+  }
+}
