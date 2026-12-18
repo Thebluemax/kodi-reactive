@@ -25,6 +25,7 @@ import { ArrayToStringPipe } from '@shared/pipes/array-to-string.pipe';
 import { SecondsToStringPipe } from '@shared/pipes/seconds-to-string.pipe';
 import { AddAlbumToPlaylistUseCase } from '../../../application/use-cases/add-album-to-playlist.use-case';
 import { AddTrackToPlaylistUseCase, PlayTrackUseCase } from '@domains/music/track';
+import { LocalPlayerFacade, QueueItemFactory } from '@domains/local-player';
 import { MediaPathComponent } from '@shared/components/media-path/media-path.component';
 import { commonFolder, fileName, isSpreadAcrossFolders } from '@shared/utils/media-path';
 import { NotificationService } from '@shared/services/notification.service';
@@ -56,6 +57,7 @@ export class AlbumDetailComponent {
   private readonly addAlbumToPlaylistUseCase = inject(AddAlbumToPlaylistUseCase);
   private readonly addTrackToPlaylistUseCase = inject(AddTrackToPlaylistUseCase);
   private readonly playTrackUseCase = inject(PlayTrackUseCase);
+  private readonly localPlayer = inject(LocalPlayerFacade);
 
   // Inputs
   readonly album = input.required<Album>();
@@ -107,5 +109,26 @@ export class AlbumDetailComponent {
     this.addAlbumToPlaylistUseCase.execute(albumId, false).subscribe({
       error: () => void this.notifications.error('No se ha podido añadir el álbum a la cola')
     });
+  }
+
+  /** Encola el álbum en el reproductor local (navegador), no en Kodi. */
+  onListenAlbumLocally(): void {
+    const items = QueueItemFactory.fromTracks(this.tracks());
+    if (!items.length) {
+      void this.notifications.error('No hay pistas reproducibles en este álbum');
+      return;
+    }
+    this.localPlayer.enqueue(items);
+    void this.notifications.success('Álbum añadido al reproductor local');
+  }
+
+  /** Encola una pista en el reproductor local (navegador). */
+  onListenTrackLocally(track: Track): void {
+    if (!track.file) {
+      void this.notifications.error('Esta pista no se puede reproducir en el navegador');
+      return;
+    }
+    this.localPlayer.enqueue([QueueItemFactory.fromTrack(track)]);
+    void this.notifications.success('Pista añadida al reproductor local');
   }
 }

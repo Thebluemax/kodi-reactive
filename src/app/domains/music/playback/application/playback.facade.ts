@@ -1,6 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { CurrentTrack, PlayerState, PlayerWebSocketAdapter, SetVolumeUseCase, TogglePartyModeUseCase } from '@domains/music/player';
+import { CurrentTrack, PlayerState, PlayerWebSocketAdapter, SetVolumeUseCase, ToggleMuteUseCase, TogglePartyModeUseCase } from '@domains/music/player';
 import { GetPlaylistUseCase, PlaylistItem, PlaylistResult } from '@domains/music/playlist';
 import { startWith, switchMap } from 'rxjs';
 
@@ -10,6 +10,7 @@ import { startWith, switchMap } from 'rxjs';
 export class PlaybackFacade {
   private readonly wsAdapter = inject(PlayerWebSocketAdapter);
   private readonly setVolumeUseCase = inject(SetVolumeUseCase);
+  private readonly toggleMuteUseCase = inject(ToggleMuteUseCase);
   private readonly getPlaylistUseCase = inject(GetPlaylistUseCase);
   private readonly togglePartyModeUseCase = inject(TogglePartyModeUseCase);
   private playlist$ = this.wsAdapter.getPlaylistChangedStream()
@@ -56,6 +57,10 @@ export class PlaybackFacade {
 
   updateVolume(event: number): void {
     this.setVolumeUseCase.execute(event).subscribe();
+  }
+
+  toggleMute(): void {
+    this.toggleMuteUseCase.execute().subscribe();
   }
 
   togglePartyMode(): void {

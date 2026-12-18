@@ -1,0 +1,160 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Reproductor local</ion-title>
+    @if (facade.queue().length) {
+      <ion-buttons slot="end">
+        <div class="lp-queue">
+          <span class="lp-queue__count">
+            {{ facade.queue().length }}
+            {{ facade.queue().length === 1 ? 'pista' : 'pistas' }}
+            · {{ totalDuration() | secondsToStr }}
+          </span>
+          <ion-button
+            fill="clear"
+            color="medium"
+            size="small"
+            (click)="facade.clear()"
+            aria-label="Vaciar la cola"
+          >
+            <ion-icon slot="icon-only" name="trash-outline" />
+          </ion-button>
+        </div>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (facade.queue().length === 0) {
+    <div class="ion-padding">
+      <app-empty-state
+        icon="headset-outline"
+        message="La cola del reproductor local está vacía"
+        hint="Añade un álbum o pistas desde la biblioteca para escucharlas aquí."
+      />
+    </div>
+  } @else {
+    <!-- Tabla de pistas -->
+    <div class="lp-table" role="list">
+      <div class="lp-table__head" role="presentation">
+        <span class="lp-col-index">#</span>
+        <span class="lp-col-cover" aria-hidden="true"></span>
+        <span class="lp-col-title">Título</span>
+        <span class="lp-col-album">Álbum</span>
+        <span class="lp-col-time">
+          <ion-icon name="time-outline" aria-label="Duración" />
+        </span>
+        <span class="lp-col-actions" aria-hidden="true"></span>
+      </div>
+
+      @for (track of facade.queue(); track track.songId; let i = $index) {
+        <div
+          class="lp-row"
+          role="listitem"
+          [class.lp-row--active]="i === facade.state().currentIndex"
+          (click)="facade.playAt(i)"
+        >
+          <span class="lp-col-index">
+            @if (i === facade.state().currentIndex && isPlaying()) {
+              <ion-icon class="lp-row__eq" name="volume-high" color="primary" aria-label="Sonando" />
+            } @else {
+              <span class="lp-row__num">{{ i + 1 }}</span>
+              <ion-icon class="lp-row__play" name="play" aria-hidden="true" />
+            }
+          </span>
+
+          <span class="lp-col-cover">
+            @if (track.thumbnail) {
+              <ion-img class="lp-row__cover" [src]="track.thumbnail | assets" [alt]="track.album" />
+            } @else {
+              <span class="lp-row__cover lp-row__cover--empty">
+                <ion-icon name="musical-notes-outline" aria-hidden="true" />
+              </span>
+            }
+          </span>
+
+          <span class="lp-col-title">
+            <span class="lp-row__title">{{ track.title }}</span>
+            <span class="lp-row__artist">{{ artistLabel(track) }}</span>
+          </span>
+
+          <span class="lp-col-album">{{ track.album }}</span>
+
+          <span class="lp-col-time">{{ track.duration | secondsToStr }}</span>
+
+          <span class="lp-col-actions">
+            <ion-button
+              fill="clear"
+              color="medium"
+              size="small"
+              (click)="facade.removeAt(i); $event.stopPropagation()"
+              aria-label="Quitar de la cola"
+            >
+              <ion-icon slot="icon-only" name="close-outline" />
+            </ion-button>
+          </span>
+        </div>
+      }
+    </div>
+  }
+</ion-content>
+
+<!-- Barra inferior "sonando ahora": info + transporte + volumen, al estilo de
+     la barra del shell. En esta ruta el shell oculta la barra de Kodi. -->
+@if (facade.currentItem(); as item) {
+  <footer class="lp-bar">
+    <div class="lp-bar__info">
+      @if (item.thumbnail) {
+        <ion-img class="lp-bar__cover" [src]="item.thumbnail | assets" [alt]="item.album" />
+      } @else {
+        <span class="lp-bar__cover lp-bar__cover--empty">
+          <ion-icon name="musical-notes-outline" aria-hidden="true" />
+        </span>
+      }
+      <span class="lp-bar__meta">
+        <span class="lp-bar__title">{{ item.title }}</span>
+        <span class="lp-bar__artist">{{ artistLabel(item) }}</span>
+      </span>
+    </div>
+
+    <div class="lp-bar__transport">
+      <app-transport-bar
+        [isPlaying]="isPlaying()"
+        [isLoading]="isLoading()"
+        [position]="facade.state().position"
+        [duration]="facade.state().duration || item.duration"
+        [canPrevious]="true"
+        [canNext]="canNext()"
+        (playPause)="facade.toggle()"
+        (previous)="facade.previous()"
+        (next)="facade.next()"
+        (seek)="facade.seek($event)"
+      />
+
+      @if (facade.state().status === Status.Error) {
+        <ion-note color="danger" class="lp-bar__error">
+          {{ facade.state().error }}
+        </ion-note>
+      }
+    </div>
+
+    <div class="lp-bar__extras">
+      <ion-button
+        fill="clear"
+        color="medium"
+        (click)="facade.shuffle()"
+        aria-label="Barajar la cola"
+      >
+        <ion-icon slot="icon-only" name="shuffle-outline" />
+      </ion-button>
+
+      <app-sound
+        [volume]="facade.state().volume"
+        [isMute]="facade.state().isMute"
+        [max]="1"
+        (volumeChange)="facade.setVolume($event)"
+        (muteToggle)="facade.toggleMute()"
+      />
+    </div>
+  </footer>
+}
