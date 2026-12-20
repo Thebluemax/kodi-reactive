@@ -18,7 +18,7 @@
 
 ## 4. Tools de reproducción
 
-- [ ] 4.1 Implementar `mcp/src/tools/playback.ts` con tools de estado (`Player.GetActivePlayers`, `Player.GetItem`, `Player.GetProperties`, `Application.GetProperties`) y de transporte (play/pausa, stop, anterior, siguiente, volumen con `Application.SetVolume`), registradas en el server; verificar con test o con cliente MCP contra un Kodi/stub que el estado se devuelve estructurado y que cada orden emite el método JSON-RPC esperado
+- [x] 4.1 Implementar `mcp/src/tools/playback.ts` con tools de estado (`Player.GetActivePlayers`, `Player.GetItem`, `Player.GetProperties`, `Application.GetProperties`) y de transporte (play/pausa, stop, anterior, siguiente, volumen con `Application.SetVolume`), registradas en el server; verificar con test o con cliente MCP contra un Kodi/stub que el estado se devuelve estructurado y que cada orden emite el método JSON-RPC esperado
 
 ## 5. Tools de lectura de biblioteca
 

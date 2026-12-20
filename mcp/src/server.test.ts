@@ -63,7 +63,18 @@ test('con token válido: handshake MCP y tools/list responde con kodi_ping', asy
     await client.connect(transport);
     const { tools } = await client.listTools();
     const names = tools.map(t => t.name);
-    assert.deepEqual(names, ['kodi_ping']);
+    assert.ok(names.includes('kodi_ping'), 'kodi_ping presente');
+    for (const expected of [
+      'kodi_playback_status',
+      'kodi_play_pause',
+      'kodi_stop',
+      'kodi_next',
+      'kodi_previous',
+      'kodi_set_volume',
+      'kodi_set_mute'
+    ]) {
+      assert.ok(names.includes(expected), `${expected} presente`);
+    }
   } finally {
     await client.close();
     await server.close();

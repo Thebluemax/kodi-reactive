@@ -17,6 +17,8 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 
 import type { Config } from './config.js';
+import { KodiClient } from './kodi-client.js';
+import { registerPlaybackTools } from './tools/playback.js';
 
 /** Ruta del endpoint MCP. */
 export const MCP_ROUTE = '/mcp';
@@ -89,7 +91,7 @@ function requireToken(token: string): RequestHandler {
  * confirma que el servidor responde, y asegura que `tools/list` tiene algo que
  * devolver desde el primer momento.
  */
-export function createMcpServer(_config: Config): McpServer {
+export function createMcpServer(config: Config): McpServer {
   const server = new McpServer({
     name: 'kodi-reactive-mcp',
     version: '0.1.0'
@@ -105,6 +107,9 @@ export function createMcpServer(_config: Config): McpServer {
       content: [{ type: 'text', text: 'kodi-reactive-mcp OK' }]
     })
   );
+
+  const kodi = new KodiClient(config.kodi);
+  registerPlaybackTools(server, kodi);
 
   return server;
 }
