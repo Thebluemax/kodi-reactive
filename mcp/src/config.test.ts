@@ -114,3 +114,37 @@ test('token ausente no aborta el arranque', () => {
     loadConfig({ KODI_URL: 'http://kodi:8080/jsonrpc', MCP_TOKEN: 'secreto' })
   );
 });
+
+test('MCP_CORS_ORIGINS ausente: sin orígenes (CORS desactivado)', () => {
+  const config = loadConfig({
+    KODI_URL: 'http://kodi:8080/jsonrpc',
+    MCP_TOKEN: 'secreto'
+  });
+
+  assert.deepEqual(config.server.corsOrigins, []);
+});
+
+test('MCP_CORS_ORIGINS se lee y se normaliza', () => {
+  const config = loadConfig({
+    KODI_URL: 'http://kodi:8080/jsonrpc',
+    MCP_TOKEN: 'secreto',
+    MCP_CORS_ORIGINS: 'http://localhost:4200, HTTP://192.168.1.10:8080'
+  });
+
+  assert.deepEqual(config.server.corsOrigins, [
+    'http://localhost:4200',
+    'http://192.168.1.10:8080'
+  ]);
+});
+
+test('MCP_CORS_ORIGINS con * aborta el arranque nombrando la variable', () => {
+  assert.throws(
+    () =>
+      loadConfig({
+        KODI_URL: 'http://kodi:8080/jsonrpc',
+        MCP_TOKEN: 'secreto',
+        MCP_CORS_ORIGINS: '*'
+      }),
+    /MCP_CORS_ORIGINS/
+  );
+});
