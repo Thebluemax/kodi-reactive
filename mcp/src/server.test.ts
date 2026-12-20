@@ -48,7 +48,11 @@ function testConfig(): Config {
     kodi: { url: 'http://kodi.invalid:8080/jsonrpc' },
     // Puerto 0 = efímero; se construye el Config a mano para saltarse la
     // validación de puerto de loadConfig (que exige 1-65535).
-    server: { host: '127.0.0.1', port: 0, token: TOKEN }
+    server: { host: '127.0.0.1', port: 0, token: TOKEN },
+    listenBrainz: {
+      apiUrl: 'https://api.listenbrainz.invalid',
+      userAgent: 'kodi-reactive-mcp-test/0.0.0'
+    }
   };
 }
 
