@@ -1,0 +1,132 @@
+# Spec Delta
+
+## Purpose
+
+Exponer el control de Kodi (reproducción, lectura de biblioteca, cola, mando a distancia y mantenimiento) como herramientas (tools) invocables por agentes de IA a través del Model Context Protocol, con la conexión y las credenciales externalizadas y el endpoint protegido.
+
+## ADDED Requirements
+
+### Requirement: Exponer el control de Kodi como servidor MCP
+
+El sistema SHALL ofrecer un servidor MCP que publique un conjunto de tools con las que un agente puede controlar una instancia de Kodi. Cada tool SHALL declarar su esquema de entrada y SHALL devolver un resultado estructurado o un error legible. El servidor SHALL traducir cada invocación a una o más peticiones JSON-RPC a Kodi.
+
+#### Scenario: El agente descubre las tools disponibles
+
+- **WHEN** un cliente MCP se conecta al servidor y lista las tools
+- **THEN** el servidor devuelve las tools de reproducción, biblioteca, cola, mando y mantenimiento, cada una con nombre, descripción y esquema de entrada
+
+#### Scenario: Una invocación se traduce a JSON-RPC
+
+- **WHEN** el agente invoca una tool con argumentos válidos
+- **THEN** el servidor emite la petición JSON-RPC correspondiente a Kodi y devuelve el resultado al agente
+
+### Requirement: Transporte HTTP/SSE
+
+El sistema SHALL servir el protocolo MCP sobre HTTP con Server-Sent Events, de modo que un agente remoto pueda conectarse por red a un endpoint del servidor.
+
+#### Scenario: Un agente se conecta por el endpoint
+
+- **WHEN** un cliente MCP abre una conexión SSE contra el endpoint del servidor con un token válido
+- **THEN** se establece la sesión MCP y el agente puede listar e invocar tools
+
+### Requirement: Configuración y credenciales externalizadas
+
+El sistema SHALL tomar de variables de entorno la dirección y el puerto de Kodi, las credenciales de su auth básica, la dirección y el puerto de escucha del servidor MCP y el token del endpoint. El sistema NO SHALL contener credenciales ni direcciones embebidas en el código.
+
+#### Scenario: Arranque sin configuración obligatoria
+
+- **WHEN** el servidor arranca sin las variables de entorno obligatorias
+- **THEN** falla al arrancar con un mensaje que nombra las variables que faltan, en lugar de usar valores embebidos
+
+#### Scenario: Autenticación básica contra Kodi
+
+- **WHEN** Kodi exige auth básica y las credenciales están en el entorno
+- **THEN** el servidor las incluye en cada petición JSON-RPC
+
+### Requirement: Endpoint protegido y bind restringido
+
+Dado que el servidor controla la reproducción y la biblioteca de Kodi, el sistema SHALL escuchar por defecto solo en la interfaz de loopback (`127.0.0.1`) y SHALL exigir un token en cada conexión al endpoint MCP. El sistema SHALL rechazar las conexiones sin token válido.
+
+#### Scenario: Conexión sin token válido
+
+- **WHEN** un cliente intenta conectarse al endpoint MCP sin token o con un token incorrecto
+- **THEN** el servidor rechaza la conexión y no expone ninguna tool
+
+#### Scenario: Bind por defecto a loopback
+
+- **WHEN** el servidor arranca sin configurar explícitamente una dirección de escucha
+- **THEN** escucha solo en `127.0.0.1` y no es alcanzable desde otras máquinas
+
+### Requirement: Tools de reproducción
+
+El sistema SHALL ofrecer tools para consultar el estado de reproducción actual y para controlar el transporte: play/pausa, stop, anterior, siguiente y volumen (incluido silenciar). Las lecturas SHALL devolver el estado actual; las órdenes SHALL confirmar éxito o devolver el error de Kodi.
+
+#### Scenario: Consultar lo que suena
+
+- **WHEN** el agente invoca la tool de estado de reproducción
+- **THEN** el servidor devuelve el item actual y las propiedades del reproductor activo (o indica que no hay nada reproduciéndose)
+
+#### Scenario: Pausar la reproducción
+
+- **WHEN** el agente invoca la tool de play/pausa mientras algo suena
+- **THEN** el servidor ordena la pausa a Kodi y confirma el resultado
+
+#### Scenario: Cambiar el volumen
+
+- **WHEN** el agente invoca la tool de volumen con un valor válido
+- **THEN** el servidor fija ese volumen en Kodi y confirma el resultado
+
+### Requirement: Tools de lectura de biblioteca
+
+El sistema SHALL ofrecer tools para listar y buscar en la biblioteca de Kodi: álbumes, artistas, canciones y géneros de audio, y películas, series, temporadas y episodios de vídeo. Cada tool SHALL aceptar criterios de filtrado y paginación cuando Kodi los soporte y SHALL devolver los resultados de forma estructurada.
+
+#### Scenario: Buscar álbumes
+
+- **WHEN** el agente invoca la tool de álbumes con un criterio de búsqueda
+- **THEN** el servidor devuelve los álbumes que coinciden, con sus identificadores para usarlos en otras tools
+
+#### Scenario: Listar películas
+
+- **WHEN** el agente invoca la tool de películas con una página
+- **THEN** el servidor devuelve esa página de películas y el total disponible
+
+### Requirement: Tools de cola y reproducción de items
+
+El sistema SHALL ofrecer tools para reproducir un item de biblioteca directamente y para gestionar la playlist de Kodi: añadir items, vaciarla y quitar items. Las tools SHALL identificar los items por los identificadores devueltos por las tools de lectura de biblioteca.
+
+#### Scenario: Reproducir un álbum
+
+- **WHEN** el agente invoca la tool de reproducir con el identificador de un álbum
+- **THEN** el servidor ordena a Kodi abrir ese álbum y confirma el resultado
+
+#### Scenario: Encolar una canción
+
+- **WHEN** el agente invoca la tool de encolar con el identificador de una canción
+- **THEN** el servidor añade esa canción a la playlist de Kodi y confirma el resultado
+
+### Requirement: Tools de mando a distancia
+
+El sistema SHALL ofrecer tools que repliquen las acciones del mando a distancia de Kodi (navegación direccional, seleccionar, atrás, inicio, menú contextual, información). Estas peticiones SHALL dirigirse al canal del mando que Kodi espera.
+
+#### Scenario: Navegar con el mando
+
+- **WHEN** el agente invoca una tool de navegación (arriba, abajo, izquierda, derecha o seleccionar)
+- **THEN** el servidor emite la acción de `Input` correspondiente a Kodi y confirma el resultado
+
+### Requirement: Tools de mantenimiento de biblioteca
+
+El sistema SHALL ofrecer tools para escanear y limpiar la biblioteca de audio y de vídeo de Kodi.
+
+#### Scenario: Escanear la biblioteca de audio
+
+- **WHEN** el agente invoca la tool de escaneo de audio
+- **THEN** el servidor ordena a Kodi iniciar el escaneo de la biblioteca de audio y confirma el resultado
+
+### Requirement: Errores de Kodi legibles
+
+Dado que Kodi responde a los rechazos con HTTP 200 y el fallo dentro del cuerpo, el sistema SHALL detectar ese error y SHALL devolverlo al agente como un error de la tool con el mensaje y el código que dio Kodi, en lugar de darlo por correcto.
+
+#### Scenario: Kodi rechaza una petición
+
+- **WHEN** una tool emite una petición que Kodi rechaza
+- **THEN** el servidor devuelve un error de la tool que incluye el mensaje y el código de Kodi
