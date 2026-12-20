@@ -36,11 +36,11 @@
 
 ## 8. Tools de mantenimiento de biblioteca
 
-- [ ] 8.1 Implementar `mcp/src/tools/maintenance.ts` con tools de escaneo y limpieza de audio y vídeo (`AudioLibrary.Scan/Clean`, `VideoLibrary.Scan/Clean`); verificar que cada tool emite el método de mantenimiento esperado
+- [x] 8.1 Implementar `mcp/src/tools/maintenance.ts` con tools de escaneo y limpieza de audio y vídeo (`AudioLibrary.Scan/Clean`, `VideoLibrary.Scan/Clean`), exigiendo `confirm: true` para las limpiezas por ser la única operación que puede perder datos; verificar que cada tool emite el método de mantenimiento esperado, que limpiar sin confirmación no llega a Kodi y que el esquema que ve el agente marca `confirm` como obligatorio solo en las limpiezas
 
 ## 9. Documentación
 
-- [ ] 9.1 Crear `mcp/README.md` con variables de entorno, cómo arrancar el servidor y un ejemplo de configuración de cliente MCP (incluida la nota de seguridad: loopback por defecto, token, TLS por proxy si se expone en red); verificar que las variables y comandos documentados coinciden con los del código
+- [x] 9.1 Crear `mcp/README.md` con variables de entorno, cómo arrancar el servidor y un ejemplo de configuración de cliente MCP (incluida la nota de seguridad: loopback por defecto, token, TLS por proxy si se expone en red); verificar que las variables y comandos documentados coinciden con los del código
 
 ## 10. Verificación global
 
