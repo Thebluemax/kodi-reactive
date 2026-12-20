@@ -2,9 +2,9 @@
 
 ## 1. Scaffolding del paquete `mcp/`
 
-- [ ] 1.1 Crear `mcp/package.json` (ESM, `engines.node >=18`) con deps `@modelcontextprotocol/sdk`, `express`, `zod` y devDeps `typescript`, `@types/express`, `@types/node`; verificar que `npm install` en `mcp/` termina sin error
-- [ ] 1.2 Crear `mcp/tsconfig.json` que compile `mcp/src/**` e incluya por ruta relativa `../src/app/shared/enums/methods.ts` y `../src/app/shared/utils/kodi-envelope.ts`; verificar con un `src/index.ts` mínimo que importa `Methods` y `unwrapKodiResult` que `npm run build` en `mcp/` compila
-- [ ] 1.3 Añadir scripts `build` y `start` al `package.json` del paquete; verificar que `npm run build` genera salida y `npm start` arranca el binario (aunque aún no haga nada)
+- [x] 1.1 Crear `mcp/package.json` (ESM, `engines.node >=18`) con deps `@modelcontextprotocol/sdk`, `express`, `zod` y devDeps `typescript`, `@types/express`, `@types/node`; verificar que `npm install` en `mcp/` termina sin error
+- [x] 1.2 Crear `mcp/tsconfig.json` que compile `mcp/src/**` e incluya por ruta relativa `../src/app/shared/enums/methods.ts` y `../src/app/shared/utils/kodi-envelope.ts`; verificar con un `src/index.ts` mínimo que importa `Methods` y `unwrapKodiResult` que `npm run build` en `mcp/` compila
+- [x] 1.3 Añadir scripts `build` y `start` al `package.json` del paquete; verificar que `npm run build` genera salida y `npm start` arranca el binario (aunque aún no haga nada)
 
 ## 2. Cliente Kodi en Node + config por entorno
 

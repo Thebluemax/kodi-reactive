@@ -78,3 +78,7 @@ Thumbs.db
 
 # CodeGraph local index
 /.codegraph
+
+# MCP package (build output and deps)
+/mcp/dist
+/mcp/node_modules
