@@ -40,7 +40,7 @@
 
 ## 9. Documentación
 
-- [ ] 9.1 Crear `mcp/README.md` con variables de entorno, cómo arrancar el servidor y un ejemplo de configuración de cliente MCP (incluida la nota de seguridad: loopback por defecto, token, TLS por proxy si se expone en red); verificar que las variables y comandos documentados coinciden con los del código
+- [x] 9.1 Crear `mcp/README.md` con variables de entorno, cómo arrancar el servidor y un ejemplo de configuración de cliente MCP (incluida la nota de seguridad: loopback por defecto, token, TLS por proxy si se expone en red); verificar que las variables y comandos documentados coinciden con los del código
 
 ## 10. Verificación global
 
