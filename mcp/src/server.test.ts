@@ -80,7 +80,12 @@ test('con token válido: handshake MCP y tools/list responde con kodi_ping', asy
       'kodi_list_tvshows',
       'kodi_list_seasons',
       'kodi_list_episodes',
-      'kodi_list_video_genres'
+      'kodi_list_video_genres',
+      'kodi_play',
+      'kodi_play_songs',
+      'kodi_playlist_add',
+      'kodi_playlist_clear',
+      'kodi_playlist_remove'
     ]) {
       assert.ok(names.includes(expected), `${expected} presente`);
     }

@@ -27,8 +27,8 @@
 
 ## 6. Tools de cola y reproducción de items
 
-- [ ] 6.1 Implementar `mcp/src/tools/queue.ts` con tool de reproducir item por identificador (`Player.Open`); verificar que reproducir por `albumid`/`movieid` emite el `Player.Open` correcto
-- [ ] 6.2 Añadir a `queue.ts` las tools de playlist (`Playlist.Add`, `Playlist.Clear`, `Playlist.Remove`); verificar que encolar una canción emite el `Playlist.Add` esperado y que vaciar/quitar funcionan
+- [x] 6.1 Implementar `mcp/src/tools/queue.ts` con tool de reproducir item por identificador (`Player.Open`); verificar que reproducir por `albumid`/`movieid` emite el `Player.Open` correcto
+- [x] 6.2 Añadir a `queue.ts` las tools de playlist (`Playlist.Add`, `Playlist.Clear`, `Playlist.Remove`); verificar que encolar una canción emite el `Playlist.Add` esperado y que vaciar/quitar funcionan
 
 ## 7. Tools de mando a distancia
 
