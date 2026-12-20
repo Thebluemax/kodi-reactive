@@ -17,6 +17,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 
 import type { Config } from './config.js';
+import { corsMiddleware } from './cors.js';
 import { KodiClient } from './kodi-client.js';
 import { registerPlaybackTools } from './tools/playback.js';
 import { registerLibraryReadTools } from './tools/library-read.js';
@@ -140,6 +141,13 @@ export interface RunningServer {
  */
 export function startServer(config: Config): Promise<RunningServer> {
   const app = createMcpExpressApp({ host: config.server.host });
+
+  // CORS solo si el operador listó orígenes. Antes de las rutas, y por tanto de
+  // la autenticación: el preflight no lleva token y un 401 debe llevar CORS.
+  const corsOrigins = config.server.corsOrigins ?? [];
+  if (corsOrigins.length > 0) {
+    app.use(MCP_ROUTE, corsMiddleware(corsOrigins));
+  }
   const auth = requireToken(config.server.token);
 
   // Una sesión = un transporte + su McpServer, indexados por id de sesión.

@@ -7,6 +7,9 @@
 // Kodi y una cuenta de ListenBrainz.
 // ==========================================================================
 
+import cors from 'cors';
+import type { RequestHandler } from 'express';
+
 /** Variable de entorno con la lista de orígenes permitidos. */
 export const CORS_ORIGINS_ENV = 'MCP_CORS_ORIGINS';
 
@@ -70,4 +73,59 @@ export function parseCorsOrigins(raw: string | undefined): string[] {
     }
   }
   return [...origins];
+}
+
+/** Métodos que usa el transporte Streamable HTTP de MCP. */
+export const CORS_ALLOWED_METHODS = ['GET', 'POST', 'DELETE', 'OPTIONS'] as const;
+
+/**
+ * Cabeceras que un cliente MCP del navegador envía: el token, el cuerpo JSON y
+ * las del propio protocolo (sesión, versión y reanudación del flujo SSE).
+ */
+export const CORS_ALLOWED_HEADERS = [
+  'Authorization',
+  'Content-Type',
+  'Mcp-Session-Id',
+  'Mcp-Protocol-Version',
+  'Last-Event-ID'
+] as const;
+
+/**
+ * Cabeceras de respuesta que la página puede leer. Sin `Mcp-Session-Id`
+ * expuesta, el navegador la oculta y el cliente MCP no puede continuar la
+ * sesión que acaba de abrir.
+ */
+export const CORS_EXPOSED_HEADERS = ['Mcp-Session-Id'] as const;
+
+/** Segundos que el navegador puede recordar un preflight (evita repetirlo). */
+const PREFLIGHT_MAX_AGE_SECONDS = 600;
+
+/**
+ * Middleware de CORS para los orígenes dados. Debe montarse ANTES de la
+ * autenticación: el preflight no lleva token y un `401` también necesita las
+ * cabeceras para que la página pueda leerlo en lugar de ver un fallo de red.
+ *
+ * Para un origen no listado (o una petición sin cabecera `Origin`) no añade
+ * ninguna cabecera de CORS, ni siquiera en un preflight: no se autoriza el
+ * origen, ni los métodos, ni las cabeceras. Refleja el origen exacto, nunca `*`.
+ */
+export function corsMiddleware(origins: readonly string[]): RequestHandler {
+  const allowed = new Set(origins);
+
+  const handler = cors({
+    origin: (origin, callback) =>
+      callback(null, origin !== undefined && allowed.has(origin) ? origin : false),
+    methods: [...CORS_ALLOWED_METHODS],
+    allowedHeaders: [...CORS_ALLOWED_HEADERS],
+    exposedHeaders: [...CORS_EXPOSED_HEADERS],
+    maxAge: PREFLIGHT_MAX_AGE_SECONDS,
+    optionsSuccessStatus: 204
+  });
+
+  return (req, res, next) => {
+    // La respuesta depende del origen: una caché no debe servir la de un
+    // origen permitido a otro que no lo es. Va también en las no permitidas.
+    res.vary('Origin');
+    handler(req, res, next);
+  };
 }
