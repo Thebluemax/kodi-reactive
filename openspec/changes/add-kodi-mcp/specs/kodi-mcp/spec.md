@@ -124,16 +124,31 @@ El sistema SHALL ofrecer tools para escanear y limpiar la biblioteca de audio y 
 
 ### Requirement: Tools de favoritos
 
-El sistema SHALL ofrecer tools para listar los favoritos guardados en Kodi y para marcar como favorito lo que se está reproduciendo. Marcar un favorito SHALL guardar el título, la ruta y, si existe, la carátula del item actual. Si no hay nada reproduciéndose, o el item no tiene ruta, el sistema NO SHALL escribir ningún favorito y SHALL indicar el motivo.
+El sistema SHALL ofrecer tools para listar los favoritos guardados en Kodi, para marcar como favorito lo que se está reproduciendo y para quitarlo de favoritos. Marcar un favorito SHALL guardar el título, la ruta y, si existe, la carátula del item actual. Dado que Kodi alterna el estado de un favorito cada vez que se le ordena guardarlo, el sistema SHALL comprobar el estado actual antes de escribir, de modo que marcar un item que ya es favorito NO lo quite y quitar un item que no lo es NO lo añada, y SHALL verificar después que el cambio ocurrió, informando de un error si Kodi aceptó la orden sin aplicarla. Si no hay nada reproduciéndose, o el item no tiene ruta, el sistema NO SHALL escribir ningún favorito y SHALL indicar el motivo.
 
 #### Scenario: Marcar lo que suena como favorito
 
-- **WHEN** el agente invoca la tool de marcar favorito mientras suena una canción con ruta
+- **WHEN** el agente invoca la tool de marcar favorito mientras suena una canción con ruta que no es favorita
 - **THEN** el servidor guarda esa canción como favorito de Kodi con su título y su ruta y confirma el resultado
 
-#### Scenario: No hay nada que marcar
+#### Scenario: Marcar algo que ya es favorito
 
-- **WHEN** el agente invoca la tool de marcar favorito sin reproducción activa
+- **WHEN** el agente invoca la tool de marcar favorito y lo que suena ya es favorito
+- **THEN** el servidor no escribe nada, el favorito sigue guardado y se indica que ya lo era
+
+#### Scenario: Quitar de favoritos lo que suena
+
+- **WHEN** el agente invoca la tool de quitar favorito mientras suena un item que es favorito
+- **THEN** el servidor lo quita de los favoritos de Kodi y confirma el resultado
+
+#### Scenario: Quitar algo que no es favorito
+
+- **WHEN** el agente invoca la tool de quitar favorito y lo que suena no es favorito
+- **THEN** el servidor no escribe nada y se indica que no estaba en favoritos
+
+#### Scenario: No hay nada que marcar ni quitar
+
+- **WHEN** el agente invoca la tool de marcar o quitar favorito sin reproducción activa
 - **THEN** el servidor no escribe ningún favorito y responde que no hay nada reproduciéndose
 
 #### Scenario: Listar favoritos con ninguno guardado

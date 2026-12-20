@@ -1,10 +1,18 @@
 // ==========================================================================
 // kodi-reactive-mcp — Tools de favoritos (Favourites.*)
 // ==========================================================================
-// Listar los favoritos de Kodi y marcar como favorito lo que suena ahora.
-// Kodi no expone un RemoveFavourite por JSON-RPC, así que no hay tool de
-// borrado. La lógica vive en funciones puras sobre KodiClient (testables con
-// fetch falso); `registerFavouritesTools` las cablea al McpServer.
+// Listar los favoritos de Kodi, marcar como favorito lo que suena ahora y
+// quitarlo.
+//
+// OJO: `Favourites.AddFavourite` es un INTERRUPTOR. Kodi solo expone
+// AddFavourite y GetFavourites, pero llamar a AddFavourite con un item que ya
+// es favorito lo QUITA (comprobado contra un Kodi real). Por eso nunca se
+// llama a ciegas: antes se mira si el item ya está en la lista y después se
+// verifica que el cambio ocurrió. Así "marcar" no puede quitar por error y
+// "quitar" no puede añadir por error.
+//
+// La lógica vive en funciones puras sobre KodiClient (testables con fetch
+// falso); `registerFavouritesTools` las cablea al McpServer.
 // ==========================================================================
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -29,6 +37,11 @@ export interface Favourite {
   readonly thumbnail?: string;
 }
 
+/** Lo que suena ahora, listo para guardarse; o el motivo de que no se pueda. */
+type Current =
+  | { readonly ok: true; readonly title: string; readonly file: string; readonly thumbnail?: string }
+  | { readonly ok: false; readonly reason: string };
+
 /** Favoritos guardados, con su total. */
 export async function listFavourites(
   kodi: KodiClient
@@ -44,15 +57,24 @@ export async function listFavourites(
   return { items, total: res.limits?.total ?? items.length };
 }
 
+/** El favorito de tipo `media` que apunta a esa ruta, si existe. */
+async function findByPath(
+  kodi: KodiClient,
+  path: string
+): Promise<Favourite | undefined> {
+  const { items } = await listFavourites(kodi);
+  return items.find(f => f.type === 'media' && f.path === path);
+}
+
 /**
- * Marca como favorito lo que suena ahora. Sin reproductor activo, o si el item
- * no tiene ruta, avisa sin escribir nada: un favorito de tipo `media` sin ruta
- * no se podría reproducir.
+ * Item del reproductor activo. Sin reproductor, o si el item no tiene título
+ * o ruta, devuelve el motivo: un favorito `media` sin ruta no se podría
+ * reproducir.
  */
-export async function favouriteCurrent(kodi: KodiClient): Promise<string> {
+async function currentItem(kodi: KodiClient): Promise<Current> {
   const player = await getActivePlayer(kodi);
   if (!player) {
-    return 'No hay nada reproduciéndose en Kodi: no hay nada que marcar.';
+    return { ok: false, reason: 'No hay nada reproduciéndose en Kodi.' };
   }
 
   const { item } = await kodi.query<{ item?: PlayingItem }>('Player.GetItem', [
@@ -62,16 +84,75 @@ export async function favouriteCurrent(kodi: KodiClient): Promise<string> {
 
   const title = item?.title || item?.label;
   if (!item?.file || !title) {
-    return 'El item actual no tiene título o ruta: no se puede guardar como favorito.';
+    return { ok: false, reason: 'El item actual no tiene título o ruta.' };
+  }
+  return { ok: true, title, file: item.file, thumbnail: item.thumbnail };
+}
+
+/** Lanza el interruptor de Kodi con los datos de un favorito. */
+async function toggle(kodi: KodiClient, fav: Favourite): Promise<void> {
+  await kodi.command('Favourites.AddFavourite', {
+    title: fav.title,
+    type: fav.type,
+    ...(fav.path ? { path: fav.path } : {}),
+    ...(fav.thumbnail ? { thumbnail: fav.thumbnail } : {})
+  });
+}
+
+/**
+ * Marca como favorito lo que suena ahora. Si ya lo era, no toca nada (llamar
+ * a AddFavourite lo quitaría). Verifica después que quedó guardado.
+ */
+export async function favouriteCurrent(kodi: KodiClient): Promise<string> {
+  const current = await currentItem(kodi);
+  if (!current.ok) {
+    return `${current.reason} No hay nada que marcar.`;
   }
 
-  await kodi.command('Favourites.AddFavourite', {
-    title,
+  if (await findByPath(kodi, current.file)) {
+    return `Ya era favorito: ${current.title}.`;
+  }
+
+  await toggle(kodi, {
+    title: current.title,
     type: 'media',
-    path: item.file,
-    ...(item.thumbnail ? { thumbnail: item.thumbnail } : {})
+    path: current.file,
+    thumbnail: current.thumbnail
   });
-  return `Marcado como favorito: ${title}.`;
+
+  if (!(await findByPath(kodi, current.file))) {
+    throw new Error(
+      `Kodi aceptó la orden pero "${current.title}" no aparece en favoritos.`
+    );
+  }
+  return `Marcado como favorito: ${current.title}.`;
+}
+
+/**
+ * Quita de favoritos lo que suena ahora. Si no era favorito, no toca nada
+ * (llamar a AddFavourite lo añadiría). Reenvía los datos del favorito ya
+ * guardado, que son los que Kodi usa para reconocerlo, y verifica después que
+ * desapareció.
+ */
+export async function unfavouriteCurrent(kodi: KodiClient): Promise<string> {
+  const current = await currentItem(kodi);
+  if (!current.ok) {
+    return `${current.reason} No hay nada que quitar.`;
+  }
+
+  const stored = await findByPath(kodi, current.file);
+  if (!stored) {
+    return `No estaba en favoritos: ${current.title}.`;
+  }
+
+  await toggle(kodi, stored);
+
+  if (await findByPath(kodi, current.file)) {
+    throw new Error(
+      `Kodi aceptó la orden pero "${current.title}" sigue en favoritos.`
+    );
+  }
+  return `Quitado de favoritos: ${current.title}.`;
 }
 
 /** Registra las tools de favoritos en el servidor MCP. */
@@ -93,9 +174,19 @@ export function registerFavouritesTools(
     'kodi_favourite_current',
     {
       description:
-        'Marca como favorito lo que está sonando ahora en Kodi. Si no suena ' +
-        'nada, no hace nada y lo indica.'
+        'Marca como favorito lo que está sonando ahora en Kodi. Si ya era ' +
+        'favorito no hace nada; si no suena nada, lo indica.'
     },
     () => run(() => favouriteCurrent(kodi))
+  );
+
+  server.registerTool(
+    'kodi_unfavourite_current',
+    {
+      description:
+        'Quita de favoritos lo que está sonando ahora en Kodi. Si no era ' +
+        'favorito no hace nada; si no suena nada, lo indica.'
+    },
+    () => run(() => unfavouriteCurrent(kodi))
   );
 }

@@ -49,5 +49,5 @@
 
 ## 11. Favoritos
 
-- [x] 11.1 Implementar `mcp/src/tools/favourites.ts` con `kodi_list_favourites` (`Favourites.GetFavourites`) y `kodi_favourite_current` (`Player.GetItem` + `Favourites.AddFavourite` de tipo `media`); verificar con tests (fetch falso) que se guarda título, ruta y carátula, que sin reproducción activa o sin ruta no se escribe nada y que con cero favoritos el listado sale vacío
-- [ ] 11.2 Verificación en vivo del operador contra un Kodi real: marcar lo que suena y comprobar que aparece en `kodi_list_favourites` y en la lista de favoritos de Kodi (confirma además que los parámetros de `Favourites.AddFavourite` son los que acepta su versión)
+- [x] 11.1 Implementar `mcp/src/tools/favourites.ts` con `kodi_list_favourites` (`Favourites.GetFavourites`), `kodi_favourite_current` y `kodi_unfavourite_current` (ambas sobre `Favourites.AddFavourite`, que en Kodi es un interruptor: se comprueba el estado antes de escribir y se verifica el resultado después); verificar con tests contra un Kodi falso con estado que imita el interruptor que marcar guarda título, ruta y carátula, que marcar algo ya favorito o quitar algo que no lo es no escribe, que sin reproducción activa o sin ruta no se escribe nada, que un Kodi que acepta sin aplicar produce un error y que con cero favoritos el listado sale vacío
+- [ ] 11.2 Verificación en vivo del operador contra un Kodi real: marcar lo que suena, comprobar que aparece en `kodi_list_favourites` y en la lista de favoritos de Kodi, volver a marcarlo (no debe quitarlo) y quitarlo con `kodi_unfavourite_current`
