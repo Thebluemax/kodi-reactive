@@ -17,7 +17,7 @@ import type { Config } from './config.js';
 
 test('extractBearer: extrae el token de una cabecera Bearer', () => {
   assert.equal(extractBearer('Bearer abc123'), 'abc123');
-  assert.equal(extractBearer('bearer abc123'), undefined); // sensible a mayúsculas
+  assert.equal(extractBearer('bearer abc123'), 'abc123'); // case-insensitive (RFC 7235)
   assert.equal(extractBearer('abc123'), undefined);
   assert.equal(extractBearer(undefined), undefined);
 });

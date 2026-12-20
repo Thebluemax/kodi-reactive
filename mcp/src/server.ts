@@ -28,7 +28,9 @@ export function extractBearer(header?: string): string | undefined {
   if (!header) {
     return undefined;
   }
-  const match = /^Bearer (.+)$/.exec(header.trim());
+  // El esquema de autorización es case-insensitive (RFC 7235): aceptar
+  // "Bearer", "bearer", etc., para no dar 401 a un cliente que lo normalice.
+  const match = /^Bearer (.+)$/i.exec(header.trim());
   return match ? match[1] : undefined;
 }
 

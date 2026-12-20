@@ -48,6 +48,7 @@ Una carpeta por grupo (`tools/playback.ts`, `library-read.ts`, `queue.ts`, `remo
 - **Reutilizar ficheros del front por ruta relativa acopla el `tsconfig` del paquete al layout del front** → mitigación: son dos ficheros puros y estables; si se mueven, el build del paquete falla de inmediato (señal clara), no en silencio.
 - **Las órdenes a Kodi (`Scan`, `Clean`, abrir reproducción) tienen efecto real inmediato** → mitigación: descripciones de tool claras sobre su efecto; son las mismas operaciones que ya hace el front, sin añadir destructivas nuevas.
 - **`fetch` nativo exige Node ≥18** → mitigación: fijar `engines` en el `package.json` del paquete.
+- **El Map de sesiones del transporte no tiene TTL ni cota** → mitigación actual: loopback + token + un solo agente. Si algún día se expone fuera de loopback, un cliente que mande `initialize` y desaparezca sin `DELETE` podría dejar transportes acumulados (fuga/DoS de memoria): añadir entonces un TTL de sesión inactiva o una cota máxima (observación de QA del grupo 3, endurecimiento futuro).
 
 ## Migration Plan
 
