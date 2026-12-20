@@ -27,7 +27,7 @@
 
 ## 6. Registro en el servidor MCP
 
-- [ ] 6.1 Registrar los tres grupos de tools de ListenBrainz en el `McpServer` existente, junto a las de Kodi; verificar con un cliente MCP que `tools/list` incluye las tools de estadísticas, playlists y favoritos, cada una con nombre, descripción y esquema de entrada
+- [x] 6.1 Registrar los tres grupos de tools de ListenBrainz en el `McpServer` existente, junto a las de Kodi; verificar con un cliente MCP que `tools/list` incluye las tools de estadísticas, playlists y favoritos, cada una con nombre, descripción y esquema de entrada
 
 ## 7. Documentación
 
