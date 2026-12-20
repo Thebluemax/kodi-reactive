@@ -85,7 +85,12 @@ test('con token válido: handshake MCP y tools/list responde con kodi_ping', asy
       'kodi_play_songs',
       'kodi_playlist_add',
       'kodi_playlist_clear',
-      'kodi_playlist_remove'
+      'kodi_playlist_remove',
+      'kodi_remote_up',
+      'kodi_remote_down',
+      'kodi_remote_select',
+      'kodi_remote_back',
+      'kodi_remote_home'
     ]) {
       assert.ok(names.includes(expected), `${expected} presente`);
     }

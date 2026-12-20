@@ -32,7 +32,7 @@
 
 ## 7. Tools de mando a distancia
 
-- [ ] 7.1 Implementar `mcp/src/tools/remote.ts` con tools de `Input.*` (arriba, abajo, izquierda, derecha, seleccionar, atrás, inicio, menú contextual, info) usando el sufijo `?mediaplayer`; verificar que cada tool emite la acción de `Input` correcta por el canal del mando
+- [x] 7.1 Implementar `mcp/src/tools/remote.ts` con tools de `Input.*` (arriba, abajo, izquierda, derecha, seleccionar, atrás, inicio, menú contextual, info) usando el sufijo `?mediaplayer`; verificar que cada tool emite la acción de `Input` correcta por el canal del mando
 
 ## 8. Tools de mantenimiento de biblioteca
 
