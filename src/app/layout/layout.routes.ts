@@ -38,6 +38,8 @@ export const LAYOUT_ROUTES: Routes = [
         path: 'local-player',
         loadChildren: () =>
           import('../domains/local-player').then((m) => m.LOCAL_PLAYER_ROUTES),
+      },
+      {
         path: 'listenbrainz',
         loadChildren: () =>
           import('../domains/listenbrainz').then((m) => m.LISTENBRAINZ_ROUTES),

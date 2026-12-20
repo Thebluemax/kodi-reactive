@@ -40,7 +40,7 @@ export const appConfig: ApplicationConfig = {
     ...FILE_PROVIDERS,
     ...REMOTE_PROVIDERS,
     ...LIBRARY_PROVIDERS,
-    ...LOCAL_PLAYER_PROVIDERS
+    ...LOCAL_PLAYER_PROVIDERS,
     ...LISTENBRAINZ_PROVIDERS
   ]
 };
