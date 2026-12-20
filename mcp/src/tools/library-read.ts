@@ -40,17 +40,26 @@ function combineFilter(
   return rules.length === 1 ? rules[0] : { and: rules };
 }
 
-/** Límites de Kodi `{start, end}` a partir de offset/limit. */
+/** Límites de Kodi `{start, end}` (end exclusivo) a partir de offset/limit. */
 function limits(offset = 0, limit = 50): { start: number; end: number } {
   return { start: offset, end: offset + limit };
 }
 
-/** Parámetros comunes de filtrado/paginación de las tools de lista. */
+/** Orden de Kodi (List.Sort): el método pedido o el por defecto del tipo. */
+function sortOf(
+  method: string | undefined,
+  fallback: string
+): { method: string; order: string } {
+  return { method: method ?? fallback, order: 'ascending' };
+}
+
+/** Parámetros comunes de filtrado/paginación/orden de las tools de lista. */
 interface ListParams {
   search?: string;
   genre?: string;
   artist?: string;
   album?: string;
+  sort?: string;
   limit?: number;
   offset?: number;
 }
@@ -73,16 +82,18 @@ async function listQuery(
   return { items, total: resLimits?.total ?? items.length };
 }
 
-/** Construye los params por nombre, omitiendo el filtro si no hay reglas. */
+/** Construye los params por nombre, con orden por defecto y filtro opcional. */
 function listArgs(
   properties: string[],
   rules: FilterRule[],
-  p: ListParams
+  p: ListParams,
+  defaultSort: string
 ): Record<string, unknown> {
   const filter = combineFilter(rules);
   return {
     properties,
     limits: limits(p.offset, p.limit),
+    sort: sortOf(p.sort, defaultSort),
     ...(filter ? { filter } : {})
   };
 }
@@ -108,7 +119,7 @@ export async function listSongs(
     kodi,
     Methods.AudioLibraryGetSongs,
     'songs',
-    listArgs(SONG_PROPS, rules, p)
+    listArgs(SONG_PROPS, rules, p, 'track')
   );
 }
 
@@ -126,7 +137,7 @@ export async function listAlbums(
     kodi,
     Methods.AudioLibraryGetAlbums,
     'albums',
-    listArgs(ALBUM_PROPS, rules, p)
+    listArgs(ALBUM_PROPS, rules, p, 'title')
   );
 }
 
@@ -143,7 +154,7 @@ export async function listArtists(
     kodi,
     Methods.AudioLibraryGetArtists,
     'artists',
-    listArgs(ARTIST_PROPS, rules, p)
+    listArgs(ARTIST_PROPS, rules, p, 'artist')
   );
 }
 
@@ -172,7 +183,7 @@ export async function listMovies(
     kodi,
     Methods.VideoLibraryGetMovies,
     'movies',
-    listArgs(MOVIE_PROPS, rules, p)
+    listArgs(MOVIE_PROPS, rules, p, 'title')
   );
 }
 
@@ -189,7 +200,7 @@ export async function listTVShows(
     kodi,
     Methods.VideoLibraryGetTVShows,
     'tvshows',
-    listArgs(TVSHOW_PROPS, rules, p)
+    listArgs(TVSHOW_PROPS, rules, p, 'title')
   );
 }
 
@@ -202,7 +213,8 @@ export async function listSeasons(
   return listQuery(kodi, Methods.VideoLibraryGetSeasons, 'seasons', {
     tvshowid,
     properties: SEASON_PROPS,
-    limits: limits(p.offset, p.limit)
+    limits: limits(p.offset, p.limit),
+    sort: sortOf(p.sort, 'season')
   });
 }
 
@@ -213,7 +225,8 @@ export async function listEpisodes(
 ): Promise<ListResult> {
   const args: Record<string, unknown> = {
     properties: EPISODE_PROPS,
-    limits: limits(p.offset, p.limit)
+    limits: limits(p.offset, p.limit),
+    sort: sortOf(p.sort, 'episode')
   };
   if (p.tvshowid !== undefined) {
     args['tvshowid'] = p.tvshowid;
@@ -258,6 +271,14 @@ const LIST_SHAPE = {
   genre: z.string().optional(),
   artist: z.string().optional(),
   album: z.string().optional(),
+  sort: z
+    .string()
+    .optional()
+    .describe(
+      'Método de orden de Kodi (List.Sort), p.ej. "track", "artist", ' +
+        '"album", "title", "year", "rating" o "random". Por defecto, un ' +
+        'orden sensato según el tipo.'
+    ),
   limit: z.number().int().min(1).max(200).optional(),
   offset: z.number().int().min(0).optional()
 };
@@ -272,7 +293,8 @@ export function registerLibraryReadTools(
     {
       description:
         'Lista canciones de la biblioteca. Filtra por género (p.ej. "Pop"), ' +
-        'artista, álbum o búsqueda por título; pagina con offset/limit.',
+        'artista, álbum o búsqueda por título; ordena (sort="random" para un ' +
+        'mix) y pagina con offset/limit.',
       inputSchema: LIST_SHAPE
     },
     args => run(() => listSongs(kodi, args))
@@ -327,6 +349,7 @@ export function registerLibraryReadTools(
       description: 'Lista las temporadas de una serie (por tvshowid).',
       inputSchema: {
         tvshowid: z.number().int(),
+        sort: z.string().optional(),
         limit: z.number().int().min(1).max(200).optional(),
         offset: z.number().int().min(0).optional()
       }
@@ -340,11 +363,13 @@ export function registerLibraryReadTools(
     {
       description:
         'Lista episodios, opcionalmente de una serie (tvshowid) y/o ' +
-        'temporada (season); búsqueda por título; pagina.',
+        'temporada (season; en Kodi solo tiene sentido junto a tvshowid); ' +
+        'búsqueda por título; ordena y pagina.',
       inputSchema: {
         tvshowid: z.number().int().optional(),
         season: z.number().int().optional(),
         search: z.string().optional(),
+        sort: z.string().optional(),
         limit: z.number().int().min(1).max(200).optional(),
         offset: z.number().int().min(0).optional()
       }

@@ -74,6 +74,32 @@ test('listSongs con varios filtros los combina con and', async () => {
   });
 });
 
+test('listSongs: orden por defecto "track" ascendente', async () => {
+  const { kodi, sent } = stubKodi({
+    'AudioLibrary.GetSongs': { songs: [], limits: { total: 0 } }
+  });
+
+  await listSongs(kodi, { genre: 'Pop' });
+
+  assert.deepEqual(sent[0].params['sort'], {
+    method: 'track',
+    order: 'ascending'
+  });
+});
+
+test('listSongs: sort explícito (random) para un mix pop', async () => {
+  const { kodi, sent } = stubKodi({
+    'AudioLibrary.GetSongs': { songs: [], limits: { total: 0 } }
+  });
+
+  await listSongs(kodi, { genre: 'Pop', sort: 'random' });
+
+  assert.equal(
+    (sent[0].params['sort'] as { method: string }).method,
+    'random'
+  );
+});
+
 test('paginación: offset/limit producen limits {start, end}', async () => {
   const { kodi, sent } = stubKodi({
     'AudioLibrary.GetSongs': { songs: [], limits: { total: 0 } }
