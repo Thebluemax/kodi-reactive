@@ -19,6 +19,7 @@ import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import type { Config } from './config.js';
 import { KodiClient } from './kodi-client.js';
 import { registerPlaybackTools } from './tools/playback.js';
+import { registerLibraryReadTools } from './tools/library-read.js';
 
 /** Ruta del endpoint MCP. */
 export const MCP_ROUTE = '/mcp';
@@ -110,6 +111,7 @@ export function createMcpServer(config: Config): McpServer {
 
   const kodi = new KodiClient(config.kodi);
   registerPlaybackTools(server, kodi);
+  registerLibraryReadTools(server, kodi);
 
   return server;
 }

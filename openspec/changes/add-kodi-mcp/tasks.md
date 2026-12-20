@@ -22,8 +22,8 @@
 
 ## 5. Tools de lectura de biblioteca
 
-- [ ] 5.1 Implementar `mcp/src/tools/library-read.ts` con tools de audio (`AudioLibrary.GetAlbums`, `GetArtists`, `GetSongs`, `GetGenres`) aceptando filtro y paginación; verificar que una búsqueda de álbumes devuelve items con sus identificadores
-- [ ] 5.2 Añadir a `library-read.ts` las tools de vídeo (`VideoLibrary.GetMovies`, `GetTVShows`, `GetSeasons`, `GetEpisodes`, `GetGenres`) con filtro y paginación; verificar que una página de películas devuelve items y el total
+- [x] 5.1 Implementar `mcp/src/tools/library-read.ts` con tools de audio (`AudioLibrary.GetAlbums`, `GetArtists`, `GetSongs`, `GetGenres`) aceptando filtro y paginación; verificar que una búsqueda de álbumes devuelve items con sus identificadores
+- [x] 5.2 Añadir a `library-read.ts` las tools de vídeo (`VideoLibrary.GetMovies`, `GetTVShows`, `GetSeasons`, `GetEpisodes`, `GetGenres`) con filtro y paginación; verificar que una página de películas devuelve items y el total
 
 ## 6. Tools de cola y reproducción de items
 
