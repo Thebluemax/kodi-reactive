@@ -8,8 +8,8 @@
 
 ## 2. Cliente Kodi en Node + config por entorno
 
-- [ ] 2.1 Crear `mcp/src/config.ts` que lea de entorno `KODI_URL`, `KODI_USER`, `KODI_PASS`, `MCP_HOST` (por defecto `127.0.0.1`), `MCP_PORT` y `MCP_TOKEN`; verificar con test/arranque que falta de `KODI_URL` o `MCP_TOKEN` aborta con un mensaje que nombra la variable que falta
-- [ ] 2.2 Crear `mcp/src/kodi-client.ts` (`POST` con `fetch` al `/jsonrpc`, contador de `id` propio, cabecera `Authorization` básica si hay credenciales, parámetro opcional de sufijo de URL para `?mediaplayer`), reutilizando `unwrapKodiResult`/`assertKodiOk`; verificar con test que compone la petición JSON-RPC correcta, que una respuesta con `error` lanza con mensaje y código de Kodi, y que el sufijo del mando va a la URL
+- [x] 2.1 Crear `mcp/src/config.ts` que lea de entorno `KODI_URL`, `KODI_USER`, `KODI_PASS`, `MCP_HOST` (por defecto `127.0.0.1`), `MCP_PORT` y `MCP_TOKEN`; verificar con test/arranque que falta de `KODI_URL` o `MCP_TOKEN` aborta con un mensaje que nombra la variable que falta
+- [x] 2.2 Crear `mcp/src/kodi-client.ts` (`POST` con `fetch` al `/jsonrpc`, contador de `id` propio, cabecera `Authorization` básica si hay credenciales, parámetro opcional de sufijo de URL para `?mediaplayer`), reutilizando `unwrapKodiResult`/`assertKodiOk`; verificar con test que compone la petición JSON-RPC correcta, que una respuesta con `error` lanza con mensaje y código de Kodi, y que el sufijo del mando va a la URL
 
 ## 3. Transporte HTTP/SSE del servidor MCP
 
