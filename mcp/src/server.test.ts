@@ -85,10 +85,45 @@ test('con token válido: handshake MCP y tools/list responde con kodi_ping', asy
       'kodi_play_songs',
       'kodi_playlist_add',
       'kodi_playlist_clear',
-      'kodi_playlist_remove'
+      'kodi_playlist_remove',
+      'kodi_remote_up',
+      'kodi_remote_down',
+      'kodi_remote_select',
+      'kodi_remote_back',
+      'kodi_remote_home',
+      'kodi_list_favourites',
+      'kodi_favourite_current',
+      'kodi_unfavourite_current',
+      'kodi_scan_audio_library',
+      'kodi_scan_video_library',
+      'kodi_clean_audio_library',
+      'kodi_clean_video_library'
     ]) {
       assert.ok(names.includes(expected), `${expected} presente`);
     }
+  } finally {
+    await client.close();
+    await server.close();
+  }
+});
+
+test('el agente ve `confirm` obligatorio en las limpiezas y no en los escaneos', async () => {
+  const server = await startServer(testConfig());
+  const client = new Client({ name: 'test-client', version: '0.0.0' });
+  const transport = new StreamableHTTPClientTransport(new URL(server.url), {
+    requestInit: { headers: { Authorization: `Bearer ${TOKEN}` } }
+  });
+
+  try {
+    await client.connect(transport);
+    const { tools } = await client.listTools();
+    const required = (name: string): string[] =>
+      (tools.find(t => t.name === name)?.inputSchema.required as string[]) ?? [];
+
+    assert.deepEqual(required('kodi_clean_audio_library'), ['confirm']);
+    assert.deepEqual(required('kodi_clean_video_library'), ['confirm']);
+    assert.deepEqual(required('kodi_scan_audio_library'), []);
+    assert.deepEqual(required('kodi_scan_video_library'), []);
   } finally {
     await client.close();
     await server.close();

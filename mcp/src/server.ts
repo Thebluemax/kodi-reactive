@@ -21,6 +21,9 @@ import { KodiClient } from './kodi-client.js';
 import { registerPlaybackTools } from './tools/playback.js';
 import { registerLibraryReadTools } from './tools/library-read.js';
 import { registerQueueTools } from './tools/queue.js';
+import { registerRemoteTools } from './tools/remote.js';
+import { registerFavouritesTools } from './tools/favourites.js';
+import { registerMaintenanceTools } from './tools/maintenance.js';
 
 /** Ruta del endpoint MCP. */
 export const MCP_ROUTE = '/mcp';
@@ -114,6 +117,9 @@ export function createMcpServer(config: Config): McpServer {
   registerPlaybackTools(server, kodi);
   registerLibraryReadTools(server, kodi);
   registerQueueTools(server, kodi);
+  registerRemoteTools(server, kodi);
+  registerFavouritesTools(server, kodi);
+  registerMaintenanceTools(server, kodi);
 
   return server;
 }
