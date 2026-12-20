@@ -25,6 +25,10 @@ import { registerQueueTools } from './tools/queue.js';
 import { registerRemoteTools } from './tools/remote.js';
 import { registerFavouritesTools } from './tools/favourites.js';
 import { registerMaintenanceTools } from './tools/maintenance.js';
+import { ListenBrainzClient } from './listenbrainz-client.js';
+import { registerStatsTools } from './tools/listenbrainz/stats.js';
+import { registerPlaylistTools } from './tools/listenbrainz/playlists.js';
+import { registerFeedbackTools } from './tools/listenbrainz/feedback.js';
 
 /** Ruta del endpoint MCP. */
 export const MCP_ROUTE = '/mcp';
@@ -97,7 +101,13 @@ function requireToken(token: string): RequestHandler {
  * confirma que el servidor responde, y asegura que `tools/list` tiene algo que
  * devolver desde el primer momento.
  */
-export function createMcpServer(config: Config): McpServer {
+export function createMcpServer(
+  config: Config,
+  // Un único cliente de ListenBrainz por proceso: su limitador de 1 petición
+  // por segundo solo protege el límite de la API si lo comparten todas las
+  // sesiones (el servidor crea un McpServer por sesión).
+  listenBrainz: ListenBrainzClient = new ListenBrainzClient(config.listenBrainz)
+): McpServer {
   const server = new McpServer({
     name: 'kodi-reactive-mcp',
     version: '0.1.0'
@@ -121,6 +131,13 @@ export function createMcpServer(config: Config): McpServer {
   registerRemoteTools(server, kodi);
   registerFavouritesTools(server, kodi);
   registerMaintenanceTools(server, kodi);
+
+  // ListenBrainz: lecturas siempre disponibles; las escrituras fallan nombrando
+  // LISTENBRAINZ_TOKEN si no está configurado.
+  const lbUser = config.listenBrainz.user;
+  registerStatsTools(server, listenBrainz, lbUser);
+  registerPlaylistTools(server, listenBrainz, lbUser);
+  registerFeedbackTools(server, listenBrainz, lbUser);
 
   return server;
 }
@@ -149,6 +166,7 @@ export function startServer(config: Config): Promise<RunningServer> {
     app.use(MCP_ROUTE, corsMiddleware(corsOrigins));
   }
   const auth = requireToken(config.server.token);
+  const listenBrainz = new ListenBrainzClient(config.listenBrainz);
 
   // Una sesión = un transporte + su McpServer, indexados por id de sesión.
   const transports = new Map<string, StreamableHTTPServerTransport>();
@@ -182,7 +200,7 @@ export function startServer(config: Config): Promise<RunningServer> {
         }
       };
 
-      const server = createMcpServer(config);
+      const server = createMcpServer(config, listenBrainz);
       await server.connect(transport);
     }
 

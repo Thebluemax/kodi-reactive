@@ -1,6 +1,6 @@
 # kodi-reactive-mcp
 
-Servidor [MCP](https://modelcontextprotocol.io) que expone el control de Kodi como *tools* para agentes de IA: reproducción, biblioteca, cola, mando a distancia, favoritos y mantenimiento. Habla JSON-RPC con el servidor web de Kodi y sirve MCP por HTTP (Streamable HTTP, con streaming SSE).
+Servidor [MCP](https://modelcontextprotocol.io) que expone el control de Kodi como *tools* para agentes de IA: reproducción, biblioteca, cola, mando a distancia, favoritos y mantenimiento. Habla JSON-RPC con el servidor web de Kodi y sirve MCP por HTTP (Streamable HTTP, con streaming SSE). Además, ofrece tools de [ListenBrainz](https://listenbrainz.org) (estadísticas de escucha, playlists y favoritos), que son opcionales.
 
 Vive en el mismo repositorio que el frontend, pero es un paquete independiente: corre en Node, no en Angular, y tiene su propio `package.json`. Reutiliza por ruta relativa dos ficheros puros del frontend (`src/app/shared/enums/methods.ts` y `src/app/shared/utils/kodi-envelope.ts`).
 
@@ -42,6 +42,21 @@ Si falta una variable obligatoria, no arranca y dice cuál (por ejemplo: `Falta 
 | `MCP_CORS_ORIGINS` | no | — | Orígenes de navegador autorizados a usar el servidor, separados por comas, p. ej. `http://localhost:4200,http://192.168.1.10:8080`. Sin ruta; el comodín `*` no se admite. Con un valor no válido el servidor no arranca. Ver [Usarlo desde un navegador](#usarlo-desde-un-navegador-cors).
 
 Cada petición a Kodi tiene un límite de 10 segundos; si Kodi no responde, la tool devuelve un error de tiempo de espera en lugar de quedarse colgada. Ese límite no se configura por entorno.
+
+### Variables de ListenBrainz (opcionales)
+
+Las tools de ListenBrainz se registran siempre, pero no hace falta configurar nada para que el servidor arranque: sin estas variables, las lecturas funcionan con los valores por defecto y las escrituras se rechazan.
+
+| Variable | Por defecto | Qué hace |
+|---|---|---|
+| `LISTENBRAINZ_USER` | — | Usuario por defecto de las consultas. Cada tool de lectura acepta además un argumento `user` que lo sobrescribe; sin ninguno de los dos, la tool devuelve un error que nombra esta variable. |
+| `LISTENBRAINZ_TOKEN` | — | Token de usuario de ListenBrainz. **Solo se necesita para escribir** (crear o modificar playlists, marcar *loves*). Sin él, las escrituras fallan nombrando esta variable y sin enviar ninguna petición. |
+| `LISTENBRAINZ_API_URL` | `https://api.listenbrainz.org` | Raíz de la API. Se valida como URL al arrancar. |
+| `LISTENBRAINZ_USER_AGENT` | `kodi-reactive-mcp/1.0.0` | `User-Agent` de todas las peticiones. ListenBrainz exige uno válido (puede bloquear los que no lo sean) con el formato `Aplicación/versión ( contacto )`; conviene sobrescribirlo añadiendo una URL o un correo de contacto, p. ej. `kodi-reactive-mcp/1.0.0 ( https://ejemplo.org )`. |
+
+**De dónde sacar el token:** inicia sesión en [listenbrainz.org](https://listenbrainz.org) y abre [listenbrainz.org/settings](https://listenbrainz.org/settings/): ahí aparece el *User Token* (y se puede regenerar). El servidor lo envía como `Authorization: Token <token>`, solo en las escrituras.
+
+**Límite de peticiones:** ListenBrainz admite como máximo una llamada por segundo. El servidor espacia sus peticiones al menos un segundo y respeta la cabecera `X-RateLimit-Reset-In` que devuelve la API; el espaciado es común a todas las sesiones de agente. Una ráfaga larga (por ejemplo, añadir muchas canciones una a una) será lenta por diseño. Cada petición tiene además un límite de 10 segundos.
 
 ## Conectar un agente
 
@@ -199,6 +214,48 @@ Limpiar exige `confirm: true` porque, con una fuente desmontada (p. ej. un disco
 
 `kodi_ping` comprueba que el servidor MCP responde. No consulta a Kodi.
 
+## Tools de ListenBrainz
+
+Un `*` marca los parámetros obligatorios. Todas las de lectura aceptan `user` (por defecto, `LISTENBRAINZ_USER`). Trabajan con identificadores de MusicBrainz (*MBID*) y con el nombre de usuario de ListenBrainz.
+
+### Estadísticas e historial (lectura)
+
+| Tool | Parámetros | Qué hace |
+|---|---|---|
+| `listenbrainz_top_artists` | `range`*, `count`, `user` | Artistas más escuchados. |
+| `listenbrainz_top_releases` | `range`*, `count`, `user` | Álbumes más escuchados. |
+| `listenbrainz_top_recordings` | `range`*, `count`, `user` | Canciones (*recordings*) más escuchadas. |
+| `listenbrainz_listening_activity` | `range`*, `user` | Escuchas por periodo. |
+| `listenbrainz_listens` | `count`, `max_ts`, `user` | Historial de escuchas; para paginar hacia atrás, pasa como `max_ts` el timestamp de la última escucha recibida. |
+
+`range` es `week`, `month`, `year` o `all_time`; `count` en las estadísticas va de 1 a 100. Si ListenBrainz aún no ha calculado una estadística, la tool responde que no hay datos en lugar de dar un error.
+
+### Playlists
+
+| Tool | Parámetros | Necesita token | Qué hace |
+|---|---|---|---|
+| `listenbrainz_user_playlists` | `count`, `offset`, `user` | no | Playlists de un usuario. |
+| `listenbrainz_playlists_created_for` | `count`, `offset`, `user` | no | Playlists generadas para un usuario (recomendaciones). |
+| `listenbrainz_get_playlist` | `playlist_mbid`*, `fetch_metadata` | no | Una playlist por su MBID, con sus grabaciones. |
+| `listenbrainz_create_playlist` | `title`*, `recording_mbids`, `public` | **sí** | Crea una playlist y devuelve su MBID; puede poblarla con grabaciones. |
+| `listenbrainz_playlist_add_items` | `playlist_mbid`*, `recording_mbids`*, `offset` | **sí** | Añade grabaciones, al final o a partir de `offset`. |
+| `listenbrainz_playlist_remove_items` | `playlist_mbid`*, `index`*, `count` | **sí** | Quita items por posición. |
+| `listenbrainz_delete_playlist` | `playlist_mbid`* | **sí** | **Borra la playlist entera.** |
+
+### Favoritos (*loves*)
+
+| Tool | Parámetros | Necesita token | Qué hace |
+|---|---|---|---|
+| `listenbrainz_set_feedback` | `recording_mbid`*, `feedback`* (`love`, `hate` o `clear`) | **sí** | Marca una grabación como favorita, la rechaza o quita la marca. |
+| `listenbrainz_list_loves` | `score`, `count`, `offset`, `user` | no | Grabaciones con *love* de un usuario (con `score=-1`, las rechazadas). |
+| `listenbrainz_feedback_for_recordings` | `recording_mbids`*, `user` | no | Feedback de un usuario para una lista de grabaciones (máximo 75 por consulta; una lista mayor se rechaza). |
+
+### Qué tener en cuenta
+
+- **Sin token solo hay lecturas.** Con `LISTENBRAINZ_TOKEN` el servidor puede **modificar la cuenta real** de ListenBrainz: crear y borrar playlists y marcar favoritos tiene efecto inmediato. Trata el token como una contraseña y no lo subas al repositorio.
+- **Las lecturas no envían el token**, así que solo ven lo que ListenBrainz hace público: las playlists privadas no aparecen en `listenbrainz_user_playlists` ni se pueden leer con `listenbrainz_get_playlist`, aunque haya token configurado.
+- **Las tools de Kodi y las de ListenBrainz son independientes.** Las de Kodi no devuelven MBIDs, así que para marcar en ListenBrainz una canción que suena en Kodi hay que obtener su *recording MBID* de otra fuente (por ejemplo, de las propias estadísticas).
+
 ## Ejemplo: lanzar canciones de un artista
 
 Lo que hace un agente, solo con tools:
@@ -224,7 +281,7 @@ Este servidor controla la reproducción de Kodi y puede borrar entradas de su bi
 - **Token obligatorio.** Cada petición necesita `Authorization: Bearer <MCP_TOKEN>`. Se compara en tiempo constante y el esquema `Bearer` no distingue mayúsculas. Usa un valor largo y aleatorio (al menos 16 caracteres; menos produce un aviso al arrancar).
 - **CORS no es autenticación.** Listar un origen solo permite que el navegador entregue la respuesta a esa página; quien llegue al puerto sin navegador (con `curl`, por ejemplo) no se ve afectado por la lista, y el token se exige igual. Por eso no se admite `*`, y por eso conviene listar solo las apps que controlas.
 - **El token viaja en claro.** El transporte es HTTP, sin TLS. Si necesitas exponerlo fuera de la máquina (`MCP_HOST=0.0.0.0` o una interfaz concreta), pon delante un proxy inverso con TLS y no lo publiques en Internet.
-- **Credenciales de Kodi por entorno.** `KODI_USER` y `KODI_PASS` se leen del entorno; no van en el código ni en el repositorio.
+- **Credenciales por entorno.** `KODI_USER`, `KODI_PASS` y `LISTENBRAINZ_TOKEN` se leen del entorno; no van en el código ni en el repositorio. El token de ListenBrainz da acceso de escritura a tu cuenta: quien conecte al endpoint MCP puede usarlo.
 - **Las sesiones viven en memoria y no caducan.** Un cliente que abre sesión y desaparece sin cerrarla deja su entrada hasta que se reinicia el servidor. Con loopback, token y un único agente no es un problema; si lo expones en red, hace falta añadir caducidad o un máximo de sesiones.
 
 ## Limitaciones conocidas

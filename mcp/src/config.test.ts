@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import {
   loadConfig,
   DEFAULT_MCP_HOST,
-  DEFAULT_MCP_PORT
+  DEFAULT_MCP_PORT,
+  DEFAULT_LISTENBRAINZ_API_URL,
+  DEFAULT_LISTENBRAINZ_USER_AGENT
 } from './config.js';
 
 test('falta KODI_URL: lanza nombrando la variable', () => {
@@ -64,6 +66,52 @@ test('MCP_PORT no numérico: lanza', () => {
         MCP_PORT: 'nope'
       }),
     /MCP_PORT/
+  );
+});
+
+test('ListenBrainz sin configurar: defectos y sin token (solo lectura)', () => {
+  const config = loadConfig({
+    KODI_URL: 'http://kodi:8080/jsonrpc',
+    MCP_TOKEN: 'secreto'
+  });
+
+  assert.equal(config.listenBrainz.apiUrl, DEFAULT_LISTENBRAINZ_API_URL);
+  assert.equal(config.listenBrainz.userAgent, DEFAULT_LISTENBRAINZ_USER_AGENT);
+  assert.equal(config.listenBrainz.user, undefined);
+  assert.equal(config.listenBrainz.token, undefined);
+});
+
+test('ListenBrainz completo: lee todos los valores', () => {
+  const config = loadConfig({
+    KODI_URL: 'http://kodi:8080/jsonrpc',
+    MCP_TOKEN: 'secreto',
+    LISTENBRAINZ_API_URL: 'https://lb.example.org',
+    LISTENBRAINZ_USER: 'maxi',
+    LISTENBRAINZ_TOKEN: 'lb-token',
+    LISTENBRAINZ_USER_AGENT: 'app/2.0 ( mail@example.org )'
+  });
+
+  assert.equal(config.listenBrainz.apiUrl, 'https://lb.example.org');
+  assert.equal(config.listenBrainz.user, 'maxi');
+  assert.equal(config.listenBrainz.token, 'lb-token');
+  assert.equal(config.listenBrainz.userAgent, 'app/2.0 ( mail@example.org )');
+});
+
+test('LISTENBRAINZ_API_URL malformada: lanza nombrando la variable', () => {
+  assert.throws(
+    () =>
+      loadConfig({
+        KODI_URL: 'http://kodi:8080/jsonrpc',
+        MCP_TOKEN: 'secreto',
+        LISTENBRAINZ_API_URL: 'no-es-url'
+      }),
+    /LISTENBRAINZ_API_URL/
+  );
+});
+
+test('token ausente no aborta el arranque', () => {
+  assert.doesNotThrow(() =>
+    loadConfig({ KODI_URL: 'http://kodi:8080/jsonrpc', MCP_TOKEN: 'secreto' })
   );
 });
 

@@ -34,15 +34,41 @@ export interface ServerConfig {
   readonly corsOrigins?: readonly string[];
 }
 
+/**
+ * Conexión con la API de ListenBrainz. A diferencia de Kodi, el token es
+ * OPCIONAL: sin él las tools de lectura (estadísticas, consultar playlists,
+ * listar favoritos) siguen funcionando, y solo las de escritura se rechazan
+ * nombrando `LISTENBRAINZ_TOKEN`.
+ */
+export interface ListenBrainzConfig {
+  /** Raíz de la API, p.ej. `https://api.listenbrainz.org`. */
+  readonly apiUrl: string;
+  /** Usuario por defecto para las consultas; una tool puede sobrescribirlo. */
+  readonly user?: string;
+  /** Token de usuario de ListenBrainz, solo necesario para las escrituras. */
+  readonly token?: string;
+  /** `User-Agent` identificable que la API exige en cada petición. */
+  readonly userAgent: string;
+}
+
 export interface Config {
   readonly kodi: KodiConfig;
   readonly server: ServerConfig;
+  readonly listenBrainz: ListenBrainzConfig;
 }
 
 /** Interfaz de escucha por defecto: solo loopback. */
 export const DEFAULT_MCP_HOST = '127.0.0.1';
 /** Puerto por defecto del endpoint MCP. */
 export const DEFAULT_MCP_PORT = 3000;
+/** Raíz por defecto de la API de ListenBrainz (HTTPS obligatorio). */
+export const DEFAULT_LISTENBRAINZ_API_URL = 'https://api.listenbrainz.org';
+/**
+ * `User-Agent` por defecto. La API pide algo identificable con un contacto;
+ * el operador debería sobrescribirlo con `LISTENBRAINZ_USER_AGENT` añadiendo
+ * su url/email de contacto.
+ */
+export const DEFAULT_LISTENBRAINZ_USER_AGENT = 'kodi-reactive-mcp/1.0.0';
 
 type Env = Record<string, string | undefined>;
 
@@ -58,14 +84,14 @@ function required(env: Env, name: string): string {
   return value;
 }
 
-/** Valida que `KODI_URL` sea una URL, para fallar al arrancar y no al primer fetch. */
-function assertUrl(value: string): void {
+/** Valida que una variable sea una URL, para fallar al arrancar y no al primer fetch. */
+function assertUrl(value: string, name: string): void {
   try {
     // eslint-disable-next-line no-new
     new URL(value);
   } catch {
     throw new Error(
-      `La variable de entorno KODI_URL no es una URL válida: "${value}".`
+      `La variable de entorno ${name} no es una URL válida: "${value}".`
     );
   }
 }
@@ -94,8 +120,12 @@ function readPort(env: Env, name: string, fallback: number): number {
  */
 export function loadConfig(env: Env = process.env): Config {
   const kodiUrl = required(env, 'KODI_URL');
-  assertUrl(kodiUrl);
+  assertUrl(kodiUrl, 'KODI_URL');
   const token = required(env, 'MCP_TOKEN');
+
+  const listenBrainzApiUrl =
+    env['LISTENBRAINZ_API_URL']?.trim() || DEFAULT_LISTENBRAINZ_API_URL;
+  assertUrl(listenBrainzApiUrl, 'LISTENBRAINZ_API_URL');
 
   return {
     kodi: {
@@ -108,6 +138,13 @@ export function loadConfig(env: Env = process.env): Config {
       port: readPort(env, 'MCP_PORT', DEFAULT_MCP_PORT),
       token,
       corsOrigins: parseCorsOrigins(env['MCP_CORS_ORIGINS'])
+    },
+    listenBrainz: {
+      apiUrl: listenBrainzApiUrl,
+      user: env['LISTENBRAINZ_USER']?.trim() || undefined,
+      token: env['LISTENBRAINZ_TOKEN']?.trim() || undefined,
+      userAgent:
+        env['LISTENBRAINZ_USER_AGENT']?.trim() || DEFAULT_LISTENBRAINZ_USER_AGENT
     }
   };
 }

@@ -14,7 +14,11 @@ const NOT_LISTED = 'http://evil.example.org';
 function config(corsOrigins?: string[]): Config {
   return {
     kodi: { url: 'http://kodi.invalid:8080/jsonrpc' },
-    server: { host: '127.0.0.1', port: 0, token: TOKEN, corsOrigins }
+    server: { host: '127.0.0.1', port: 0, token: TOKEN, corsOrigins },
+    listenBrainz: {
+      apiUrl: 'https://api.listenbrainz.invalid',
+      userAgent: 'kodi-reactive-mcp-test/0.0.0'
+    }
   };
 }
 
