@@ -6,6 +6,7 @@ import { PlaybackFacade } from './playback.facade';
 import {
   PlayerWebSocketAdapter,
   SetVolumeUseCase,
+  ToggleMuteUseCase,
   TogglePartyModeUseCase
 } from '@domains/music/player';
 import { GetPlaylistUseCase } from '@domains/music/playlist';
@@ -25,6 +26,7 @@ describe('PlaybackFacade', () => {
     disconnect: jasmine.Spy;
   };
   let setVolume: { execute: jasmine.Spy };
+  let toggleMute: { execute: jasmine.Spy };
   let getPlaylist: { execute: jasmine.Spy };
   let togglePartyMode: { execute: jasmine.Spy };
 
@@ -41,6 +43,7 @@ describe('PlaybackFacade', () => {
       disconnect: jasmine.createSpy('disconnect')
     };
     setVolume = { execute: jasmine.createSpy('execute').and.returnValue(of('OK')) };
+    toggleMute = { execute: jasmine.createSpy('execute').and.returnValue(of(void 0)) };
     getPlaylist = {
       execute: jasmine
         .createSpy('execute')
@@ -55,6 +58,7 @@ describe('PlaybackFacade', () => {
         provideZonelessChangeDetection(),
         { provide: PlayerWebSocketAdapter, useValue: adapter },
         { provide: SetVolumeUseCase, useValue: setVolume },
+        { provide: ToggleMuteUseCase, useValue: toggleMute },
         { provide: GetPlaylistUseCase, useValue: getPlaylist },
         { provide: TogglePartyModeUseCase, useValue: togglePartyMode }
       ]
@@ -117,5 +121,11 @@ describe('PlaybackFacade', () => {
     facade.togglePartyMode();
 
     expect(togglePartyMode.execute).toHaveBeenCalledWith();
+  });
+
+  it('silenciar llega a Kodi', () => {
+    facade.toggleMute();
+
+    expect(toggleMute.execute).toHaveBeenCalledWith();
   });
 });

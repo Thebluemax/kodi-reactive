@@ -1,0 +1,301 @@
+// ==========================================================================
+// Reproductor local — lista estilo "playlist"
+// ==========================================================================
+
+// Columnas compartidas por cabecera y filas de la tabla.
+%lp-grid {
+  display: grid;
+  grid-template-columns: 2.5rem 3rem minmax(0, 1fr) minmax(0, 12rem) 3.5rem 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+}
+
+// ── Barra inferior "sonando ahora" ────────────────────────────────────────
+// Mismo patrón visual que la `.control-nav` del shell (info · transporte ·
+// volumen), fija al fondo. El shell oculta su barra de Kodi en esta ruta.
+$lp-bar-height: 90px;
+
+// Deja hueco al final de la lista para que la barra fija no tape las pistas.
+:host ion-content {
+  --padding-bottom: #{$lp-bar-height};
+}
+
+.lp-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 48px;
+  height: $lp-bar-height;
+  padding: 12px 32px;
+  background-color: var(--kodi-bg-control-bar);
+  box-shadow: 0 -1px 0 var(--ion-color-step-150, rgba(0, 0, 0, 0.1));
+  overflow: hidden;
+
+  // Sección 1: info de la pista
+  &__info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 0 0 auto;
+    min-width: 200px;
+    max-width: 300px;
+  }
+
+  &__cover {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 4px;
+    overflow: hidden;
+    object-fit: cover;
+    flex: 0 0 auto;
+
+    &--empty {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ion-color-step-150, rgba(0, 0, 0, 0.1));
+      color: var(--ion-color-medium);
+      font-size: 1.3rem;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__artist {
+    font-size: 0.82rem;
+    color: var(--ion-color-medium);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Sección 2: transporte (seek + controles)
+  &__transport {
+    flex: 1;
+    min-width: 0;
+
+    app-transport-bar {
+      display: block;
+    }
+  }
+
+  &__error {
+    display: block;
+    margin-top: 0.25rem;
+  }
+
+  // Sección 3: acciones (barajar · volumen)
+  &__extras {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+}
+
+// ── Pastilla de cola en la cabecera ───────────────────────────────────────
+// Fondo suave a la derecha del título: nº de pistas + vaciar. Destaca.
+.lp-queue {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.25rem 1rem;
+  padding: 0.3rem 0.6rem 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--ion-color-step-250, rgba(255, 255, 255, 0.12));
+  border: 1px solid var(--ion-color-step-350, rgba(255, 255, 255, 0.16));
+
+  &__count {
+    font-size: 0.8rem;
+    color: var(--ion-color-medium);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // El boton de Ionic trae alto y padding propios que tapaban el padding de
+  // la pastilla: se aprieta para que el hueco alrededor se vea.
+  ion-button {
+    --padding-start: 4px;
+    --padding-end: 4px;
+    min-height: auto;
+    height: 1.5rem;
+    margin: 0;
+  }
+}
+
+// En pantallas estrechas la barra se apila y crece en alto.
+@media (max-width: 640px) {
+  :host ion-content {
+    --padding-bottom: 150px;
+  }
+
+  .lp-bar {
+    flex-direction: column;
+    height: auto;
+    gap: 8px;
+    padding: 12px 16px;
+
+    &__info,
+    &__transport,
+    &__extras {
+      width: 100%;
+    }
+
+    &__info {
+      justify-content: center;
+    }
+
+    &__extras {
+      justify-content: center;
+    }
+  }
+}
+
+// ── Tabla de pistas ───────────────────────────────────────────────────────
+.lp-table {
+  &__head {
+    @extend %lp-grid;
+    height: 2.25rem;
+    border-bottom: 1px solid var(--ion-color-step-150, rgba(0, 0, 0, 0.1));
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ion-color-medium);
+  }
+}
+
+.lp-row {
+  @extend %lp-grid;
+  height: 3.5rem;
+  cursor: pointer;
+  border-radius: 6px;
+
+  &:hover {
+    background: var(--ion-color-step-100, rgba(0, 0, 0, 0.05));
+
+    .lp-row__num {
+      display: none;
+    }
+
+    .lp-row__play {
+      display: inline-flex;
+    }
+  }
+
+  &--active {
+    .lp-row__title {
+      color: var(--ion-color-primary);
+    }
+  }
+
+  &__num {
+    font-variant-numeric: tabular-nums;
+    color: var(--ion-color-medium);
+  }
+
+  &__play {
+    display: none;
+    font-size: 1rem;
+    color: var(--ion-text-color);
+  }
+
+  &__eq {
+    font-size: 1.1rem;
+  }
+
+  &__cover {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 4px;
+    overflow: hidden;
+    object-fit: cover;
+
+    &--empty {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ion-color-step-150, rgba(0, 0, 0, 0.1));
+      color: var(--ion-color-medium);
+      font-size: 1.2rem;
+    }
+  }
+
+  &__title {
+    display: block;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__artist {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--ion-color-medium);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.lp-col-album {
+  color: var(--ion-color-medium);
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lp-col-time {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+}
+
+.lp-col-actions {
+  justify-self: end;
+
+  ion-button {
+    opacity: 0;
+    margin: 0;
+  }
+
+  .lp-row:hover & ion-button {
+    opacity: 1;
+  }
+}
+
+// En pantallas estrechas se oculta la columna de álbum.
+@media (max-width: 640px) {
+  .lp-table__head,
+  .lp-row {
+    grid-template-columns: 2.5rem 3rem minmax(0, 1fr) 3.5rem 2.75rem;
+  }
+
+  .lp-col-album {
+    display: none;
+  }
+
+  .lp-col-actions ion-button {
+    opacity: 1; // sin hover en táctil
+  }
+}

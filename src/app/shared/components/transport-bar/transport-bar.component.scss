@@ -1,0 +1,50 @@
+// ==========================================================================
+// Transport Bar — barra de transporte reutilizable
+// ==========================================================================
+// Mismo lenguaje visual que el control del mando de Kodi (player-control):
+// seekbar centrada arriba y fila de transporte debajo. Los colores quedan
+// neutros porque esta barra no va sobre caratula.
+// ==========================================================================
+
+.transport {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 4px;
+
+  // Seekbar: [0:00][════════][3:45]
+  &__seek {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+  }
+
+  &__time {
+    min-width: 45px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ion-color-medium);
+    white-space: nowrap;
+  }
+
+  &__range {
+    flex: 1;
+    min-width: 100px;
+    padding: 0;
+  }
+
+  // Transporte: [⏮][⏯][⏭]
+  &__buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  &__btn {
+    margin: 0;
+  }
+}

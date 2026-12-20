@@ -1,0 +1,64 @@
+<div class="transport">
+  <!-- Seekbar: [0:00][════════][3:45] -->
+  <div class="transport__seek">
+    <span class="transport__time">{{ floor(displayPosition()) | secondsToStr }}</span>
+
+    <ion-range
+      class="transport__range"
+      aria-label="Posicion de reproduccion"
+      [min]="0"
+      [max]="duration() || 1"
+      [value]="displayPosition()"
+      [disabled]="seekDisabled()"
+      (ionKnobMoveStart)="onSeekStart()"
+      (ionKnobMoveEnd)="onSeekEnd($event)"
+    />
+
+    <span class="transport__time">{{ floor(duration()) | secondsToStr }}</span>
+  </div>
+
+  <!-- Transporte: [⏮][⏯][⏭] -->
+  <div class="transport__buttons">
+    <ion-button
+      class="transport__btn"
+      fill="clear"
+      size="small"
+      color="dark"
+      [disabled]="!canPrevious()"
+      (click)="onPrevious()"
+      aria-label="Anterior"
+    >
+      <ion-icon slot="icon-only" name="play-skip-back-outline" />
+    </ion-button>
+
+    <ion-button
+      class="transport__btn"
+      fill="clear"
+      color="dark"
+      (click)="onPlayPause()"
+      [attr.aria-label]="isPlaying() ? 'Pausar' : 'Reproducir'"
+    >
+      @if (isLoading()) {
+        <ion-spinner slot="icon-only" name="crescent" />
+      } @else {
+        <ion-icon
+          slot="icon-only"
+          [color]="isPlaying() ? 'primary' : 'dark'"
+          [name]="isPlaying() ? 'pause' : 'play'"
+        />
+      }
+    </ion-button>
+
+    <ion-button
+      class="transport__btn"
+      fill="clear"
+      size="small"
+      color="dark"
+      [disabled]="!canNext()"
+      (click)="onNext()"
+      aria-label="Siguiente"
+    >
+      <ion-icon slot="icon-only" name="play-skip-forward-outline" />
+    </ion-button>
+  </div>
+</div>
