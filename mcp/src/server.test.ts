@@ -134,6 +134,88 @@ test('el agente ve `confirm` obligatorio en las limpiezas y no en los escaneos',
   }
 });
 
+const LISTENBRAINZ_TOOLS = [
+  'listenbrainz_top_artists',
+  'listenbrainz_top_releases',
+  'listenbrainz_top_recordings',
+  'listenbrainz_listening_activity',
+  'listenbrainz_listens',
+  'listenbrainz_user_playlists',
+  'listenbrainz_playlists_created_for',
+  'listenbrainz_get_playlist',
+  'listenbrainz_create_playlist',
+  'listenbrainz_playlist_add_items',
+  'listenbrainz_playlist_remove_items',
+  'listenbrainz_delete_playlist',
+  'listenbrainz_set_feedback',
+  'listenbrainz_list_loves',
+  'listenbrainz_feedback_for_recordings'
+];
+
+/** Conecta un cliente MCP real al servidor de prueba y ejecuta `body`. */
+async function withClient(
+  body: (client: Client) => Promise<void>
+): Promise<void> {
+  const server = await startServer(testConfig());
+  const client = new Client({ name: 'test-client', version: '0.0.0' });
+  const transport = new StreamableHTTPClientTransport(new URL(server.url), {
+    requestInit: { headers: { Authorization: `Bearer ${TOKEN}` } }
+  });
+  try {
+    await client.connect(transport);
+    await body(client);
+  } finally {
+    await client.close();
+    await server.close();
+  }
+}
+
+test('tools/list incluye las tools de ListenBrainz, cada una con descripción y esquema', async () => {
+  await withClient(async client => {
+    const { tools } = await client.listTools();
+
+    for (const name of LISTENBRAINZ_TOOLS) {
+      const tool = tools.find(t => t.name === name);
+      assert.ok(tool, `${name} presente`);
+      assert.ok(tool.description && tool.description.length > 10, `${name} con descripción`);
+      assert.equal(tool.inputSchema.type, 'object', `${name} con esquema de entrada`);
+    }
+    // Las de Kodi siguen ahí: ListenBrainz se suma, no sustituye.
+    assert.ok(tools.some(t => t.name === 'kodi_play_songs'));
+  });
+});
+
+test('sin LISTENBRAINZ_TOKEN una escritura vuelve como error que nombra la variable', async () => {
+  await withClient(async client => {
+    const res = await client.callTool({
+      name: 'listenbrainz_set_feedback',
+      arguments: {
+        recording_mbid: '11111111-2222-3333-4444-555555555555',
+        feedback: 'love'
+      }
+    });
+
+    assert.equal(res.isError, true);
+    const text = (res.content as { text: string }[])[0].text;
+    assert.match(text, /LISTENBRAINZ_TOKEN/);
+    // La URL de la API de prueba no resuelve: si se hubiera intentado la
+    // petición, el error hablaría de red, no de la variable que falta.
+    assert.doesNotMatch(text, /ENOTFOUND|fetch failed|contactar/i);
+  });
+});
+
+test('sin LISTENBRAINZ_USER ni argumento, una lectura pide el usuario', async () => {
+  await withClient(async client => {
+    const res = await client.callTool({
+      name: 'listenbrainz_top_artists',
+      arguments: { range: 'week' }
+    });
+
+    assert.equal(res.isError, true);
+    assert.match((res.content as { text: string }[])[0].text, /LISTENBRAINZ_USER/);
+  });
+});
+
 test('sin token: la conexión se rechaza', async () => {
   const server = await startServer(testConfig());
   const client = new Client({ name: 'test-client', version: '0.0.0' });
