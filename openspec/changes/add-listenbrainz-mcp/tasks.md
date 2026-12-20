@@ -31,9 +31,9 @@
 
 ## 7. Documentación
 
-- [ ] 7.1 Ampliar `mcp/README.md` con las variables de ListenBrainz (`LISTENBRAINZ_API_URL`, `LISTENBRAINZ_USER`, `LISTENBRAINZ_TOKEN`, `LISTENBRAINZ_USER_AGENT`), la nota de que sin token solo hay lecturas, el límite de 1 req/s y de dónde sacar el token; verificar que las variables y el comportamiento documentados coinciden con el código
+- [x] 7.1 Ampliar `mcp/README.md` con las variables de ListenBrainz (`LISTENBRAINZ_API_URL`, `LISTENBRAINZ_USER`, `LISTENBRAINZ_TOKEN`, `LISTENBRAINZ_USER_AGENT`), la nota de que sin token solo hay lecturas, el límite de 1 req/s y de dónde sacar el token; verificar que las variables y el comportamiento documentados coinciden con el código
 
 ## 8. Verificación global
 
-- [ ] 8.1 Pasar `npm run build` y los tests del paquete `mcp/` en verde; verificar que el front Angular (`npm run build` y `npm test` en la raíz) sigue sin afectarse
+- [x] 8.1 Pasar `npm run build` y los tests del paquete `mcp/` en verde; verificar que el front Angular (`npm run build` y `npm test` en la raíz) sigue sin afectarse
 - [ ] 8.2 Revisión manual del operador (QA): conectar un agente al servidor MCP contra una cuenta real de ListenBrainz y ejercitar al menos una tool de cada grupo —leer estadísticas, consultar y crear una playlist, marcar y listar un love—; confirmar el efecto en ListenBrainz, la degradación a solo lectura sin token y el rechazo de escrituras sin token
