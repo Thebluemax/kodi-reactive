@@ -79,6 +79,23 @@ test('playbackStatus: con reproductor activo devuelve item y progreso', async ()
   assert.equal(status.item?.title, 'Canción');
 });
 
+test('playbackStatus: pista cargada en pausa da playing=false y paused=true', async () => {
+  const { kodi } = stubKodi({
+    'Application.GetProperties': { volume: 50, muted: false },
+    'Player.GetActivePlayers': PLAYER,
+    'Player.GetProperties': { speed: 0, percentage: 10 },
+    'Player.GetItem': { item: { title: 'En pausa' } }
+  });
+
+  const status = (await playbackStatus(kodi)) as {
+    playing: boolean;
+    paused: boolean;
+  };
+
+  assert.equal(status.playing, false);
+  assert.equal(status.paused, true);
+});
+
 test('playPause: usa el playerid del reproductor activo', async () => {
   const { kodi, sent } = stubKodi({
     'Player.GetActivePlayers': PLAYER,

@@ -25,7 +25,13 @@ interface AppVolume {
   readonly muted: boolean;
 }
 
-/** Primer reproductor activo, o `null` si no hay nada reproduciéndose. */
+/**
+ * Primer reproductor activo, o `null` si no hay nada reproduciéndose.
+ *
+ * Kodi puede tener a la vez un reproductor de audio y otro de vídeo; aquí se
+ * toma el primero, que para el control de música basta. Una tool de vídeo que
+ * necesite elegir el reproductor por tipo tendría que afinar esto.
+ */
 export async function getActivePlayer(
   kodi: KodiClient
 ): Promise<ActivePlayer | null> {
@@ -37,26 +43,39 @@ export async function getActivePlayer(
 
 /** Estado de reproducción: qué suena y el volumen, o que no hay nada. */
 export async function playbackStatus(kodi: KodiClient): Promise<unknown> {
-  const app = await kodi.query<AppVolume>(Methods.ApplicationGetProperties, [
-    ['volume', 'muted']
+  const [app, player] = await Promise.all([
+    kodi.query<AppVolume>(Methods.ApplicationGetProperties, [
+      ['volume', 'muted']
+    ]),
+    getActivePlayer(kodi)
   ]);
-  const player = await getActivePlayer(kodi);
 
   if (!player) {
-    return { playing: false, volume: app.volume, muted: app.muted };
+    return {
+      playing: false,
+      paused: false,
+      volume: app.volume,
+      muted: app.muted
+    };
   }
 
-  const properties = await kodi.query<Record<string, unknown>>(
-    Methods.PlayerGetProperties,
-    [player.playerid, ['speed', 'position', 'percentage', 'time', 'totaltime']]
-  );
-  const item = await kodi.query<{ item?: Record<string, unknown> }>(
-    Methods.PlayerGetItem,
-    [player.playerid, ['title', 'artist', 'album', 'duration', 'file']]
-  );
+  const [properties, item] = await Promise.all([
+    kodi.query<Record<string, unknown>>(Methods.PlayerGetProperties, [
+      player.playerid,
+      ['speed', 'position', 'percentage', 'time', 'totaltime']
+    ]),
+    kodi.query<{ item?: Record<string, unknown> }>(Methods.PlayerGetItem, [
+      player.playerid,
+      ['title', 'artist', 'album', 'duration', 'file']
+    ])
+  ]);
+
+  // `speed` 0 = pausado; distinto de "nada reproduciéndose" (sin player/item).
+  const speed = typeof properties['speed'] === 'number' ? properties['speed'] : 0;
 
   return {
-    playing: properties['speed'] !== 0,
+    playing: speed !== 0,
+    paused: speed === 0,
     player,
     properties,
     item: item.item ?? null,
