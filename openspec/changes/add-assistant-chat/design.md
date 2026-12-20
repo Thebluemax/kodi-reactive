@@ -56,7 +56,7 @@ La facade expone un `pendingApproval` (signal) y el bucle espera a que el usuari
 
 ### 7. Límites del turno
 
-Constantes en el dominio, a afinar en el QA: **8 rondas de tools por turno**, resultados acotados a **6000 caracteres** con una marca explícita de recorte, y `options.num_ctx` de **8192**: con la ventana por defecto de Ollama, las descripciones de las tools y el historial podrían recortarse en silencio y el modelo dejaría de llamar a tools sin dar error. Una cancelación aborta el stream y las llamadas pendientes.
+Constantes en el dominio, a afinar en el QA: **8 rondas de tools por turno**, resultados acotados a **6000 caracteres** con una marca explícita de recorte, y `options.num_ctx` de **8192**: con la ventana por defecto de Ollama (`OLLAMA_CONTEXT_LENGTH`: 4k, 32k o 256k según la VRAM disponible, comprobado en `ollama serve --help`), las descripciones de las tools y el historial podrían recortarse en silencio en un equipo con poca memoria gráfica y el modelo dejaría de llamar a tools sin dar error. Una cancelación aborta el stream y las llamadas pendientes.
 
 ### 8. Prompt de sistema con el flujo de ids
 

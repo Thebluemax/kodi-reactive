@@ -39,6 +39,7 @@ Si falta una variable obligatoria, no arranca y dice cuál (por ejemplo: `Falta 
 | `KODI_PASS` | no | — | Contraseña de la autenticación básica. Solo se usa si hay `KODI_USER`: sin usuario no se envía autenticación. |
 | `MCP_HOST` | no | `127.0.0.1` | Interfaz en la que escucha el servidor MCP. |
 | `MCP_PORT` | no | `3000` | Puerto de escucha (1–65535). |
+| `MCP_CORS_ORIGINS` | no | — | Orígenes de navegador autorizados a usar el servidor, separados por comas, p. ej. `http://localhost:4200,http://192.168.1.10:8080`. Sin ruta; el comodín `*` no se admite. Con un valor no válido el servidor no arranca. Ver [Usarlo desde un navegador](#usarlo-desde-un-navegador-cors).
 
 Cada petición a Kodi tiene un límite de 10 segundos; si Kodi no responde, la tool devuelve un error de tiempo de espera en lugar de quedarse colgada. Ese límite no se configura por entorno.
 
@@ -70,6 +71,49 @@ O con un `.mcp.json`:
 ```
 
 El token es una credencial: no lo subas al repositorio. Con `claude mcp add` puedes elegir dónde se guarda con `--scope` (`local`, `user` o `project`); `project` escribe un `.mcp.json` que se suele commitear, así que prefiere `local` o `user`.
+
+## Usarlo desde un navegador (CORS)
+
+Un navegador solo deja que una página lea las respuestas de otro origen si el servidor las autoriza. Por defecto este servidor no autoriza ninguno: un agente de terminal o de escritorio funciona igual, pero una app web (como el asistente de la app Angular) no podría llamarlo.
+
+**Del lado de este servidor.** Lista el origen de la app en `MCP_CORS_ORIGINS`. El origen es el esquema, el host y el puerto de la dirección desde la que abres la app (sin ruta): en desarrollo, `http://localhost:4200`; en producción, el del add-on servido por Kodi, p. ej. `http://192.168.1.10:8080`.
+
+```bash
+MCP_CORS_ORIGINS=http://localhost:4200,http://192.168.1.10:8080 \
+KODI_URL=http://192.168.1.10:8080/jsonrpc \
+MCP_TOKEN=un-token-largo-y-aleatorio \
+MCP_HOST=0.0.0.0 \
+npm start
+```
+
+Qué hace y qué no:
+
+- Responde solo a los orígenes listados, **reflejando el origen exacto** (nunca `*`). Para cualquier otro, o si la petición no trae cabecera `Origin`, no añade ninguna cabecera de CORS.
+- **El token sigue siendo obligatorio.** Estar en la lista no sustituye a `Authorization: Bearer`. Eso sí, un `401` de un origen listado también lleva las cabeceras de CORS, para que la página pueda leerlo y avisar de «token no válido» en lugar de un fallo de red genérico. El *preflight* (la petición `OPTIONS` previa del navegador, que no lleva token) se responde sin exigirlo.
+- Autoriza los métodos `GET`, `POST`, `DELETE` y `OPTIONS` y las cabeceras `Authorization`, `Content-Type`, `Mcp-Session-Id`, `Mcp-Protocol-Version` y `Last-Event-ID`, y expone `Mcp-Session-Id`, sin la cual el cliente MCP del navegador no puede continuar su sesión.
+- Sin `MCP_CORS_ORIGINS`, el comportamiento es el de siempre.
+
+**El servidor tiene que ser alcanzable desde el dispositivo del navegador.** Con el valor por defecto (`MCP_HOST=127.0.0.1`) solo lo ve la propia máquina; si abres la app desde otro equipo o desde el móvil, escucha en una interfaz de la red (`MCP_HOST=0.0.0.0` o la IP de la red local). Lee antes [Seguridad](#seguridad): el token viaja en claro por HTTP.
+
+**Del lado de Ollama**, si la app llama directamente a Ollama, también hay que permitirle el origen. Por defecto Ollama acepta los orígenes de `localhost` (por eso el desarrollo funciona) y responde `403` a cualquier otro, como el del add-on servido por Kodi. Se configura con variables de entorno **del proceso de Ollama**:
+
+| Variable | Qué hace |
+|---|---|
+| `OLLAMA_ORIGINS` | Orígenes permitidos, separados por comas, p. ej. `http://192.168.1.10:8080`. |
+| `OLLAMA_HOST` | Dirección en la que escucha (por defecto `127.0.0.1:11434`). Si Ollama no corre en la misma máquina que el navegador, p. ej. `0.0.0.0:11434`. |
+
+Si Ollama corre como servicio, las variables se ponen en la configuración del servicio (p. ej. con `systemctl edit ollama.service` en Linux) y se reinicia.
+
+**Comprobarlo** con un preflight, como lo haría el navegador (debe responder `204` con `Access-Control-Allow-Origin` igual al origen que pasas):
+
+```bash
+curl -i -X OPTIONS http://127.0.0.1:3000/mcp \
+  -H "Origin: http://localhost:4200" \
+  -H "Access-Control-Request-Method: POST" \
+  -H "Access-Control-Request-Headers: authorization, content-type"
+```
+
+Con un origen que no está en la lista, la respuesta no trae ninguna cabecera `Access-Control-*`.
 
 ## Tools
 
@@ -178,6 +222,7 @@ Este servidor controla la reproducción de Kodi y puede borrar entradas de su bi
 
 - **Solo loopback por defecto.** Sin `MCP_HOST`, escucha en `127.0.0.1` y no se alcanza desde otras máquinas. En loopback, el SDK valida además la cabecera `Host` (protección frente a *DNS rebinding*).
 - **Token obligatorio.** Cada petición necesita `Authorization: Bearer <MCP_TOKEN>`. Se compara en tiempo constante y el esquema `Bearer` no distingue mayúsculas. Usa un valor largo y aleatorio (al menos 16 caracteres; menos produce un aviso al arrancar).
+- **CORS no es autenticación.** Listar un origen solo permite que el navegador entregue la respuesta a esa página; quien llegue al puerto sin navegador (con `curl`, por ejemplo) no se ve afectado por la lista, y el token se exige igual. Por eso no se admite `*`, y por eso conviene listar solo las apps que controlas.
 - **El token viaja en claro.** El transporte es HTTP, sin TLS. Si necesitas exponerlo fuera de la máquina (`MCP_HOST=0.0.0.0` o una interfaz concreta), pon delante un proxy inverso con TLS y no lo publiques en Internet.
 - **Credenciales de Kodi por entorno.** `KODI_USER` y `KODI_PASS` se leen del entorno; no van en el código ni en el repositorio.
 - **Las sesiones viven en memoria y no caducan.** Un cliente que abre sesión y desaparece sin cerrarla deja su entrada hasta que se reinicia el servidor. Con loopback, token y un único agente no es un problema; si lo expones en red, hace falta añadir caducidad o un máximo de sesiones.
