@@ -14,7 +14,7 @@
 ## 3. Transporte HTTP/SSE del servidor MCP
 
 - [ ] 3.1 Crear `mcp/src/server.ts` que monte un `McpServer` sobre express con transporte SSE (endpoint de conexión + endpoint de mensajes, sesiones por id); verificar con un cliente MCP que la conexión SSE se establece y `tools/list` responde (sin tools de dominio todavía)
-- [ ] 3.2 Aplicar seguridad en el endpoint: bind a `MCP_HOST` (por defecto `127.0.0.1`) y rechazar conexiones sin `MCP_TOKEN` válido; verificar que una conexión con token válido se acepta, una sin token o con token incorrecto se rechaza, y que por defecto no escucha fuera de loopback
+- [ ] 3.2 Aplicar seguridad en el endpoint: bind a `MCP_HOST` (por defecto `127.0.0.1`) y rechazar conexiones sin `MCP_TOKEN` válido; verificar que una conexión con token válido se acepta, una sin token o con token incorrecto se rechaza, y que por defecto no escucha fuera de loopback. Comparar el token con un algoritmo de tiempo constante (`crypto.timingSafeEqual`) y avisar al arrancar si `MCP_TOKEN` es demasiado corto (observación de QA del grupo 2)
 
 ## 4. Tools de reproducción
 

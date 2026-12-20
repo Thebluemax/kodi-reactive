@@ -48,6 +48,13 @@ test('entorno completo: lee todos los valores', () => {
   assert.equal(config.server.port, 9000);
 });
 
+test('KODI_URL malformada: lanza nombrando la variable', () => {
+  assert.throws(
+    () => loadConfig({ KODI_URL: 'no-es-una-url', MCP_TOKEN: 'secreto' }),
+    /KODI_URL/
+  );
+});
+
 test('MCP_PORT no numérico: lanza', () => {
   assert.throws(
     () =>

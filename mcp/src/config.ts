@@ -51,6 +51,18 @@ function required(env: Env, name: string): string {
   return value;
 }
 
+/** Valida que `KODI_URL` sea una URL, para fallar al arrancar y no al primer fetch. */
+function assertUrl(value: string): void {
+  try {
+    // eslint-disable-next-line no-new
+    new URL(value);
+  } catch {
+    throw new Error(
+      `La variable de entorno KODI_URL no es una URL válida: "${value}".`
+    );
+  }
+}
+
 /** Lee un puerto de una variable, o devuelve el valor por defecto. */
 function readPort(env: Env, name: string, fallback: number): number {
   const raw = env[name];
@@ -75,6 +87,7 @@ function readPort(env: Env, name: string, fallback: number): number {
  */
 export function loadConfig(env: Env = process.env): Config {
   const kodiUrl = required(env, 'KODI_URL');
+  assertUrl(kodiUrl);
   const token = required(env, 'MCP_TOKEN');
 
   return {

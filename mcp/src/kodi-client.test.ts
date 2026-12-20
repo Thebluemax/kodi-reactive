@@ -141,3 +141,39 @@ test('HTTP no-2xx: lanza nombrando el estado', async () => {
 
   await assert.rejects(client.query('A.One'), /HTTP 500/);
 });
+
+test('timeout de fetch: lanza mensaje de tiempo de espera con el método', async () => {
+  const timeoutFetch: FetchFn = (async () => {
+    const err = new Error('The operation timed out');
+    err.name = 'TimeoutError';
+    throw err;
+  }) as FetchFn;
+
+  const client = new KodiClient(KODI, { fetchFn: timeoutFetch, timeoutMs: 5 });
+
+  await assert.rejects(client.query('Slow.Method'), (err: Error) => {
+    assert.match(err.message, /tiempo de espera/);
+    assert.match(err.message, /Slow\.Method/);
+    return true;
+  });
+});
+
+test('respuesta 2xx no-JSON: lanza error con contexto de método', async () => {
+  const badJsonFetch: FetchFn = (async () => {
+    return {
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new SyntaxError('Unexpected token < in JSON');
+      }
+    } as unknown as Response;
+  }) as FetchFn;
+
+  const client = new KodiClient(KODI, { fetchFn: badJsonFetch });
+
+  await assert.rejects(client.query('A.One'), (err: Error) => {
+    assert.match(err.message, /no es JSON válido/);
+    assert.match(err.message, /A\.One/);
+    return true;
+  });
+});
