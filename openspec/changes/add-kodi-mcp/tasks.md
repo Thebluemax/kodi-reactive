@@ -22,27 +22,32 @@
 
 ## 5. Tools de lectura de biblioteca
 
-- [ ] 5.1 Implementar `mcp/src/tools/library-read.ts` con tools de audio (`AudioLibrary.GetAlbums`, `GetArtists`, `GetSongs`, `GetGenres`) aceptando filtro y paginación; verificar que una búsqueda de álbumes devuelve items con sus identificadores
-- [ ] 5.2 Añadir a `library-read.ts` las tools de vídeo (`VideoLibrary.GetMovies`, `GetTVShows`, `GetSeasons`, `GetEpisodes`, `GetGenres`) con filtro y paginación; verificar que una página de películas devuelve items y el total
+- [x] 5.1 Implementar `mcp/src/tools/library-read.ts` con tools de audio (`AudioLibrary.GetAlbums`, `GetArtists`, `GetSongs`, `GetGenres`) aceptando filtro y paginación; verificar que una búsqueda de álbumes devuelve items con sus identificadores
+- [x] 5.2 Añadir a `library-read.ts` las tools de vídeo (`VideoLibrary.GetMovies`, `GetTVShows`, `GetSeasons`, `GetEpisodes`, `GetGenres`) con filtro y paginación; verificar que una página de películas devuelve items y el total
 
 ## 6. Tools de cola y reproducción de items
 
-- [ ] 6.1 Implementar `mcp/src/tools/queue.ts` con tool de reproducir item por identificador (`Player.Open`); verificar que reproducir por `albumid`/`movieid` emite el `Player.Open` correcto
-- [ ] 6.2 Añadir a `queue.ts` las tools de playlist (`Playlist.Add`, `Playlist.Clear`, `Playlist.Remove`); verificar que encolar una canción emite el `Playlist.Add` esperado y que vaciar/quitar funcionan
+- [x] 6.1 Implementar `mcp/src/tools/queue.ts` con tool de reproducir item por identificador (`Player.Open`); verificar que reproducir por `albumid`/`movieid` emite el `Player.Open` correcto
+- [x] 6.2 Añadir a `queue.ts` las tools de playlist (`Playlist.Add`, `Playlist.Clear`, `Playlist.Remove`); verificar que encolar una canción emite el `Playlist.Add` esperado y que vaciar/quitar funcionan
 
 ## 7. Tools de mando a distancia
 
-- [ ] 7.1 Implementar `mcp/src/tools/remote.ts` con tools de `Input.*` (arriba, abajo, izquierda, derecha, seleccionar, atrás, inicio, menú contextual, info) usando el sufijo `?mediaplayer`; verificar que cada tool emite la acción de `Input` correcta por el canal del mando
+- [x] 7.1 Implementar `mcp/src/tools/remote.ts` con tools de `Input.*` (arriba, abajo, izquierda, derecha, seleccionar, atrás, inicio, menú contextual, info) usando el sufijo `?mediaplayer`; verificar que cada tool emite la acción de `Input` correcta por el canal del mando
 
 ## 8. Tools de mantenimiento de biblioteca
 
-- [ ] 8.1 Implementar `mcp/src/tools/maintenance.ts` con tools de escaneo y limpieza de audio y vídeo (`AudioLibrary.Scan/Clean`, `VideoLibrary.Scan/Clean`); verificar que cada tool emite el método de mantenimiento esperado
+- [x] 8.1 Implementar `mcp/src/tools/maintenance.ts` con tools de escaneo y limpieza de audio y vídeo (`AudioLibrary.Scan/Clean`, `VideoLibrary.Scan/Clean`), exigiendo `confirm: true` para las limpiezas por ser la única operación que puede perder datos; verificar que cada tool emite el método de mantenimiento esperado, que limpiar sin confirmación no llega a Kodi y que el esquema que ve el agente marca `confirm` como obligatorio solo en las limpiezas
 
 ## 9. Documentación
 
-- [ ] 9.1 Crear `mcp/README.md` con variables de entorno, cómo arrancar el servidor y un ejemplo de configuración de cliente MCP (incluida la nota de seguridad: loopback por defecto, token, TLS por proxy si se expone en red); verificar que las variables y comandos documentados coinciden con los del código
+- [x] 9.1 Crear `mcp/README.md` con variables de entorno, cómo arrancar el servidor y un ejemplo de configuración de cliente MCP (incluida la nota de seguridad: loopback por defecto, token, TLS por proxy si se expone en red); verificar que las variables y comandos documentados coinciden con los del código
 
 ## 10. Verificación global
 
 - [ ] 10.1 Pasar `npm run build` y los tests del paquete `mcp/` en verde; verificar que el front Angular (`npm run build` y `npm test` en la raíz) sigue sin afectarse
 - [ ] 10.2 Revisión manual del operador (QA): conectar un agente al servidor MCP contra una instancia real de Kodi y ejercitar al menos una tool de cada grupo (reproducción, biblioteca, cola, mando, mantenimiento); confirmar efecto en Kodi y rechazo de conexión sin token
+
+## 11. Favoritos
+
+- [x] 11.1 Implementar `mcp/src/tools/favourites.ts` con `kodi_list_favourites` (`Favourites.GetFavourites`), `kodi_favourite_current` y `kodi_unfavourite_current` (ambas sobre `Favourites.AddFavourite`, que en Kodi es un interruptor: se comprueba el estado antes de escribir y se verifica el resultado después); verificar con tests contra un Kodi falso con estado que imita el interruptor que marcar guarda título, ruta y carátula, que marcar algo ya favorito o quitar algo que no lo es no escribe, que sin reproducción activa o sin ruta no se escribe nada, que un Kodi que acepta sin aplicar produce un error y que con cero favoritos el listado sale vacío
+- [ ] 11.2 Verificación en vivo del operador contra un Kodi real: marcar lo que suena, comprobar que aparece en `kodi_list_favourites` y en la lista de favoritos de Kodi, volver a marcarlo (no debe quitarlo) y quitarlo con `kodi_unfavourite_current`

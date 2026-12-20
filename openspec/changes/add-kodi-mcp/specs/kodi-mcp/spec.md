@@ -115,12 +115,56 @@ El sistema SHALL ofrecer tools que repliquen las acciones del mando a distancia 
 
 ### Requirement: Tools de mantenimiento de biblioteca
 
-El sistema SHALL ofrecer tools para escanear y limpiar la biblioteca de audio y de vídeo de Kodi.
+El sistema SHALL ofrecer tools para escanear y para limpiar la biblioteca de audio y la de vídeo de Kodi. Escanear solo añade items nuevos. Limpiar borra los items cuyo fichero ya no existe, y con una fuente desmontada eso vaciaría la biblioteca, así que el sistema SHALL exigir una confirmación explícita para limpiar y NO SHALL enviar la orden de limpieza a Kodi sin ella. Ambas operaciones SHALL indicar que se han iniciado, no que han terminado, porque Kodi las ejecuta en segundo plano.
 
 #### Scenario: Escanear la biblioteca de audio
 
 - **WHEN** el agente invoca la tool de escaneo de audio
-- **THEN** el servidor ordena a Kodi iniciar el escaneo de la biblioteca de audio y confirma el resultado
+- **THEN** el servidor ordena a Kodi iniciar el escaneo de la biblioteca de audio y responde que se ha iniciado
+
+#### Scenario: Limpiar con confirmación
+
+- **WHEN** el agente invoca la tool de limpieza de una biblioteca con la confirmación explícita
+- **THEN** el servidor ordena a Kodi iniciar la limpieza de esa biblioteca y responde que se ha iniciado
+
+#### Scenario: Limpiar sin confirmación
+
+- **WHEN** el agente invoca la tool de limpieza sin la confirmación explícita
+- **THEN** el servidor rechaza la petición explicando que hay que comprobar antes que las fuentes están montadas y no envía nada a Kodi
+
+### Requirement: Tools de favoritos
+
+El sistema SHALL ofrecer tools para listar los favoritos guardados en Kodi, para marcar como favorito lo que se está reproduciendo y para quitarlo de favoritos. Marcar un favorito SHALL guardar el título, la ruta y, si existe, la carátula del item actual. Dado que Kodi alterna el estado de un favorito cada vez que se le ordena guardarlo, el sistema SHALL comprobar el estado actual antes de escribir, de modo que marcar un item que ya es favorito NO lo quite y quitar un item que no lo es NO lo añada, y SHALL verificar después que el cambio ocurrió, informando de un error si Kodi aceptó la orden sin aplicarla. Si no hay nada reproduciéndose, o el item no tiene ruta, el sistema NO SHALL escribir ningún favorito y SHALL indicar el motivo.
+
+#### Scenario: Marcar lo que suena como favorito
+
+- **WHEN** el agente invoca la tool de marcar favorito mientras suena una canción con ruta que no es favorita
+- **THEN** el servidor guarda esa canción como favorito de Kodi con su título y su ruta y confirma el resultado
+
+#### Scenario: Marcar algo que ya es favorito
+
+- **WHEN** el agente invoca la tool de marcar favorito y lo que suena ya es favorito
+- **THEN** el servidor no escribe nada, el favorito sigue guardado y se indica que ya lo era
+
+#### Scenario: Quitar de favoritos lo que suena
+
+- **WHEN** el agente invoca la tool de quitar favorito mientras suena un item que es favorito
+- **THEN** el servidor lo quita de los favoritos de Kodi y confirma el resultado
+
+#### Scenario: Quitar algo que no es favorito
+
+- **WHEN** el agente invoca la tool de quitar favorito y lo que suena no es favorito
+- **THEN** el servidor no escribe nada y se indica que no estaba en favoritos
+
+#### Scenario: No hay nada que marcar ni quitar
+
+- **WHEN** el agente invoca la tool de marcar o quitar favorito sin reproducción activa
+- **THEN** el servidor no escribe ningún favorito y responde que no hay nada reproduciéndose
+
+#### Scenario: Listar favoritos con ninguno guardado
+
+- **WHEN** el agente lista los favoritos y Kodi no tiene ninguno
+- **THEN** el servidor devuelve una lista vacía con total cero
 
 ### Requirement: Errores de Kodi legibles
 
