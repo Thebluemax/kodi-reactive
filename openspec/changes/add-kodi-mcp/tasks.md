@@ -46,3 +46,8 @@
 
 - [ ] 10.1 Pasar `npm run build` y los tests del paquete `mcp/` en verde; verificar que el front Angular (`npm run build` y `npm test` en la raíz) sigue sin afectarse
 - [ ] 10.2 Revisión manual del operador (QA): conectar un agente al servidor MCP contra una instancia real de Kodi y ejercitar al menos una tool de cada grupo (reproducción, biblioteca, cola, mando, mantenimiento); confirmar efecto en Kodi y rechazo de conexión sin token
+
+## 11. Favoritos
+
+- [x] 11.1 Implementar `mcp/src/tools/favourites.ts` con `kodi_list_favourites` (`Favourites.GetFavourites`) y `kodi_favourite_current` (`Player.GetItem` + `Favourites.AddFavourite` de tipo `media`); verificar con tests (fetch falso) que se guarda título, ruta y carátula, que sin reproducción activa o sin ruta no se escribe nada y que con cero favoritos el listado sale vacío
+- [ ] 11.2 Verificación en vivo del operador contra un Kodi real: marcar lo que suena y comprobar que aparece en `kodi_list_favourites` y en la lista de favoritos de Kodi (confirma además que los parámetros de `Favourites.AddFavourite` son los que acepta su versión)

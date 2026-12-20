@@ -122,6 +122,25 @@ El sistema SHALL ofrecer tools para escanear y limpiar la biblioteca de audio y 
 - **WHEN** el agente invoca la tool de escaneo de audio
 - **THEN** el servidor ordena a Kodi iniciar el escaneo de la biblioteca de audio y confirma el resultado
 
+### Requirement: Tools de favoritos
+
+El sistema SHALL ofrecer tools para listar los favoritos guardados en Kodi y para marcar como favorito lo que se está reproduciendo. Marcar un favorito SHALL guardar el título, la ruta y, si existe, la carátula del item actual. Si no hay nada reproduciéndose, o el item no tiene ruta, el sistema NO SHALL escribir ningún favorito y SHALL indicar el motivo.
+
+#### Scenario: Marcar lo que suena como favorito
+
+- **WHEN** el agente invoca la tool de marcar favorito mientras suena una canción con ruta
+- **THEN** el servidor guarda esa canción como favorito de Kodi con su título y su ruta y confirma el resultado
+
+#### Scenario: No hay nada que marcar
+
+- **WHEN** el agente invoca la tool de marcar favorito sin reproducción activa
+- **THEN** el servidor no escribe ningún favorito y responde que no hay nada reproduciéndose
+
+#### Scenario: Listar favoritos con ninguno guardado
+
+- **WHEN** el agente lista los favoritos y Kodi no tiene ninguno
+- **THEN** el servidor devuelve una lista vacía con total cero
+
 ### Requirement: Errores de Kodi legibles
 
 Dado que Kodi responde a los rechazos con HTTP 200 y el fallo dentro del cuerpo, el sistema SHALL detectar ese error y SHALL devolverlo al agente como un error de la tool con el mensaje y el código que dio Kodi, en lugar de darlo por correcto.

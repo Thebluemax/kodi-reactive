@@ -90,7 +90,9 @@ test('con token válido: handshake MCP y tools/list responde con kodi_ping', asy
       'kodi_remote_down',
       'kodi_remote_select',
       'kodi_remote_back',
-      'kodi_remote_home'
+      'kodi_remote_home',
+      'kodi_list_favourites',
+      'kodi_favourite_current'
     ]) {
       assert.ok(names.includes(expected), `${expected} presente`);
     }
