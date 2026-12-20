@@ -52,7 +52,7 @@ export class KodiClient {
     this.url = config.url;
     this.authHeader = buildAuthHeader(config.user, config.pass);
     this.fetchFn = deps.fetchFn ?? fetch;
-    this.timeoutMs = deps.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.timeoutMs = resolveTimeout(deps.timeoutMs);
   }
 
   /** Petición cuyo resultado interesa. Lanza si Kodi lo rechaza. */
@@ -142,6 +142,25 @@ function buildAuthHeader(user?: string, pass?: string): string | undefined {
   }
   const encoded = Buffer.from(`${user}:${pass ?? ''}`).toString('base64');
   return `Basic ${encoded}`;
+}
+
+/**
+ * Resuelve el timeout: por defecto si no se da, o un entero positivo.
+ *
+ * `??` solo atraparía null/undefined; un 0, negativo o NaN colado haría que
+ * `AbortSignal.timeout` abortara al instante o lanzara, con un mensaje de
+ * error engañoso. Mejor fallar aquí, nombrando el parámetro.
+ */
+function resolveTimeout(value?: number): number {
+  if (value === undefined) {
+    return DEFAULT_TIMEOUT_MS;
+  }
+  if (!Number.isInteger(value) || value <= 0) {
+    throw new Error(
+      `timeoutMs debe ser un entero positivo de milisegundos: ${value}`
+    );
+  }
+  return value;
 }
 
 /** `AbortSignal.timeout` aborta con una excepción de nombre `TimeoutError`. */

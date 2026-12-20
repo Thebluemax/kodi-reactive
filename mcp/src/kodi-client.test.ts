@@ -158,6 +158,16 @@ test('timeout de fetch: lanza mensaje de tiempo de espera con el método', async
   });
 });
 
+test('timeoutMs inválido (0, negativo, no entero): lanza nombrando el parámetro', () => {
+  for (const bad of [0, -1, 1.5, Number.NaN]) {
+    assert.throws(
+      () => new KodiClient(KODI, { timeoutMs: bad }),
+      /timeoutMs/,
+      `timeoutMs=${bad} debería lanzar`
+    );
+  }
+});
+
 test('respuesta 2xx no-JSON: lanza error con contexto de método', async () => {
   const badJsonFetch: FetchFn = (async () => {
     return {
