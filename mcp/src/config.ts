@@ -7,6 +7,8 @@
 // arranque si faltan, nombrándose, en lugar de caer en un valor embebido.
 // ==========================================================================
 
+import { parseCorsOrigins } from './cors.js';
+
 /** Conexión con el webserver JSON-RPC de Kodi. */
 export interface KodiConfig {
   /** URL completa del endpoint JSON-RPC, p.ej. `http://192.168.1.10:8080/jsonrpc`. */
@@ -25,6 +27,11 @@ export interface ServerConfig {
   readonly port: number;
   /** Token exigido en cada conexión al endpoint MCP. */
   readonly token: string;
+  /**
+   * Orígenes de navegador admitidos (`MCP_CORS_ORIGINS`). Vacía o ausente =
+   * sin CORS, el comportamiento de siempre.
+   */
+  readonly corsOrigins?: readonly string[];
 }
 
 export interface Config {
@@ -99,7 +106,8 @@ export function loadConfig(env: Env = process.env): Config {
     server: {
       host: env['MCP_HOST']?.trim() || DEFAULT_MCP_HOST,
       port: readPort(env, 'MCP_PORT', DEFAULT_MCP_PORT),
-      token
+      token,
+      corsOrigins: parseCorsOrigins(env['MCP_CORS_ORIGINS'])
     }
   };
 }
