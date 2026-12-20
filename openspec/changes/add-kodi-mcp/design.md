@@ -30,7 +30,7 @@ Un `KodiClient` que hace `POST` con `fetch` (nativo en Node ≥18) al `/jsonrpc`
 
 ### 3. Transporte HTTP/SSE sobre express
 
-El `@modelcontextprotocol/sdk` ofrece un transporte SSE. Se monta un `McpServer` sobre express, con un endpoint para la conexión SSE y otro para los mensajes del cliente, gestionando sesiones por id. Alternativa descartada para v1: stdio — el operador pidió HTTP/SSE para permitir agentes remotos.
+Se monta un `McpServer` sobre express gestionando sesiones por id. El SDK marca `SSEServerTransport` (el SSE clásico de dos endpoints) como `@deprecated`; su sucesor es `StreamableHTTPServerTransport`, que es HTTP con streaming SSE servidor→cliente. Se usa este último para no introducir deuda técnica, con el helper `createMcpExpressApp` (añade protección anti DNS-rebinding en loopback por defecto). Sigue siendo "HTTP/SSE" en espíritu. Alternativa descartada para v1: stdio — el operador pidió HTTP/SSE para permitir agentes remotos.
 
 ### 4. Tools agrupadas por dominio, validadas con zod
 
