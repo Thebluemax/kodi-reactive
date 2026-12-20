@@ -59,9 +59,23 @@ interface ListParams {
   genre?: string;
   artist?: string;
   album?: string;
+  // Filtros por identificador (rápidos e indexados en Kodi). Filtrar canciones
+  // por NOMBRE de artista/álbum es muy lento en bibliotecas grandes; por id es
+  // inmediato. Si se da un id, tiene prioridad sobre los filtros por texto.
+  artistid?: number;
+  albumid?: number;
+  genreid?: number;
   sort?: string;
   limit?: number;
   offset?: number;
+}
+
+/** Filtro por identificador (shortcut de Kodi), o `undefined` si no hay ninguno. */
+function idFilter(p: ListParams): Record<string, number> | undefined {
+  if (p.artistid !== undefined) return { artistid: p.artistid };
+  if (p.albumid !== undefined) return { albumid: p.albumid };
+  if (p.genreid !== undefined) return { genreid: p.genreid };
+  return undefined;
 }
 
 interface ListResult {
@@ -85,11 +99,10 @@ async function listQuery(
 /** Construye los params por nombre, con orden por defecto y filtro opcional. */
 function listArgs(
   properties: string[],
-  rules: FilterRule[],
+  filter: unknown,
   p: ListParams,
   defaultSort: string
 ): Record<string, unknown> {
-  const filter = combineFilter(rules);
   return {
     properties,
     limits: limits(p.offset, p.limit),
@@ -100,61 +113,74 @@ function listArgs(
 
 // -- Audio ----------------------------------------------------------------
 
-const SONG_PROPS = ['title', 'artist', 'album', 'genre', 'duration', 'track', 'file'];
-const ALBUM_PROPS = ['title', 'artist', 'genre', 'year'];
-const ARTIST_PROPS = ['genre'];
+// Las propiedades de JOIN sobre canciones (artist/album/genre) son MUY lentas
+// en bibliotecas grandes o con almacenamiento lento (cada fila cruza tablas).
+// El default se queda ligero; el id del artista/álbum ya identifica el origen,
+// y la ruta del fichero muestra carpeta de artista/álbum.
+const SONG_PROPS = ['title', 'track', 'duration', 'file'];
+const ALBUM_PROPS = ['title', 'year'];
+const ARTIST_PROPS: string[] = [];
 
-/** Canciones; filtrables por género, artista, álbum y título. */
+/**
+ * Canciones; filtrables por id (artistid/albumid/genreid, rápido) o por texto
+ * (género/artista/álbum/título). El id tiene prioridad.
+ */
 export async function listSongs(
   kodi: KodiClient,
   p: ListParams
 ): Promise<ListResult> {
-  const rules = [
-    ...rule('genre', p.genre),
-    ...rule('artist', p.artist),
-    ...rule('album', p.album),
-    ...rule('title', p.search, 'contains')
-  ];
+  const filter =
+    idFilter(p) ??
+    combineFilter([
+      ...rule('genre', p.genre),
+      ...rule('artist', p.artist),
+      ...rule('album', p.album),
+      ...rule('title', p.search, 'contains')
+    ]);
   return listQuery(
     kodi,
     Methods.AudioLibraryGetSongs,
     'songs',
-    listArgs(SONG_PROPS, rules, p, 'track')
+    listArgs(SONG_PROPS, filter, p, 'track')
   );
 }
 
-/** Álbumes; filtrables por género, artista y título. */
+/** Álbumes; filtrables por id (artistid/genreid) o texto (género/artista/título). */
 export async function listAlbums(
   kodi: KodiClient,
   p: ListParams
 ): Promise<ListResult> {
-  const rules = [
-    ...rule('genre', p.genre),
-    ...rule('artist', p.artist),
-    ...rule('album', p.search, 'contains')
-  ];
+  const filter =
+    idFilter(p) ??
+    combineFilter([
+      ...rule('genre', p.genre),
+      ...rule('artist', p.artist),
+      ...rule('album', p.search, 'contains')
+    ]);
   return listQuery(
     kodi,
     Methods.AudioLibraryGetAlbums,
     'albums',
-    listArgs(ALBUM_PROPS, rules, p, 'title')
+    listArgs(ALBUM_PROPS, filter, p, 'title')
   );
 }
 
-/** Artistas; filtrables por género y nombre. */
+/** Artistas; filtrables por género (genreid o nombre) y nombre. */
 export async function listArtists(
   kodi: KodiClient,
   p: ListParams
 ): Promise<ListResult> {
-  const rules = [
-    ...rule('genre', p.genre),
-    ...rule('artist', p.search, 'contains')
-  ];
+  const filter =
+    idFilter(p) ??
+    combineFilter([
+      ...rule('genre', p.genre),
+      ...rule('artist', p.search, 'contains')
+    ]);
   return listQuery(
     kodi,
     Methods.AudioLibraryGetArtists,
     'artists',
-    listArgs(ARTIST_PROPS, rules, p, 'artist')
+    listArgs(ARTIST_PROPS, filter, p, 'artist')
   );
 }
 
@@ -175,15 +201,15 @@ export async function listMovies(
   kodi: KodiClient,
   p: ListParams
 ): Promise<ListResult> {
-  const rules = [
+  const filter = combineFilter([
     ...rule('genre', p.genre),
     ...rule('title', p.search, 'contains')
-  ];
+  ]);
   return listQuery(
     kodi,
     Methods.VideoLibraryGetMovies,
     'movies',
-    listArgs(MOVIE_PROPS, rules, p, 'title')
+    listArgs(MOVIE_PROPS, filter, p, 'title')
   );
 }
 
@@ -192,15 +218,15 @@ export async function listTVShows(
   kodi: KodiClient,
   p: ListParams
 ): Promise<ListResult> {
-  const rules = [
+  const filter = combineFilter([
     ...rule('genre', p.genre),
     ...rule('title', p.search, 'contains')
-  ];
+  ]);
   return listQuery(
     kodi,
     Methods.VideoLibraryGetTVShows,
     'tvshows',
-    listArgs(TVSHOW_PROPS, rules, p, 'title')
+    listArgs(TVSHOW_PROPS, filter, p, 'title')
   );
 }
 
@@ -271,6 +297,13 @@ const LIST_SHAPE = {
   genre: z.string().optional(),
   artist: z.string().optional(),
   album: z.string().optional(),
+  artistid: z
+    .number()
+    .int()
+    .optional()
+    .describe('Filtrar por id de artista (rápido; prioritario sobre el nombre).'),
+  albumid: z.number().int().optional().describe('Filtrar por id de álbum.'),
+  genreid: z.number().int().optional().describe('Filtrar por id de género.'),
   sort: z
     .string()
     .optional()
@@ -293,8 +326,9 @@ export function registerLibraryReadTools(
     {
       description:
         'Lista canciones de la biblioteca. Filtra por género (p.ej. "Pop"), ' +
-        'artista, álbum o búsqueda por título; ordena (sort="random" para un ' +
-        'mix) y pagina con offset/limit.',
+        'o por id (artistid/albumid/genreid, más rápido: obtén el id con ' +
+        'kodi_list_artists/albums/genres), o por texto (artista/álbum/título); ' +
+        'ordena (sort="random" para un mix) y pagina con offset/limit.',
       inputSchema: LIST_SHAPE
     },
     args => run(() => listSongs(kodi, args))

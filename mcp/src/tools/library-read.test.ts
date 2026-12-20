@@ -58,6 +58,28 @@ test('listSongs con género Pop compone el filtro JSON-RPC esperado', async () =
   assert.equal((res.items[0] as { title: string }).title, 'Tema pop');
 });
 
+test('listSongs por artistid usa el shortcut de id (rápido), no el nombre', async () => {
+  const { kodi, sent } = stubKodi({
+    'AudioLibrary.GetSongs': { songs: [], limits: { total: 137 } }
+  });
+
+  await listSongs(kodi, { artistid: 1506 });
+
+  assert.deepEqual(sent[0].params['filter'], { artistid: 1506 });
+  // No pide la propiedad 'artist' (join lento) por defecto.
+  assert.equal((sent[0].params['properties'] as string[]).includes('artist'), false);
+});
+
+test('listSongs: el id tiene prioridad sobre el filtro por texto', async () => {
+  const { kodi, sent } = stubKodi({
+    'AudioLibrary.GetSongs': { songs: [], limits: { total: 0 } }
+  });
+
+  await listSongs(kodi, { artistid: 1506, genre: 'Pop', artist: 'otro' });
+
+  assert.deepEqual(sent[0].params['filter'], { artistid: 1506 });
+});
+
 test('listSongs con varios filtros los combina con and', async () => {
   const { kodi, sent } = stubKodi({
     'AudioLibrary.GetSongs': { songs: [], limits: { total: 0 } }
