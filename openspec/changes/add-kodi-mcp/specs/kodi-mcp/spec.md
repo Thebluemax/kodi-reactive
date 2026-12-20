@@ -115,12 +115,22 @@ El sistema SHALL ofrecer tools que repliquen las acciones del mando a distancia 
 
 ### Requirement: Tools de mantenimiento de biblioteca
 
-El sistema SHALL ofrecer tools para escanear y limpiar la biblioteca de audio y de vídeo de Kodi.
+El sistema SHALL ofrecer tools para escanear y para limpiar la biblioteca de audio y la de vídeo de Kodi. Escanear solo añade items nuevos. Limpiar borra los items cuyo fichero ya no existe, y con una fuente desmontada eso vaciaría la biblioteca, así que el sistema SHALL exigir una confirmación explícita para limpiar y NO SHALL enviar la orden de limpieza a Kodi sin ella. Ambas operaciones SHALL indicar que se han iniciado, no que han terminado, porque Kodi las ejecuta en segundo plano.
 
 #### Scenario: Escanear la biblioteca de audio
 
 - **WHEN** el agente invoca la tool de escaneo de audio
-- **THEN** el servidor ordena a Kodi iniciar el escaneo de la biblioteca de audio y confirma el resultado
+- **THEN** el servidor ordena a Kodi iniciar el escaneo de la biblioteca de audio y responde que se ha iniciado
+
+#### Scenario: Limpiar con confirmación
+
+- **WHEN** el agente invoca la tool de limpieza de una biblioteca con la confirmación explícita
+- **THEN** el servidor ordena a Kodi iniciar la limpieza de esa biblioteca y responde que se ha iniciado
+
+#### Scenario: Limpiar sin confirmación
+
+- **WHEN** el agente invoca la tool de limpieza sin la confirmación explícita
+- **THEN** el servidor rechaza la petición explicando que hay que comprobar antes que las fuentes están montadas y no envía nada a Kodi
 
 ### Requirement: Tools de favoritos
 

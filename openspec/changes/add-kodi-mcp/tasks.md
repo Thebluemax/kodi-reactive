@@ -36,7 +36,7 @@
 
 ## 8. Tools de mantenimiento de biblioteca
 
-- [ ] 8.1 Implementar `mcp/src/tools/maintenance.ts` con tools de escaneo y limpieza de audio y vídeo (`AudioLibrary.Scan/Clean`, `VideoLibrary.Scan/Clean`); verificar que cada tool emite el método de mantenimiento esperado
+- [x] 8.1 Implementar `mcp/src/tools/maintenance.ts` con tools de escaneo y limpieza de audio y vídeo (`AudioLibrary.Scan/Clean`, `VideoLibrary.Scan/Clean`), exigiendo `confirm: true` para las limpiezas por ser la única operación que puede perder datos; verificar que cada tool emite el método de mantenimiento esperado, que limpiar sin confirmación no llega a Kodi y que el esquema que ve el agente marca `confirm` como obligatorio solo en las limpiezas
 
 ## 9. Documentación
 
