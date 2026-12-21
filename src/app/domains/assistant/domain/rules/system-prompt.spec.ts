@@ -30,7 +30,7 @@ describe('system prompt y límites', () => {
   it('los valores de partida son los acordados', () => {
     expect(DEFAULT_MODEL).toBe('qwen3:8b');
     expect(MAX_TOOL_ROUNDS).toBe(8);
-    expect(MAX_RESULT_CHARS).toBe(6000);
+    expect(MAX_RESULT_CHARS).toBe(3000);
     expect(CONTEXT_LENGTH).toBe(8192);
   });
 

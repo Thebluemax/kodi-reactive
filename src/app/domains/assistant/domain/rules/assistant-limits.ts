@@ -1,8 +1,8 @@
 // ==========================================================================
 // DOMAIN RULES - Assistant Limits
 // ==========================================================================
-// Valores de partida del turno del asistente. Son una primera estimación que se
-// afina con el QA contra un Ollama real (tarea 7.3 de `add-assistant-chat`).
+// Valores del turno del asistente, afinados con `qwen3:8b` contra un Ollama y un
+// Kodi reales (tarea 7.3 de `add-assistant-chat`; ver `design.md`).
 // ==========================================================================
 
 /** Modelo que se propone por defecto. */
@@ -16,9 +16,11 @@ export const MAX_TOOL_ROUNDS = 8;
 
 /**
  * Caracteres máximos del resultado de una tool que se entrega al modelo. El
- * contexto de un modelo de 8B es pequeño y un listado de 50 canciones lo llena.
+ * contexto de un modelo de 8B es pequeño y un listado de 50 canciones lo llena:
+ * con 6000 y cuatro listados en una misma ronda el prompt llegó a 7536 de 8192
+ * tokens y el modelo perdió el hilo; con 3000 quedó en 5933 y contestó bien.
  */
-export const MAX_RESULT_CHARS = 6000;
+export const MAX_RESULT_CHARS = 3000;
 
 /**
  * Ventana de contexto que se pide a Ollama. Se fija explícitamente porque su
