@@ -25,8 +25,26 @@ import { ASSISTANT_FETCH, OLLAMA_SETTINGS } from '../assistant-connection.tokens
 import { isHttpUrl } from '../assistant-url';
 import { classifyOllamaError, isAbortError } from '../errors/assistant-error-classifier';
 
+/**
+ * Historial del dominio → mensajes de Ollama. El razonamiento de los turnos con
+ * tools solo se reenvía dentro del turno en curso (lo posterior al último mensaje
+ * del usuario): el de turnos anteriores no le sirve al modelo y, con un modelo que
+ * razona largo, llenaba la ventana hasta que Ollama descartaba el principio del
+ * prompt —instrucciones y tools incluidas— sin avisar.
+ */
+export function toOllamaMessages(messages: readonly Message[]): OllamaMessage[] {
+  let lastUser = -1;
+  messages.forEach((message, index) => {
+    if (message.role === 'user') {
+      lastUser = index;
+    }
+  });
+
+  return messages.map((message, index) => toOllamaMessage(message, index > lastUser));
+}
+
 /** Mensaje del dominio → mensaje de Ollama. */
-export function toOllamaMessage(message: Message): OllamaMessage {
+export function toOllamaMessage(message: Message, withThinking = true): OllamaMessage {
   if (message.role === 'tool') {
     return {
       role: 'tool',
@@ -39,9 +57,10 @@ export function toOllamaMessage(message: Message): OllamaMessage {
     return {
       role: 'assistant',
       content: message.content,
-      // El razonamiento solo se reenvía en los turnos con tools: ahí el modelo lo
-      // necesita para seguir su hilo; en una respuesta normal solo gastaría contexto.
-      ...(message.thinking ? { thinking: message.thinking } : {}),
+      // El razonamiento solo se reenvía en los turnos con tools y dentro del turno en
+      // curso (ver `toOllamaMessages`): ahí el modelo lo necesita para seguir su hilo;
+      // en una respuesta normal o en un turno anterior solo gastaría contexto.
+      ...(withThinking && message.thinking ? { thinking: message.thinking } : {}),
       tool_calls: message.toolCalls.map(call => ({
         function: { name: call.name, arguments: { ...call.arguments } }
       }))
@@ -161,12 +180,12 @@ export class OllamaChatRepository extends LlmRepository {
   ): Promise<AbortableAsyncIterator<ChatResponse>> {
     return client.chat({
       model: request.model.name,
-      messages: request.messages.map(toOllamaMessage),
+      messages: toOllamaMessages(request.messages),
       tools: request.tools.map(toOllamaTool),
       stream: true,
       // Solo a los modelos que declaran razonamiento: a otro, la petición le sentaría mal.
       ...(supportsThinking(request.model) ? { think: true } : {}),
-      options: { num_ctx: request.contextLength }
+      options: { num_ctx: request.contextLength, num_predict: request.maxTokens }
     });
   }
 

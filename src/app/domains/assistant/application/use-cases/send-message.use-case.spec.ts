@@ -130,6 +130,7 @@ describe('SendMessageUseCase', () => {
       expect(request.messages[0]).toEqual(MessageFactory.system(SYSTEM_PROMPT));
       expect(request.messages.map(m => m.content)).toEqual([SYSTEM_PROMPT, 'primero', 'r1', 'segundo']);
       expect(request.contextLength).toBeGreaterThan(0);
+      expect(request.maxTokens).toBeGreaterThan(0);
     });
   });
 

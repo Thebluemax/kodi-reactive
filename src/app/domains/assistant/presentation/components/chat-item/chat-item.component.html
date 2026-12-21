@@ -13,7 +13,7 @@
       </details>
     }
     @if (assistant.text) {
-      <p class="chat-item__bubble">{{ assistant.text }}</p>
+      <p class="chat-item__bubble">@for (segment of segments(); track $index) {@switch (segment.kind) {@case ('bold') {<strong>{{ segment.text }}</strong>}@case ('italic') {<em>{{ segment.text }}</em>}@case ('bold-italic') {<strong><em>{{ segment.text }}</em></strong>}@case ('code') {<code>{{ segment.text }}</code>}@default {{{ segment.text }}}}}</p>
     }
     @if (assistant.streaming) {
       <span class="chat-item__typing" aria-label="Generando respuesta">

@@ -10,6 +10,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { IonButton, IonIcon } from '@ionic/angular/standalone';
 
 import { AssistantItem, ChatItem, ToolItem, UserItem } from '../../chat-items';
+import { parseInline } from '../../inline-markdown';
 
 @Component({
   selector: 'app-chat-item',
@@ -30,6 +31,9 @@ export class ChatItemComponent {
   readonly user = computed(() => this.narrow<UserItem>('user'));
   readonly assistant = computed(() => this.narrow<AssistantItem>('assistant'));
   readonly tool = computed(() => this.narrow<ToolItem>('tool'));
+
+  /** Texto de la respuesta con su formato en línea (negrita, cursiva, código). */
+  readonly segments = computed(() => parseInline(this.assistant()?.text ?? ''));
 
   /** Argumentos de la tool, o cadena vacía si no lleva ninguno. */
   readonly args = computed(() => {

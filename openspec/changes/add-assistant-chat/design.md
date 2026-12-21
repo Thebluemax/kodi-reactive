@@ -56,7 +56,7 @@ La facade expone un `pendingApproval` (signal) y el bucle espera a que el usuari
 
 ### 7. Límites del turno
 
-Constantes en el dominio, a afinar en el QA: **8 rondas de tools por turno**, resultados acotados a **6000 caracteres** con una marca explícita de recorte, y `options.num_ctx` de **8192**: con la ventana por defecto de Ollama (`OLLAMA_CONTEXT_LENGTH`: 4k, 32k o 256k según la VRAM disponible, comprobado en `ollama serve --help`), las descripciones de las tools y el historial podrían recortarse en silencio en un equipo con poca memoria gráfica y el modelo dejaría de llamar a tools sin dar error. Una cancelación aborta el stream y las llamadas pendientes.
+Constantes en el dominio, afinadas en el QA (ver abajo): **8 rondas de tools por turno**, resultados acotados a **3000 caracteres** con una marca explícita de recorte, y `options.num_ctx` de **8192**: con la ventana por defecto de Ollama (`OLLAMA_CONTEXT_LENGTH`: 4k, 32k o 256k según la VRAM disponible, comprobado en `ollama serve --help`), las descripciones de las tools y el historial podrían recortarse en silencio en un equipo con poca memoria gráfica y el modelo dejaría de llamar a tools sin dar error. Una cancelación aborta el stream y las llamadas pendientes.
 
 ### 8. Prompt de sistema con el flujo de ids
 
@@ -91,5 +91,11 @@ Aditivo: sin configurar, el asistente solo muestra qué falta, y el servidor MCP
 
 ## Open Questions
 
-- Los valores de 8 rondas, 6000 caracteres y `num_ctx` 8192 son una primera estimación: se afinan con el QA contra un Ollama real.
+- Valores finales (QA con `qwen3:8b`, Ollama 0.40.16, Kodi real; tokens de prompt según Ollama): **8 rondas**, **3000 caracteres** por resultado y `num_ctx` **8192**.
+  - Coste de las tools con `num_ctx` 8192: 53 tools = 4783 tokens; los 3 grupos por defecto (22 tools) = 2339. Un resultado de 6000 caracteres de JSON ≈ 2100 tokens.
+  - Con 6000 caracteres y cuatro listados de 50 elementos en una misma ronda, el prompt llegó a 7536 de 8192 tokens y el modelo perdió el hilo («¿Qué deseas hacer?»). Con 3000 quedó en 5933 y contestó bien. De ahí el recorte a 3000.
+  - `num_ctx` se mantiene en 8192: en una GPU de 8 GB, 8192 ya reparte 13 % CPU / 87 % GPU (6,6 GB) y 16384 reparte 27 % / 73 % (7,8 GB), es decir, más lento. Con muchas tools activas (las 53) quedan solo ~3400 tokens libres: conviene mantener pocos grupos activos.
+  - Hallazgo en conversación larga (6 grupos activos): el prompt superó los 8192 tokens y Ollama hizo un `context shift` que descartó el principio (instrucciones y tools); el modelo dijo no tener acceso a ListenBrainz. Causa: se reenviaba el razonamiento de todos los turnos con tools. Ahora solo se reenvía el del turno en curso.
+  - Una ronda desbocada generó más de 3700 tokens sin llamar a ninguna tool ni contestar. Se añade `num_predict` = **2048** (`MAX_RESPONSE_TOKENS`).
+  - Las 8 rondas no se alcanzaron en las cadenas probadas (2–3 rondas); se dejan como tope de seguridad.
 - Si más adelante se quiere conservar la conversación entre recargas (hoy fuera de alcance), habrá que decidir dónde y con qué límite.

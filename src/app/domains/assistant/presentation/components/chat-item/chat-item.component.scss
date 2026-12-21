@@ -37,6 +37,13 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     line-height: 1.4;
+
+    code {
+      padding: 0.05rem 0.3rem;
+      border-radius: 0.25rem;
+      background: rgba(127, 127, 127, 0.25);
+      font-size: 0.9em;
+    }
   }
 
   &__thinking {

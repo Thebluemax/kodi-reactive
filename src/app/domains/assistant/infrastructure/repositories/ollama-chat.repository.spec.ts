@@ -12,6 +12,7 @@ import {
   OllamaChatRepository,
   toChunk,
   toOllamaMessage,
+  toOllamaMessages,
   toOllamaTool
 } from './ollama-chat.repository';
 
@@ -96,6 +97,7 @@ function request(overrides: Partial<ChatRequest> = {}): ChatRequest {
     messages: [MessageFactory.user('hola')],
     tools: [],
     contextLength: 8192,
+    maxTokens: 2048,
     ...overrides
   };
 }
@@ -154,6 +156,23 @@ describe('conversión dominio ↔ Ollama', () => {
     expect(toOllamaMessage(message)).toEqual({ role: 'assistant', content: 'Listo.' });
   });
 
+  it('el razonamiento de los turnos anteriores no se reenvía, el del turno en curso sí', () => {
+    const call = { id: 'c1', name: 'kodi_stop', arguments: {} };
+    const old = MessageFactory.assistant('', { thinking: 'razonamiento viejo', toolCalls: [call] });
+    const current = MessageFactory.assistant('', { thinking: 'razonamiento actual', toolCalls: [call] });
+
+    const mapped = toOllamaMessages([
+      MessageFactory.user('antes'),
+      old,
+      MessageFactory.user('ahora'),
+      current
+    ]);
+
+    expect(mapped[1].thinking).toBeUndefined();
+    expect(mapped[1].tool_calls?.length).toBe(1);
+    expect(mapped[3].thinking).toBe('razonamiento actual');
+  });
+
   it('una tool se entrega con su JSON Schema tal cual', () => {
     expect(toOllamaTool(TOOL)).toEqual({
       type: 'function',
@@ -208,6 +227,7 @@ describe('OllamaChatRepository.chat', () => {
     expect(calls[0].body.model).toBe('qwen3:8b');
     expect(calls[0].body.stream).toBeTrue();
     expect(calls[0].body.options.num_ctx).toBe(8192);
+    expect(calls[0].body.options.num_predict).toBe(2048);
     expect(calls[0].body.messages).toEqual([
       { role: 'system', content: 'reglas' },
       { role: 'user', content: 'hola' }

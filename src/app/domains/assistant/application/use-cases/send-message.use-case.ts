@@ -24,7 +24,7 @@ import { ToolInfo } from '../../domain/entities/tool-info.entity';
 import { ToolCall, ToolResult, ToolResultFactory } from '../../domain/entities/tool-result.entity';
 import { LlmRepository } from '../../domain/repositories/llm.repository';
 import { ToolsRepository } from '../../domain/repositories/tools.repository';
-import { CONTEXT_LENGTH, MAX_TOOL_ROUNDS } from '../../domain/rules/assistant-limits';
+import { CONTEXT_LENGTH, MAX_RESPONSE_TOKENS, MAX_TOOL_ROUNDS } from '../../domain/rules/assistant-limits';
 import { isSensitive } from '../../domain/rules/sensitive-tools';
 import { SYSTEM_PROMPT } from '../../domain/rules/system-prompt';
 import { ToolGroupId, isOffered, offeredTools } from '../../domain/rules/tool-groups';
@@ -86,7 +86,8 @@ export class SendMessageUseCase {
             model: input.model,
             messages: [MessageFactory.system(SYSTEM_PROMPT), ...committed],
             tools: offered,
-            contextLength: CONTEXT_LENGTH
+            contextLength: CONTEXT_LENGTH,
+            maxTokens: MAX_RESPONSE_TOKENS
           },
           signal
         );
