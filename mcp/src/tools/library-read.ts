@@ -102,6 +102,20 @@ interface ListResult {
   total: number;
 }
 
+/**
+ * Quita lo que Kodi añade a cada item y no aporta nada al agente, para ahorrar
+ * tokens: `type` (la tool ya dice qué lista) y `label` cuando solo repite el
+ * título o el nombre del item. En los géneros `label` ES el nombre y se conserva.
+ */
+export function slimItem(item: unknown): unknown {
+  if (item === null || typeof item !== 'object') {
+    return item;
+  }
+  const { type: _type, label, ...rest } = item as Record<string, unknown>;
+  const repeated = label === rest['title'] || label === rest['artist'];
+  return repeated || label === undefined ? rest : { label, ...rest };
+}
+
 /** Ejecuta una consulta de lista y normaliza items + total. */
 async function listQuery(
   kodi: KodiClient,
@@ -110,7 +124,7 @@ async function listQuery(
   params: Record<string, unknown>
 ): Promise<ListResult> {
   const res = await kodi.query<Record<string, unknown>>(method, params);
-  const items = Array.isArray(res[resultKey]) ? (res[resultKey] as unknown[]) : [];
+  const items = Array.isArray(res[resultKey]) ? (res[resultKey] as unknown[]).map(slimItem) : [];
   const resLimits = res['limits'] as { total?: number } | undefined;
   return { items, total: resLimits?.total ?? items.length };
 }
@@ -303,7 +317,7 @@ async function run(
 ): Promise<{ content: { type: 'text'; text: string }[]; isError?: boolean }> {
   try {
     const data = await work();
-    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+    return { content: [{ type: 'text', text: JSON.stringify(data) }] };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return { content: [{ type: 'text', text: message }], isError: true };
