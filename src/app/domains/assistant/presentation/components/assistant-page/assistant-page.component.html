@@ -1,0 +1,94 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Asistente</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        class="assistant-new"
+        aria-label="Nueva conversación"
+        title="Nueva conversación"
+        [disabled]="facade.messages().length === 0 && !facade.error()"
+        (click)="onNewConversation()"
+      >
+        <ion-icon slot="icon-only" name="add" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (!facade.configured()) {
+    <!-- Sin configurar: se dice qué falta y no se intenta ninguna conexión. -->
+    <section class="assistant-notice" role="status">
+      <ion-icon name="chatbubbles-outline" class="assistant-notice__icon" />
+      <h2>El asistente aún no está configurado</h2>
+      <p>Falta {{ missingText() }}. Configúralo en Ajustes para empezar a conversar.</p>
+      <ion-button (click)="onOpenSettings()">Ir a Ajustes</ion-button>
+    </section>
+  } @else {
+    @if (items().length === 0 && !thinking() && !errorView()) {
+      <section class="assistant-notice assistant-notice--empty">
+        <ion-icon name="chatbubbles-outline" class="assistant-notice__icon" />
+        <p>Pídele algo a tu Kodi: «pon música de Spinetta», «qué suena ahora»…</p>
+      </section>
+    }
+
+    @for (item of items(); track item.key) {
+      <app-chat-item [item]="item" />
+    }
+
+    @if (thinking()) {
+      <p class="assistant-thinking" role="status">Pensando…</p>
+    }
+
+    @if (errorView(); as error) {
+      <section class="assistant-error" role="alert">
+        <ion-icon name="alert-circle-outline" />
+        <div>
+          <strong>{{ error.title }}</strong>
+          <p>{{ error.hint }}</p>
+          @if (error.detail) {
+            <p class="assistant-error__detail">{{ error.detail }}</p>
+          }
+        </div>
+      </section>
+    }
+  }
+</ion-content>
+
+<ion-footer>
+  <div class="assistant-composer">
+    <ion-textarea
+      class="assistant-composer__input"
+      placeholder="Escribe un mensaje…"
+      aria-label="Mensaje"
+      [autoGrow]="true"
+      [rows]="1"
+      [value]="draft()"
+      [disabled]="!facade.configured()"
+      (ionInput)="onDraftInput($event)"
+      (keydown.enter)="onEnter($event)"
+    />
+
+    @if (facade.busy()) {
+      <ion-button
+        class="assistant-stop"
+        color="danger"
+        aria-label="Interrumpir"
+        title="Interrumpir"
+        (click)="onCancel()"
+      >
+        <ion-icon slot="icon-only" name="stop-outline" />
+      </ion-button>
+    } @else {
+      <ion-button
+        class="assistant-send"
+        aria-label="Enviar"
+        title="Enviar"
+        [disabled]="!canSend()"
+        (click)="onSend()"
+      >
+        <ion-icon slot="icon-only" name="send-outline" />
+      </ion-button>
+    }
+  </div>
+</ion-footer>

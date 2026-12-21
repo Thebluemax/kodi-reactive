@@ -1,0 +1,50 @@
+@if (user(); as user) {
+  <div class="chat-item chat-item--user">
+    <p class="chat-item__bubble">{{ user.text }}</p>
+  </div>
+}
+
+@if (assistant(); as assistant) {
+  <div class="chat-item chat-item--assistant">
+    @if (assistant.thinking) {
+      <details class="chat-item__thinking">
+        <summary>Razonamiento</summary>
+        <p>{{ assistant.thinking }}</p>
+      </details>
+    }
+    @if (assistant.text) {
+      <p class="chat-item__bubble">{{ assistant.text }}</p>
+    }
+    @if (assistant.streaming) {
+      <span class="chat-item__typing" aria-label="Generando respuesta">
+        <span></span><span></span><span></span>
+      </span>
+    }
+  </div>
+}
+
+@if (tool(); as tool) {
+  <div class="chat-item chat-item--tool" [attr.data-state]="toolState()">
+    <div class="chat-item__tool-head">
+      <ion-icon name="construct-outline" />
+      <span class="chat-item__tool-name">{{ tool.call.name }}</span>
+      <span class="chat-item__tool-state">{{ toolStateLabel() }}</span>
+    </div>
+
+    @if (args()) {
+      <details class="chat-item__details">
+        <summary>Argumentos</summary>
+        <pre>{{ args() }}</pre>
+      </details>
+    }
+
+    @if (tool.result; as result) {
+      <details class="chat-item__details">
+        <summary>
+          Resultado @if (result.truncated) { <em>(recortado)</em> }
+        </summary>
+        <pre>{{ result.content }}</pre>
+      </details>
+    }
+  </div>
+}

@@ -1,6 +1,9 @@
 import {
     // Remote control icons
     add,
+    chatbubblesOutline,
+    constructOutline,
+    sendOutline,
     albums,
     alertCircleOutline,
     arrowBackOutline,
@@ -74,6 +77,9 @@ import {
 export const ION_ICONS = {
     // Remote control icons
     add,
+    chatbubblesOutline,
+    constructOutline,
+    sendOutline,
     albums,
     alertCircleOutline,
     arrowBackOutline,

@@ -53,7 +53,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
   /**
    * Oculta la barra de reproduccion de Kodi (`.control-nav`) en las rutas que
    * tienen su propia barra: el mando (`/remote`) y el reproductor local
-   * (`/local-player`). Asi no se ven dos barras de transporte a la vez.
+   * (`/local-player`). Asi no se ven dos barras de transporte a la vez. El
+   * asistente (`/assistant`) tambien la oculta: su caja de entrada ocupa ese
+   * mismo borde inferior y la barra fija la taparia.
    */
   readonly hidePlaybackBar = signal(false);
 
@@ -110,7 +112,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   /** Rutas con barra de transporte propia, donde se oculta la de Kodi. */
   private shouldHideBar(url: string): boolean {
-    return url.startsWith('/remote') || url.startsWith('/local-player');
+    return (
+      url.startsWith('/remote') ||
+      url.startsWith('/local-player') ||
+      url.startsWith('/assistant')
+    );
   }
 
   /** Silencia/reactiva el audio de Kodi (barra global). */

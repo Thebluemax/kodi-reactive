@@ -1,0 +1,79 @@
+.assistant-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 3rem auto 0;
+  max-width: 28rem;
+  text-align: center;
+  color: var(--ion-color-medium);
+
+  &__icon {
+    font-size: 3rem;
+  }
+
+  h2 {
+    margin: 0;
+    color: var(--ion-text-color);
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  &--empty {
+    margin-top: 4rem;
+  }
+}
+
+.assistant-thinking {
+  margin: 0.6rem 0;
+  color: var(--ion-color-medium);
+  font-style: italic;
+}
+
+.assistant-error {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--ion-color-danger);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--ion-color-danger) 10%, transparent);
+
+  ion-icon {
+    flex: none;
+    margin-top: 0.1rem;
+    font-size: 1.4rem;
+    color: var(--ion-color-danger);
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+
+  &__detail {
+    color: var(--ion-color-medium);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.assistant-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--ion-background-color);
+  border-top: 1px solid var(--ion-color-step-150, rgba(127, 127, 127, 0.25));
+
+  &__input {
+    flex: 1;
+    max-height: 8rem;
+    --padding-start: 0.75rem;
+    --padding-end: 0.75rem;
+    border: 1px solid var(--ion-color-step-200, rgba(127, 127, 127, 0.3));
+    border-radius: 1.2rem;
+  }
+}
