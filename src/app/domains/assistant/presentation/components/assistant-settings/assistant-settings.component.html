@@ -41,7 +41,7 @@
         labelPlacement="stacked"
         type="url"
         placeholder="http://192.168.1.10:1234/v1"
-        helperText="LM Studio, llama.cpp, vLLM, LiteLLM, un proxy… Suele acabar en /v1."
+        helperText="LM Studio, llama.cpp, vLLM, LiteLLM, un proxy… Suele acabar en /v1. Con Ollama por /v1, sube su contexto (OLLAMA_CONTEXT_LENGTH ≥ 8192): por defecto son 4096 y no caben las tools."
         [value]="config.openAiUrl()"
         (ionChange)="onOpenAiUrlChange($event)"
       />

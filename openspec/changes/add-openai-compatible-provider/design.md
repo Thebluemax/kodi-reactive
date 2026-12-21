@@ -43,6 +43,7 @@
 - **CORS** → casi ninguna API comercial lo permite desde un navegador. Mitigación: mensaje de error explícito con la pista de CORS; es adecuado para servidores locales o un proxy propio.
 - **Diferencias entre servidores** → cada uno trata `tools`, `reasoning` y `max_tokens` a su manera. Se usa el mínimo común y se muestra el error del servidor tal cual.
 - **Sin capacidades reales** → un modelo sin tools no se avisa de antemano; el fallo llega en el primer mensaje con tools.
+- **Contexto de Ollama por `/v1`** → la API de Chat Completions no permite pedir `num_ctx`; Ollama usa el del servidor (4096 por defecto). Con 5 grupos de tools el prompt base ya son ~3960 tokens y Ollama trunca el principio del prompt sin avisar, con respuestas en inglés o «no tengo herramientas». Mitigación documentada en `mcp/README.md` («Contexto del modelo del asistente»): `OLLAMA_CONTEXT_LENGTH` o un `Modelfile` con `num_ctx`, y ayuda en el campo de la URL base. Verificado en QA (2026-12-21).
 - **Tool calls sin streaming real** → se emiten al final del turno, no a medida que se escriben; igual que hoy con Ollama en la práctica.
 
 ## Migration Plan

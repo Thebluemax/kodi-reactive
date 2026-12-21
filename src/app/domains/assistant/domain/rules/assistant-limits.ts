@@ -27,6 +27,12 @@ export const MAX_RESULT_CHARS = 3000;
  * valor por defecto depende de la memoria gráfica (4k, 32k o 256k): con 4k, las
  * descripciones de las tools y el historial se recortan en silencio y el modelo
  * deja de llamar a tools sin dar ningún error.
+ *
+ * Medido en QA de `add-openai-compatible-provider` con `qwen3:8b` (GPU de 8 GB):
+ * con 5 grupos de tools el prompt base son ~3960 tokens, así que 4096 no vale y
+ * 8192 sí. Más contexto cuesta memoria: a partir de 6144 el modelo empieza a pasar
+ * a CPU y responde más lento. Ver «Contexto del modelo del asistente» en
+ * `mcp/README.md`.
  */
 export const CONTEXT_LENGTH = 8192;
 
