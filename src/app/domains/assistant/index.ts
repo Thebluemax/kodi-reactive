@@ -7,6 +7,10 @@
 // `add-assistant-chat`, decisión 9).
 // ==========================================================================
 
+// Application - solo la configuración: la página de Ajustes está en el bundle
+// principal. La facade y el caso de uso se proveen desde la ruta lazy.
+export { AssistantConfigService, MissingSetting } from './application/assistant-config.service';
+
 // Domain - Entities
 export { AssistantError, AssistantErrorKind } from './domain/entities/assistant-error.entity';
 export { ChatChunk, ChatRequest } from './domain/entities/chat.entity';
