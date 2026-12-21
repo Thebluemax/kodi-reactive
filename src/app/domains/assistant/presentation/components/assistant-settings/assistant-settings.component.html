@@ -1,0 +1,47 @@
+<ion-list>
+  <ion-list-header>
+    <ion-label>Asistente</ion-label>
+  </ion-list-header>
+
+  <ion-item>
+    <ion-icon slot="start" name="chatbubbles-outline" />
+    <ion-input
+      class="assistant-settings__ollama-url"
+      label="URL de Ollama"
+      labelPlacement="stacked"
+      type="url"
+      placeholder="http://192.168.1.10:11434"
+      helperText="El equipo donde corre Ollama, con http:// y el puerto."
+      [value]="config.ollamaUrl()"
+      (ionChange)="onOllamaUrlChange($event)"
+    />
+  </ion-item>
+
+  <ion-item>
+    <ion-icon slot="start" name="server-outline" />
+    <ion-input
+      class="assistant-settings__mcp-url"
+      label="URL del servidor MCP"
+      labelPlacement="stacked"
+      type="url"
+      placeholder="http://192.168.1.10:3000/mcp"
+      helperText="Acaba en /mcp."
+      [value]="config.mcpUrl()"
+      (ionChange)="onMcpUrlChange($event)"
+    />
+  </ion-item>
+
+  <ion-item>
+    <ion-icon slot="start" name="lock-closed-outline" />
+    <ion-input
+      class="assistant-settings__mcp-token"
+      label="Token del servidor MCP"
+      labelPlacement="stacked"
+      type="password"
+      autocomplete="off"
+      helperText="El MCP_TOKEN del servidor. Solo se envía a ese servidor."
+      [value]="config.mcpToken()"
+      (ionChange)="onMcpTokenChange($event)"
+    />
+  </ion-item>
+</ion-list>

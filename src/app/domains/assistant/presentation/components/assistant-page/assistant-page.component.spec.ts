@@ -256,6 +256,99 @@ describe('AssistantPageComponent', () => {
     });
   });
 
+  describe('confirmación en línea', () => {
+    const sensitive = { id: 'c1', name: 'kodi_clean_audio_library', arguments: {} };
+
+    beforeEach(() => {
+      facade.messages.set([MessageFactory.user('limpia'), MessageFactory.assistant('', { toolCalls: [sensitive] })]);
+      facade.pendingApproval.set(sensitive);
+      facade.status.set('awaiting-approval');
+    });
+
+    it('muestra la tarjeta dentro de la conversación, no un modal', async () => {
+      await render();
+
+      expect(el().querySelector('app-chat-item [role="group"]')).not.toBeNull();
+      expect(el().querySelector('ion-modal, ion-alert')).toBeNull();
+    });
+
+    it('Aceptar y Rechazar llegan a la facade', async () => {
+      await render();
+
+      (el().querySelector('.chat-item__approve') as HTMLElement).click();
+      (el().querySelector('.chat-item__reject') as HTMLElement).click();
+
+      expect(facade.approvals).toBe(1);
+      expect(facade.rejections).toBe(1);
+    });
+  });
+
+  describe('modelo y grupos de tools', () => {
+    it('el panel está cerrado al abrir y se abre y se cierra con el botón', async () => {
+      await render();
+
+      expect(el().querySelector('.assistant-options')).toBeNull();
+
+      component.onToggleOptions();
+      await render();
+
+      expect(el().querySelector('app-model-selector')).not.toBeNull();
+      expect(el().querySelector('app-tool-groups')).not.toBeNull();
+
+      component.onToggleOptions();
+      await render();
+
+      expect(el().querySelector('.assistant-options')).toBeNull();
+    });
+
+    it('sin configurar no hay panel, aunque se pida', async () => {
+      facade.missing.set(['ollama-url']);
+      component.onToggleOptions();
+
+      await render();
+
+      expect(el().querySelector('.assistant-options')).toBeNull();
+    });
+
+    it('al abrir la página configurada carga los modelos; sin configurar, no conecta', async () => {
+      await render();
+
+      expect(facade.modelLoads).toBe(1);
+
+      facade.missing.set(['ollama-url']);
+      const second = TestBed.createComponent(AssistantPageComponent);
+      second.detectChanges();
+
+      expect(facade.modelLoads).toBe(1);
+    });
+
+    it('elegir un modelo y activar un grupo llegan a la facade', async () => {
+      component.onToggleOptions();
+      await render();
+
+      const selector = fixture.debugElement.query((d) => d.name === 'app-model-selector');
+      selector.componentInstance.modelChange.emit('gemma:2b');
+      const groups = fixture.debugElement.query((d) => d.name === 'app-tool-groups');
+      groups.componentInstance.groupToggle.emit('kodi-favourites');
+
+      expect(facade.selectedModels).toEqual(['gemma:2b']);
+      expect(facade.toggledGroups).toEqual(['kodi-favourites']);
+    });
+
+    it('al selector le llega el modelo configurado y los instalados', async () => {
+      facade.models.set([{ name: 'qwen3:8b', capabilities: ['tools'] }]);
+      facade.modelName.set('qwen3:8b');
+      component.onToggleOptions();
+
+      await render();
+
+      const selector = fixture.debugElement.query((d) => d.name === 'app-model-selector');
+
+      expect(selector.componentInstance.selected()).toBe('qwen3:8b');
+      expect(selector.componentInstance.models().length).toBe(1);
+    });
+  });
+
   it('al salir de la página libera la sesión con el servidor MCP', async () => {
     await render();
 

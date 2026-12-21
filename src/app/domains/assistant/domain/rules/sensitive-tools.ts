@@ -28,6 +28,11 @@ const SENSITIVE_QUEUE_TOOLS: readonly string[] = [
   'kodi_playlist_remove'
 ];
 
+/** `true` si todas las tools del grupo piden confirmación (para avisarlo al activarlo). */
+export function isSensitiveGroup(id: ToolGroupId): boolean {
+  return SENSITIVE_GROUPS.includes(id);
+}
+
 export function isSensitive(toolName: string): boolean {
   return (
     SENSITIVE_GROUPS.includes(groupOf(toolName)) ||

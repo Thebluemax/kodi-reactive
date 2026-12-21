@@ -1,0 +1,5 @@
+// Mismo margen que los iconos del resto de la pagina de Ajustes.
+ion-icon[slot='start'] {
+  margin-inline-end: 16px;
+  font-size: 1.25rem;
+}

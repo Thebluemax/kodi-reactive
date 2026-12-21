@@ -122,6 +122,32 @@
     white-space: nowrap;
   }
 
+  &__approval {
+    margin-top: 0.4rem;
+
+    p {
+      margin: 0 0 0.3rem;
+    }
+  }
+
+  &__approval-args {
+    margin: 0 0 0.4rem;
+    max-height: 12rem;
+    overflow: auto;
+    padding: 0.4rem 0.5rem;
+    border-radius: 0.35rem;
+    background: var(--ion-color-step-100, rgba(127, 127, 127, 0.15));
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.8rem;
+  }
+
+  &__approval-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+
   &__details {
     margin-top: 0.3rem;
 

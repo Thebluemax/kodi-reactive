@@ -31,7 +31,23 @@
       <span class="chat-item__tool-state">{{ toolStateLabel() }}</span>
     </div>
 
-    @if (args()) {
+    @if (tool.awaitingApproval) {
+      <!-- Confirmación en línea: dentro de la conversación, no en un modal. -->
+      <div class="chat-item__approval" role="group" aria-label="Confirmar acción">
+        <p>El asistente quiere ejecutar esta acción. ¿La permites?</p>
+        @if (args()) {
+          <pre class="chat-item__approval-args">{{ args() }}</pre>
+        }
+        <div class="chat-item__approval-actions">
+          <ion-button class="chat-item__reject" size="small" fill="outline" color="medium" (click)="reject.emit()">
+            Rechazar
+          </ion-button>
+          <ion-button class="chat-item__approve" size="small" (click)="approve.emit()">
+            Aceptar
+          </ion-button>
+        </div>
+      </div>
+    } @else if (args()) {
       <details class="chat-item__details">
         <summary>Argumentos</summary>
         <pre>{{ args() }}</pre>
