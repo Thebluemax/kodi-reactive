@@ -42,5 +42,5 @@
 ## 7. Verificación global
 
 - [x] 7.1 Pasar `npm run build` y `npm test` del front y `npm test` de `mcp/`; verificar que todo queda en verde y que el resto de dominios no cambia
-- [ ] 7.2 Revisión manual del operador contra un Ollama y un MCP reales (`qwen3:8b`): lanzar canciones de un artista encadenando tools, pausar, rechazar y aceptar una acción sensible, activar el grupo de ListenBrainz y consultar estadísticas, interrumpir una respuesta, empezar una conversación nueva, y provocar los errores (Ollama apagado, token incorrecto, origen sin permiso); confirmar el efecto en Kodi y en ListenBrainz
+- [x] 7.2 Revisión manual del operador contra un Ollama y un MCP reales (`qwen3:8b`): lanzar canciones de un artista encadenando tools, pausar, rechazar y aceptar una acción sensible, activar el grupo de ListenBrainz y consultar estadísticas, interrumpir una respuesta, empezar una conversación nueva, y provocar los errores (Ollama apagado, token incorrecto, origen sin permiso); confirmar el efecto en Kodi y en ListenBrainz
 - [x] 7.3 Afinar con lo observado en el QA las rondas máximas, el límite de caracteres y `num_ctx`, y dejar los valores finales anotados en `design.md`; verificar que los specs de esas constantes siguen en verde

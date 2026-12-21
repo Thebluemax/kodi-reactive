@@ -44,10 +44,10 @@
 
 ## 10. Verificación global
 
-- [ ] 10.1 Pasar `npm run build` y los tests del paquete `mcp/` en verde; verificar que el front Angular (`npm run build` y `npm test` en la raíz) sigue sin afectarse
-- [ ] 10.2 Revisión manual del operador (QA): conectar un agente al servidor MCP contra una instancia real de Kodi y ejercitar al menos una tool de cada grupo (reproducción, biblioteca, cola, mando, mantenimiento); confirmar efecto en Kodi y rechazo de conexión sin token
+- [x] 10.1 Pasar `npm run build` y los tests del paquete `mcp/` en verde; verificar que el front Angular (`npm run build` y `npm test` en la raíz) sigue sin afectarse
+- [x] 10.2 Revisión manual del operador (QA): conectar un agente al servidor MCP contra una instancia real de Kodi y ejercitar al menos una tool de cada grupo (reproducción, biblioteca, cola, mando, mantenimiento); confirmar efecto en Kodi y rechazo de conexión sin token
 
 ## 11. Favoritos
 
 - [x] 11.1 Implementar `mcp/src/tools/favourites.ts` con `kodi_list_favourites` (`Favourites.GetFavourites`), `kodi_favourite_current` y `kodi_unfavourite_current` (ambas sobre `Favourites.AddFavourite`, que en Kodi es un interruptor: se comprueba el estado antes de escribir y se verifica el resultado después); verificar con tests contra un Kodi falso con estado que imita el interruptor que marcar guarda título, ruta y carátula, que marcar algo ya favorito o quitar algo que no lo es no escribe, que sin reproducción activa o sin ruta no se escribe nada, que un Kodi que acepta sin aplicar produce un error y que con cero favoritos el listado sale vacío
-- [ ] 11.2 Verificación en vivo del operador contra un Kodi real: marcar lo que suena, comprobar que aparece en `kodi_list_favourites` y en la lista de favoritos de Kodi, volver a marcarlo (no debe quitarlo) y quitarlo con `kodi_unfavourite_current`
+- [x] 11.2 Verificación en vivo del operador contra un Kodi real: marcar lo que suena, comprobar que aparece en `kodi_list_favourites` y en la lista de favoritos de Kodi, volver a marcarlo (no debe quitarlo) y quitarlo con `kodi_unfavourite_current`
