@@ -93,4 +93,52 @@ describe('AssistantSettingsComponent', () => {
     expect(config.mcpToken()).toBe('');
     expect(config.missing()).toContain('mcp-token');
   });
+
+  describe('proveedor OpenAI-compatible', () => {
+    it('por defecto muestra la URL de Ollama y no los campos del otro proveedor', () => {
+      const el = create();
+
+      expect(el.querySelector('.assistant-settings__provider')).not.toBeNull();
+      expect(el.querySelector('.assistant-settings__ollama-url')).not.toBeNull();
+      expect(el.querySelector('.assistant-settings__openai-url')).toBeNull();
+      expect(el.querySelector('.assistant-settings__openai-key')).toBeNull();
+    });
+
+    it('al elegir OpenAI-compatible muestra su URL y su API key en lugar de la de Ollama', () => {
+      const el = create();
+      const config = TestBed.inject(AssistantConfigService);
+
+      component.onProviderChange(change('openai-compatible'));
+      fixture.detectChanges();
+
+      expect(config.provider()).toBe('openai-compatible');
+      expect(el.querySelector('.assistant-settings__ollama-url')).toBeNull();
+      expect(el.querySelector('.assistant-settings__openai-url')).not.toBeNull();
+      expect(el.querySelector('.assistant-settings__openai-key')).not.toBeNull();
+    });
+
+    it('la API key va en un campo de contraseña y avisa de que se guarda en el navegador', () => {
+      localStorage.setItem('assistant-provider', 'openai-compatible');
+      const el = create();
+
+      expect(el.querySelector('.assistant-settings__openai-key')?.getAttribute('type')).toBe('password');
+      expect(el.querySelector('.assistant-settings__key-warning')?.textContent).toContain('se guarda en este navegador');
+    });
+
+    it('lo escrito se guarda en la configuración y un proveedor desconocido se ignora', () => {
+      create();
+      const config = TestBed.inject(AssistantConfigService);
+
+      component.onProviderChange(change('otro'));
+
+      expect(config.provider()).toBe('ollama');
+
+      component.onProviderChange(change('openai-compatible'));
+      component.onOpenAiUrlChange(change(' http://pc.local:1234/v1 '));
+      component.onOpenAiKeyChange(change('sk-1'));
+
+      expect(config.openAiUrl()).toBe('http://pc.local:1234/v1');
+      expect(config.openAiKey()).toBe('sk-1');
+    });
+  });
 });

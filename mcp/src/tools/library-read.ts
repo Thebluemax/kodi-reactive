@@ -70,12 +70,31 @@ interface ListParams {
   offset?: number;
 }
 
-/** Filtro por identificador (shortcut de Kodi), o `undefined` si no hay ninguno. */
-function idFilter(p: ListParams): Record<string, number> | undefined {
-  if (p.artistid !== undefined) return { artistid: p.artistid };
-  if (p.albumid !== undefined) return { albumid: p.albumid };
-  if (p.genreid !== undefined) return { genreid: p.genreid };
-  return undefined;
+/** Nombre de un filtro por identificador. */
+type IdKey = 'artistid' | 'albumid' | 'genreid';
+
+/**
+ * Filtros por id que Kodi acepta en cada listado (medido contra un Kodi real):
+ * en el resto responde `Invalid params`. Cada tool anuncia solo los suyos.
+ */
+const SONG_IDS: readonly IdKey[] = ['artistid', 'albumid', 'genreid'];
+const ALBUM_IDS: readonly IdKey[] = ['artistid', 'genreid'];
+const ARTIST_IDS: readonly IdKey[] = ['genreid', 'albumid'];
+
+/**
+ * Filtro por identificador (shortcut de Kodi) entre los `allowed` del listado, o
+ * `undefined` si no hay ninguno. Con más de uno falla en lugar de elegir en
+ * silencio: el agente debe saber que solo se aplica uno.
+ */
+function idFilter(
+  p: ListParams,
+  allowed: readonly IdKey[]
+): Record<string, number> | undefined {
+  const given = allowed.filter(key => p[key] !== undefined);
+  if (given.length > 1) {
+    throw new Error(`Indica solo uno de: ${allowed.join(', ')} (se recibieron ${given.join(' y ')}).`);
+  }
+  return given.length === 1 ? { [given[0]]: p[given[0]] as number } : undefined;
 }
 
 interface ListResult {
@@ -144,7 +163,7 @@ export async function listSongs(
   p: ListParams
 ): Promise<ListResult> {
   const filter =
-    idFilter(p) ??
+    idFilter(p, SONG_IDS) ??
     combineFilter([
       ...rule('genre', p.genre),
       ...rule('artist', p.artist),
@@ -159,13 +178,13 @@ export async function listSongs(
   );
 }
 
-/** Álbumes; filtrables por id (artistid/genreid) o texto (género/artista/título). */
+/** Álbumes; filtrables por id (artistid o genreid) o texto (género/artista/título). */
 export async function listAlbums(
   kodi: KodiClient,
   p: ListParams
 ): Promise<ListResult> {
   const filter =
-    idFilter(p) ??
+    idFilter(p, ALBUM_IDS) ??
     combineFilter([
       ...rule('genre', p.genre),
       ...rule('artist', p.artist),
@@ -179,13 +198,13 @@ export async function listAlbums(
   );
 }
 
-/** Artistas; filtrables por género (genreid o nombre) y nombre. */
+/** Artistas; filtrables por id (genreid o albumid), género y nombre. */
 export async function listArtists(
   kodi: KodiClient,
   p: ListParams
 ): Promise<ListResult> {
   const filter =
-    idFilter(p) ??
+    idFilter(p, ARTIST_IDS) ??
     combineFilter([
       ...rule('genre', p.genre),
       ...rule('artist', p.search, 'contains')
@@ -305,19 +324,8 @@ async function run(
   }
 }
 
-/** Shape zod común de filtrado/paginación. */
-const LIST_SHAPE = {
-  search: z.string().optional(),
-  genre: z.string().optional(),
-  artist: z.string().optional(),
-  album: z.string().optional(),
-  artistid: z
-    .number()
-    .int()
-    .optional()
-    .describe('Filtrar por id de artista (rápido; prioritario sobre el nombre).'),
-  albumid: z.number().int().optional().describe('Filtrar por id de álbum.'),
-  genreid: z.number().int().optional().describe('Filtrar por id de género.'),
+/** Paginación y orden, comunes a todas las tools de lista. */
+const PAGING_SHAPE = {
   sort: z
     .string()
     .optional()
@@ -328,6 +336,51 @@ const LIST_SHAPE = {
     ),
   limit: z.number().int().min(1).max(200).optional(),
   offset: z.number().int().min(0).optional()
+};
+
+const ARTIST_ID = z
+  .number()
+  .int()
+  .optional()
+  .describe('Filtrar por id de artista (rápido; prioritario sobre el nombre).');
+const ALBUM_ID = z.number().int().optional().describe('Filtrar por id de álbum.');
+const GENRE_ID = z.number().int().optional().describe('Filtrar por id de género.');
+
+// Cada tool anuncia solo los filtros que su método de Kodi acepta (ver `*_IDS`).
+// Los ids son mutuamente excluyentes: con dos a la vez la tool devuelve un error.
+const SONGS_SHAPE = {
+  search: z.string().optional(),
+  genre: z.string().optional(),
+  artist: z.string().optional(),
+  album: z.string().optional(),
+  artistid: ARTIST_ID,
+  albumid: ALBUM_ID,
+  genreid: GENRE_ID,
+  ...PAGING_SHAPE
+};
+
+const ALBUMS_SHAPE = {
+  search: z.string().optional(),
+  genre: z.string().optional(),
+  artist: z.string().optional(),
+  artistid: ARTIST_ID,
+  genreid: GENRE_ID,
+  ...PAGING_SHAPE
+};
+
+const ARTISTS_SHAPE = {
+  search: z.string().optional(),
+  genre: z.string().optional(),
+  genreid: GENRE_ID,
+  albumid: ALBUM_ID,
+  ...PAGING_SHAPE
+};
+
+/** Películas y series: solo texto y género. */
+const VIDEO_SHAPE = {
+  search: z.string().optional(),
+  genre: z.string().optional(),
+  ...PAGING_SHAPE
 };
 
 /** Registra las tools de lectura de biblioteca en el servidor MCP. */
@@ -341,9 +394,10 @@ export function registerLibraryReadTools(
       description:
         'Lista canciones de la biblioteca. Filtra por género (p.ej. "Pop"), ' +
         'o por id (artistid/albumid/genreid, más rápido: obtén el id con ' +
-        'kodi_list_artists/albums/genres), o por texto (artista/álbum/título); ' +
-        'ordena (sort="random" para un mix) y pagina con offset/limit.',
-      inputSchema: LIST_SHAPE
+        'kodi_list_artists/albums/genres; solo uno a la vez), o por texto ' +
+        '(artista/álbum/título); ordena (sort="random" para un mix) y pagina ' +
+        'con offset/limit.',
+      inputSchema: SONGS_SHAPE
     },
     args => run(() => listSongs(kodi, args))
   );
@@ -352,8 +406,9 @@ export function registerLibraryReadTools(
     'kodi_list_albums',
     {
       description:
-        'Lista álbumes. Filtra por género, artista o título; pagina.',
-      inputSchema: LIST_SHAPE
+        'Lista álbumes. Filtra por id (artistid o genreid, solo uno a la vez), ' +
+        'o por género, artista o título; pagina.',
+      inputSchema: ALBUMS_SHAPE
     },
     args => run(() => listAlbums(kodi, args))
   );
@@ -361,8 +416,10 @@ export function registerLibraryReadTools(
   server.registerTool(
     'kodi_list_artists',
     {
-      description: 'Lista artistas. Filtra por género o nombre; pagina.',
-      inputSchema: LIST_SHAPE
+      description:
+        'Lista artistas. Filtra por id (genreid o albumid, solo uno a la vez), ' +
+        'o por género o nombre; pagina.',
+      inputSchema: ARTISTS_SHAPE
     },
     args => run(() => listArtists(kodi, args))
   );
@@ -377,7 +434,7 @@ export function registerLibraryReadTools(
     'kodi_list_movies',
     {
       description: 'Lista películas. Filtra por género o título; pagina.',
-      inputSchema: LIST_SHAPE
+      inputSchema: VIDEO_SHAPE
     },
     args => run(() => listMovies(kodi, args))
   );
@@ -386,7 +443,7 @@ export function registerLibraryReadTools(
     'kodi_list_tvshows',
     {
       description: 'Lista series. Filtra por género o título; pagina.',
-      inputSchema: LIST_SHAPE
+      inputSchema: VIDEO_SHAPE
     },
     args => run(() => listTVShows(kodi, args))
   );

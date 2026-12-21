@@ -31,6 +31,7 @@
       <app-model-selector
         [models]="facade.models()"
         [selected]="facade.modelName()"
+        [showCapabilities]="facade.provider() === 'ollama'"
         (modelChange)="facade.selectModel($event)"
       />
       <h3>Herramientas que puede usar</h3>

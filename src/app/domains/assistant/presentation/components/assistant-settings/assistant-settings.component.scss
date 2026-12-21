@@ -3,3 +3,13 @@ ion-icon[slot='start'] {
   margin-inline-end: 16px;
   font-size: 1.25rem;
 }
+
+// El aviso de la API key va suelto entre items: en bloque y alineado con el
+// texto de los campos (16px de relleno del item + icono + su margen).
+.assistant-settings__key-warning {
+  display: block;
+  padding-block: 8px 12px;
+  padding-inline: 52px 16px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}

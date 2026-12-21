@@ -10,6 +10,7 @@ import { computed, signal } from '@angular/core';
 import { AssistantStatus } from '../../application/assistant.facade';
 import { MissingSetting } from '../../application/assistant-config.service';
 import { LlmModel } from '../../domain/entities/llm-model.entity';
+import { LlmProvider } from '../../domain/rules/llm-provider';
 import { ToolGroupId } from '../../domain/rules/tool-groups';
 import { AssistantError } from '../../domain/entities/assistant-error.entity';
 import { Message } from '../../domain/entities/message.entity';
@@ -22,6 +23,7 @@ export class FakeAssistantFacade {
   readonly pendingApproval = signal<ToolCall | null>(null);
   readonly missing = signal<readonly MissingSetting[]>([]);
   readonly models = signal<readonly LlmModel[]>([]);
+  readonly provider = signal<LlmProvider>('ollama');
   readonly modelName = signal('qwen3:8b');
   readonly activeGroups = signal<readonly ToolGroupId[]>(['playback', 'library', 'queue']);
 

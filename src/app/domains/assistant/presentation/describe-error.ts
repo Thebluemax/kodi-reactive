@@ -32,6 +32,27 @@ export function describeAssistantError(error: AssistantError): ErrorView {
         hint: 'Comprueba que el modelo elegido está instalado en ese Ollama.',
         detail
       };
+    case 'openai-unreachable':
+      return {
+        title: 'No se puede contactar con el servidor del modelo',
+        hint:
+          'Comprueba la URL base en Ajustes (suele acabar en /v1) y que el servidor admita el ' +
+          'origen de esta app (CORS). Casi ninguna API comercial lo permite desde un navegador: ' +
+          'usa un servidor local o un proxy propio.',
+        detail
+      };
+    case 'openai-unauthorized':
+      return {
+        title: 'La API key no es válida',
+        hint: 'Revisa la API key del servidor OpenAI-compatible en Ajustes.',
+        detail
+      };
+    case 'openai-error':
+      return {
+        title: 'El servidor del modelo ha devuelto un error',
+        hint: 'Comprueba la URL base, que el modelo elegido existe en ese servidor y, si es un 429, el límite de peticiones.',
+        detail
+      };
     case 'mcp-unreachable':
       return {
         title: 'No se puede contactar con el servidor MCP',

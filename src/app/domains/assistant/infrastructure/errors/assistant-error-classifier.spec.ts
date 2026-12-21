@@ -5,6 +5,8 @@ import { AssistantError } from '../../domain/entities/assistant-error.entity';
 import {
   classifyMcpError,
   classifyOllamaError,
+  classifyOpenAiError,
+  OpenAiHttpError,
   isAbortError,
   isNetworkFailure
 } from './assistant-error-classifier';
@@ -164,6 +166,39 @@ describe('assistant-error-classifier', () => {
       const already = new AssistantError('ollama-error', 'ya clasificado');
 
       expect(classifyMcpError(already, MCP_URL)).toBe(already);
+    });
+  });
+
+  describe('classifyOpenAiError', () => {
+    const URL = 'http://lm.test:1234/v1';
+
+    it('un fallo de red es «inaccesible» con la pista de CORS', () => {
+      const error = classifyOpenAiError(new TypeError('Failed to fetch'), URL);
+
+      expect(error.kind).toBe('openai-unreachable');
+      expect(error.message).toContain(URL);
+      expect(error.message).toContain('CORS');
+    });
+
+    it('401 y 403 son API key inválida', () => {
+      expect(classifyOpenAiError(new OpenAiHttpError(401, 'x'), URL).kind).toBe('openai-unauthorized');
+      expect(classifyOpenAiError(new OpenAiHttpError(403, 'x'), URL).kind).toBe('openai-unauthorized');
+    });
+
+    it('404 sugiere la URL base y el modelo; 429, el límite; el resto, el estado', () => {
+      expect(classifyOpenAiError(new OpenAiHttpError(404, 'x'), URL).message).toContain('/v1');
+      expect(classifyOpenAiError(new OpenAiHttpError(429, 'x'), URL).message).toContain('límite de peticiones');
+      expect(classifyOpenAiError(new OpenAiHttpError(503, 'caído'), URL).message).toContain('HTTP 503');
+    });
+
+    it('un AssistantError ya clasificado pasa tal cual', () => {
+      const original = new AssistantError('openai-error', 'ya clasificado');
+
+      expect(classifyOpenAiError(original, URL)).toBe(original);
+    });
+
+    it('cualquier otro fallo es un error genérico del servidor', () => {
+      expect(classifyOpenAiError(new Error('raro'), URL).kind).toBe('openai-error');
     });
   });
 });

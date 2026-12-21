@@ -18,6 +18,13 @@ export interface OllamaSettings {
   readonly url: string;
 }
 
+export interface OpenAiSettings {
+  /** URL base del servidor, p. ej. `http://192.168.1.10:1234/v1`. */
+  readonly url: string;
+  /** API key opcional; vacía = sin cabecera de autorización. */
+  readonly apiKey: string;
+}
+
 export interface McpSettings {
   /** URL del endpoint MCP, p. ej. `http://192.168.1.10:3000/mcp`. */
   readonly url: string;
@@ -25,9 +32,10 @@ export interface McpSettings {
 }
 
 export const OLLAMA_SETTINGS = new InjectionToken<() => OllamaSettings>('OLLAMA_SETTINGS');
+export const OPENAI_SETTINGS = new InjectionToken<() => OpenAiSettings>('OPENAI_SETTINGS');
 export const MCP_SETTINGS = new InjectionToken<() => McpSettings>('MCP_SETTINGS');
 
-/** `fetch` con el que hablan Ollama y el servidor MCP. */
+/** `fetch` con el que hablan Ollama, el servidor OpenAI-compatible y el servidor MCP. */
 export const ASSISTANT_FETCH = new InjectionToken<typeof fetch>('ASSISTANT_FETCH', {
   providedIn: 'root',
   // Se resuelve al llamar, no al crear: así un `fetch` sustituido después sigue valiendo.

@@ -77,4 +77,52 @@ describe('ModelSelectorComponent', () => {
 
     expect(chosen).toEqual(['gemma:2b']);
   });
+
+  describe('proveedor sin capacidades (OpenAI-compatible)', () => {
+    const server: LlmModel = { name: 'llama-3.1-8b', capabilities: ['tools'] };
+
+    function renderServer(models: readonly LlmModel[], selected: string): HTMLElement {
+      fixture.componentRef.setInput('showCapabilities', false);
+      return render(models, selected);
+    }
+
+    it('lista los modelos sin indicar «con tools»', () => {
+      renderServer([server], 'llama-3.1-8b');
+
+      expect(component.options().map(o => o.label)).toEqual(['llama-3.1-8b']);
+    });
+
+    it('sin modelo elegido no inventa una opción', () => {
+      renderServer([server], '');
+
+      expect(component.options().map(o => o.name)).toEqual(['llama-3.1-8b']);
+    });
+
+    it('nunca avisa de que falten tools', () => {
+      const el = renderServer([{ name: 'x', capabilities: [] }], 'x');
+
+      expect(component.lacksTools()).toBeFalse();
+      expect(el.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('sin lista de modelos deja escribir el nombre a mano', () => {
+      const el = renderServer([], 'mi-modelo');
+      const emitted: string[] = [];
+      component.modelChange.subscribe(name => emitted.push(name));
+
+      expect(component.manual()).toBeTrue();
+      expect(el.querySelector('ion-input')).not.toBeNull();
+      expect(el.querySelector('ion-select')).toBeNull();
+
+      component.onManualChange(new CustomEvent('ionChange', { detail: { value: ' otro ' } }));
+
+      expect(emitted).toEqual(['otro']);
+    });
+
+    it('con Ollama y sin modelos no hay entrada manual', () => {
+      render([], 'qwen3:8b');
+
+      expect(component.manual()).toBeFalse();
+    });
+  });
 });
