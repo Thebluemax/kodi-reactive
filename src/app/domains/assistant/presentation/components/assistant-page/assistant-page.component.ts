@@ -44,6 +44,7 @@ import { ToolGroupsComponent } from '../tool-groups/tool-groups.component';
 
 const MISSING_LABELS: Record<MissingSetting, string> = {
   'ollama-url': 'la URL de Ollama',
+  'openai-url': 'la URL base del servidor OpenAI-compatible',
   'mcp-url': 'la URL del servidor MCP',
   'mcp-token': 'el token del servidor MCP'
 };

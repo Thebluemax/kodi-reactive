@@ -116,4 +116,77 @@ describe('AssistantConfigService', () => {
     expect(config.ollamaSettings()).toEqual({ url: 'http://a:11434' });
     expect(config.mcpSettings()).toEqual({ url: 'http://b:3000/mcp', token: 't' });
   });
+
+  describe('proveedor OpenAI-compatible', () => {
+    it('el proveedor por defecto es Ollama y no hay URL ni API key del otro', () => {
+      const config = create();
+
+      expect(config.provider()).toBe('ollama');
+      expect(config.openAiUrl()).toBe('');
+      expect(config.openAiKey()).toBe('');
+    });
+
+    it('con OpenAI-compatible falta su URL, no la de Ollama', () => {
+      const config = create();
+      config.setMcpUrl('http://pc.local:3000/mcp');
+      config.setMcpToken('secreto');
+
+      config.setProvider('openai-compatible');
+
+      expect(config.missing()).toEqual(['openai-url']);
+
+      config.setOpenAiUrl('http://pc.local:1234/v1');
+
+      expect(config.configured()).toBeTrue();
+    });
+
+    it('la API key es opcional: sin ella el asistente está configurado', () => {
+      const config = create();
+      config.setProvider('openai-compatible');
+      config.setOpenAiUrl('http://pc.local:1234/v1');
+      config.setMcpUrl('http://pc.local:3000/mcp');
+      config.setMcpToken('secreto');
+
+      expect(config.openAiKey()).toBe('');
+      expect(config.configured()).toBeTrue();
+      expect(config.openAiSettings()).toEqual({ url: 'http://pc.local:1234/v1', apiKey: '' });
+    });
+
+    it('cada proveedor recuerda su modelo y el de OpenAI no tiene valor por defecto', () => {
+      const config = create();
+      config.setModel('llama3.1:8b');
+
+      config.setProvider('openai-compatible');
+
+      expect(config.model()).toBe('');
+      config.setModel('gpt-local');
+
+      expect(config.model()).toBe('gpt-local');
+
+      config.setProvider('ollama');
+
+      expect(config.model()).toBe('llama3.1:8b');
+    });
+
+    it('el proveedor, la URL, la API key y el modelo se conservan al recargar', () => {
+      const config = create();
+      config.setProvider('openai-compatible');
+      config.setOpenAiUrl(' http://pc.local:1234/v1 ');
+      config.setOpenAiKey('sk-1');
+      config.setModel('gpt-local');
+
+      const reloaded = create();
+
+      expect(reloaded.provider()).toBe('openai-compatible');
+      expect(reloaded.openAiUrl()).toBe('http://pc.local:1234/v1');
+      expect(reloaded.openAiKey()).toBe('sk-1');
+      expect(reloaded.model()).toBe('gpt-local');
+    });
+
+    it('un proveedor guardado que no existe vuelve a Ollama', () => {
+      localStorage.setItem('assistant-provider', 'otro');
+
+      expect(create().provider()).toBe('ollama');
+    });
+  });
 });

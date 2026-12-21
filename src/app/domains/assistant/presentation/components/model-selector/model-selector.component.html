@@ -1,15 +1,28 @@
-<ion-select
-  class="model-selector"
-  label="Modelo"
-  labelPlacement="stacked"
-  interface="popover"
-  [value]="selected()"
-  (ionChange)="onChange($event)"
->
-  @for (option of options(); track option.name) {
-    <ion-select-option [value]="option.name">{{ option.label }}</ion-select-option>
-  }
-</ion-select>
+@if (manual()) {
+  <ion-input
+    class="model-selector model-selector--manual"
+    label="Modelo"
+    labelPlacement="stacked"
+    placeholder="Nombre del modelo"
+    helperText="El servidor no ofrece lista de modelos: escribe su nombre."
+    [value]="selected()"
+    (ionChange)="onManualChange($event)"
+  />
+} @else {
+  <ion-select
+    class="model-selector"
+    label="Modelo"
+    labelPlacement="stacked"
+    interface="popover"
+    placeholder="Elige un modelo"
+    [value]="selected()"
+    (ionChange)="onChange($event)"
+  >
+    @for (option of options(); track option.name) {
+      <ion-select-option [value]="option.name">{{ option.label }}</ion-select-option>
+    }
+  </ion-select>
+}
 
 @if (lacksTools()) {
   <ion-note class="model-selector__warning" color="warning" role="alert">
