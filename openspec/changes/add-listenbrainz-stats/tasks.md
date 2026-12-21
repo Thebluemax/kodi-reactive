@@ -49,5 +49,5 @@
 
 ## 7. Verificación global
 
-- [ ] 7.1 Pasar `npm run build`, `npm test` (suite completa, zoneless) y el empaquetado del add-on (`make package`); verificar que todo queda en verde y que el zip no incluye nada nuevo de escritura hacia ListenBrainz
+- [x] 7.1 Pasar `npm run build`, `npm test` (suite completa, zoneless) y el empaquetado del add-on (`make package`); verificar que todo queda en verde y que el zip no incluye nada nuevo de escritura hacia ListenBrainz
 - [x] 7.2 Revisión manual de solo-lectura: inspeccionar las peticiones de red de la sección y confirmar que todas son GET a `api.listenbrainz.org`, sin token ni cuerpo de envío
