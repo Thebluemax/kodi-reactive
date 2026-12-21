@@ -45,6 +45,13 @@ export const LAYOUT_ROUTES: Routes = [
           import('../domains/listenbrainz').then((m) => m.LISTENBRAINZ_ROUTES),
       },
       {
+        path: 'assistant',
+        loadChildren: () =>
+          import('../domains/assistant/presentation/assistant.routes').then(
+            (m) => m.ASSISTANT_ROUTES
+          ),
+      },
+      {
         path: 'settings',
         loadChildren: () =>
           import('../domains/settings/presentation/settings.routes').then(
