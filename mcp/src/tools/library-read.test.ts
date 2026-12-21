@@ -7,7 +7,8 @@ import {
   listAlbums,
   listMovies,
   listSeasons,
-  listVideoGenres
+  listVideoGenres,
+  slimItem
 } from './library-read.js';
 
 interface SentCall {
@@ -180,4 +181,46 @@ test('listVideoGenres pasa el tipo', async () => {
 
   assert.equal(sent[0].params['type'], 'movie');
   assert.equal(res.total, 1);
+});
+
+// -- Menos tokens por respuesta (#306) ----------------------------------------
+
+test('slimItem quita type y el label que repite el título', () => {
+  assert.deepEqual(
+    slimItem({ songid: 1, title: 'Tema', label: 'Tema', type: 'song', track: 3 }),
+    { songid: 1, title: 'Tema', track: 3 }
+  );
+});
+
+test('slimItem quita el label que repite el nombre del artista', () => {
+  assert.deepEqual(
+    slimItem({ artistid: 9, artist: 'Spinetta', label: 'Spinetta', type: 'artist' }),
+    { artistid: 9, artist: 'Spinetta' }
+  );
+});
+
+test('slimItem conserva el label cuando es el único nombre (géneros) o aporta algo (temporadas)', () => {
+  assert.deepEqual(slimItem({ genreid: 4, label: 'Rock' }), { genreid: 4, label: 'Rock' });
+  assert.deepEqual(
+    slimItem({ season: 1, showtitle: 'Serie', label: 'Temporada 1', type: 'season' }),
+    { label: 'Temporada 1', season: 1, showtitle: 'Serie' }
+  );
+});
+
+test('slimItem deja pasar lo que no es un objeto', () => {
+  assert.equal(slimItem(null), null);
+  assert.equal(slimItem('texto'), 'texto');
+});
+
+test('las listas devuelven los items sin label ni type redundantes', async () => {
+  const { kodi } = stubKodi({
+    'AudioLibrary.GetSongs': {
+      songs: [{ songid: 1, title: 'Tema', label: 'Tema', type: 'song', file: '/a.mp3' }],
+      limits: { total: 1 }
+    }
+  });
+
+  const res = await listSongs(kodi, {});
+
+  assert.deepEqual(res.items, [{ songid: 1, title: 'Tema', file: '/a.mp3' }]);
 });

@@ -44,7 +44,7 @@ async function run(
 ): Promise<{ content: { type: 'text'; text: string }[]; isError?: boolean }> {
   try {
     const data = await work();
-    const text = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    const text = typeof data === 'string' ? data : JSON.stringify(data);
     return { content: [{ type: 'text', text }] };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
