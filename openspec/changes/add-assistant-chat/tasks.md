@@ -28,8 +28,8 @@
 
 ## 5. Presentación del asistente (`domains/assistant/presentation/`)
 
-- [ ] 5.1 Crear la página del chat (standalone, OnPush, signals): conversación con la respuesta en streaming, el razonamiento plegado, cada ejecución de tool con su nombre, argumentos y resultado, caja de entrada, interrumpir y nueva conversación; verificar con specs del componente sobre una facade falsa y en el navegador con un modelo real
-- [ ] 5.2 Mostrar el estado «sin configurar» y los errores de conexión (Ollama, MCP, token) con su pista, sin intentar conectar si falta alguna URL; verificar en el navegador apagando Ollama, con un token incorrecto y sin configuración
+- [x] 5.1 Crear la página del chat (standalone, OnPush, signals): conversación con la respuesta en streaming, el razonamiento plegado, cada ejecución de tool con su nombre, argumentos y resultado, caja de entrada, interrumpir y nueva conversación; verificar con specs del componente sobre una facade falsa y en el navegador con un modelo real
+- [x] 5.2 Mostrar el estado «sin configurar» y los errores de conexión (Ollama, MCP, token) con su pista, sin intentar conectar si falta alguna URL; verificar en el navegador apagando Ollama, con un token incorrecto y sin configuración
 - [ ] 5.3 Crear la tarjeta de confirmación en línea dentro de la conversación, con el nombre de la tool y sus argumentos, y botones de aceptar y rechazar; verificar con specs y en el navegador pidiendo una acción sensible (aceptar y rechazar)
 - [ ] 5.4 Crear el selector de modelo (con la indicación de cuáles soportan tools y el aviso si el elegido no la tiene) y los controles de los grupos de tools activos; verificar en el navegador que cambiar de modelo y de grupos afecta al siguiente mensaje
 - [ ] 5.5 Añadir a la página de Ajustes la sección del asistente (URL de Ollama, URL del MCP, token en campo de contraseña): verificar en el navegador que persiste al recargar y que el token no se muestra en claro
