@@ -19,4 +19,11 @@ export abstract class ToolsRepository {
     args: Readonly<Record<string, unknown>>,
     signal?: AbortSignal
   ): Promise<ToolExecution>;
+
+  /**
+   * Libera la sesión con el servidor. El servidor MCP guarda las sesiones en
+   * memoria sin caducidad, así que quien abre una debe cerrarla al terminar.
+   * La siguiente operación vuelve a conectar.
+   */
+  abstract close(): Promise<void>;
 }
