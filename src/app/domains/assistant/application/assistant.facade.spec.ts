@@ -356,6 +356,76 @@ describe('AssistantFacade', () => {
     });
   });
 
+  describe('proveedor OpenAI-compatible', () => {
+    beforeEach(() => {
+      config.setProvider('openai-compatible');
+      config.setOpenAiUrl('http://pc.local:1234/v1');
+      config.setMcpUrl('http://pc.local:3000/mcp');
+      config.setMcpToken('secreto');
+    });
+
+    it('está configurado sin API key y sin URL de Ollama', () => {
+      expect(facade.provider()).toBe('openai-compatible');
+      expect(facade.configured()).toBeTrue();
+    });
+
+    it('sin modelo elegido no llama al modelo y pide elegir uno', async () => {
+      await facade.send('hola');
+
+      expect(llm.requests).toEqual([]);
+      expect(facade.status()).toBe('error');
+      expect(facade.error()?.message).toContain('No hay modelo elegido');
+    });
+
+    it('con modelo elegido lo usa en la petición', async () => {
+      llm.models = [{ name: 'llama-3.1-8b', capabilities: ['tools'] }];
+      llm.script(say('hola'));
+      config.setModel('llama-3.1-8b');
+
+      await facade.send('hola');
+
+      expect(llm.requests[0].model.name).toBe('llama-3.1-8b');
+      expect(facade.status()).toBe('idle');
+    });
+
+    it('si el servidor no lista modelos, el modelo escrito a mano se prueba igualmente', async () => {
+      llm.listModelsError = new AssistantError('openai-error', 'sin /models');
+      llm.script(say('hola'));
+      config.setModel('mi-modelo');
+
+      await facade.send('hola');
+
+      expect(llm.requests[0].model).toEqual({ name: 'mi-modelo', capabilities: [] });
+      expect(facade.error()).toBeNull();
+    });
+
+    it('al cargar los modelos sin lista no marca error: se escribe a mano', async () => {
+      llm.listModelsError = new AssistantError('openai-error', 'sin /models');
+
+      await facade.loadModels();
+
+      expect(facade.models()).toEqual([]);
+      expect(facade.error()).toBeNull();
+      expect(facade.status()).toBe('idle');
+    });
+
+    it('al cambiar de proveedor la lista de modelos cacheada se vuelve a pedir', async () => {
+      config.setModel('llama-3.1-8b');
+      llm.models = [{ name: 'llama-3.1-8b', capabilities: ['tools'] }];
+      await facade.loadModels();
+      llm.script(say('uno'), say('dos'));
+      await facade.send('a');
+
+      config.setProvider('ollama');
+      config.setOllamaUrl('http://pc.local:11434');
+      llm.models = [{ name: 'qwen3:8b', capabilities: ['tools'] }];
+      await facade.send('b');
+
+      expect(llm.requests[1].model.name).toBe('qwen3:8b');
+      expect(facade.models().map(m => m.name)).toEqual(['qwen3:8b']);
+    });
+  });
+
   describe('cerrar', () => {
     it('cancela y libera la sesión con el servidor MCP', async () => {
       await facade.close();

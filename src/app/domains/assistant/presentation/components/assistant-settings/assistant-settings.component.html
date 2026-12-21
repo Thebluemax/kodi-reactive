@@ -4,18 +4,69 @@
   </ion-list-header>
 
   <ion-item>
-    <ion-icon slot="start" name="chatbubbles-outline" />
-    <ion-input
-      class="assistant-settings__ollama-url"
-      label="URL de Ollama"
+    <ion-icon slot="start" name="hardware-chip-outline" />
+    <ion-select
+      class="assistant-settings__provider"
+      label="Proveedor del modelo"
       labelPlacement="stacked"
-      type="url"
-      placeholder="http://192.168.1.10:11434"
-      helperText="El equipo donde corre Ollama, con http:// y el puerto."
-      [value]="config.ollamaUrl()"
-      (ionChange)="onOllamaUrlChange($event)"
-    />
+      interface="popover"
+      [value]="config.provider()"
+      (ionChange)="onProviderChange($event)"
+    >
+      <ion-select-option value="ollama">Ollama</ion-select-option>
+      <ion-select-option value="openai-compatible">Servidor OpenAI-compatible</ion-select-option>
+    </ion-select>
   </ion-item>
+
+  @if (config.provider() === 'ollama') {
+    <ion-item>
+      <ion-icon slot="start" name="chatbubbles-outline" />
+      <ion-input
+        class="assistant-settings__ollama-url"
+        label="URL de Ollama"
+        labelPlacement="stacked"
+        type="url"
+        placeholder="http://192.168.1.10:11434"
+        helperText="El equipo donde corre Ollama, con http:// y el puerto."
+        [value]="config.ollamaUrl()"
+        (ionChange)="onOllamaUrlChange($event)"
+      />
+    </ion-item>
+  } @else {
+    <ion-item>
+      <ion-icon slot="start" name="chatbubbles-outline" />
+      <ion-input
+        class="assistant-settings__openai-url"
+        label="URL base del servidor"
+        labelPlacement="stacked"
+        type="url"
+        placeholder="http://192.168.1.10:1234/v1"
+        helperText="LM Studio, llama.cpp, vLLM, LiteLLM, un proxy… Suele acabar en /v1."
+        [value]="config.openAiUrl()"
+        (ionChange)="onOpenAiUrlChange($event)"
+      />
+    </ion-item>
+
+    <ion-item>
+      <ion-icon slot="start" name="key-outline" />
+      <ion-input
+        class="assistant-settings__openai-key"
+        label="API key (opcional)"
+        labelPlacement="stacked"
+        type="password"
+        autocomplete="off"
+        helperText="Solo se envía a ese servidor."
+        [value]="config.openAiKey()"
+        (ionChange)="onOpenAiKeyChange($event)"
+      />
+    </ion-item>
+
+    <ion-note class="assistant-settings__key-warning" color="warning">
+      La API key se guarda en este navegador, sin cifrar, igual que el token del MCP. Úsala
+      solo en un dispositivo de confianza y, si es de pago, con un límite de gasto. Casi ninguna
+      API comercial admite llamadas directas desde un navegador (CORS): para esas, pon un proxy propio.
+    </ion-note>
+  }
 
   <ion-item>
     <ion-icon slot="start" name="server-outline" />

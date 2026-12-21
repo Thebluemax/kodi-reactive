@@ -34,6 +34,8 @@ export class AssistantFacade {
   private readonly _error = signal<AssistantError | null>(null);
   private readonly _pendingApproval = signal<ToolCall | null>(null);
   private readonly _models = signal<readonly LlmModel[]>([]);
+  /** Proveedor al que pertenece la lista de modelos guardada: otro proveedor, otra lista. */
+  private modelsProvider = this.config.provider();
 
   private abortController: AbortController | null = null;
   private resolveApproval: ((approved: boolean) => void) | null = null;
@@ -47,6 +49,7 @@ export class AssistantFacade {
   readonly activeGroups = this.config.activeGroups;
   /** Nombre del modelo elegido en la configuración (esté o no instalado). */
   readonly modelName = this.config.model;
+  readonly provider = this.config.provider;
   readonly configured = this.config.configured;
   readonly missing = this.config.missing;
   readonly busy = computed(
@@ -139,8 +142,13 @@ export class AssistantFacade {
 
   async loadModels(): Promise<void> {
     try {
-      this._models.set(await this.llm.listModels());
+      await this.loadModelsOrThrow();
     } catch (error) {
+      // Un servidor sin lista de modelos no impide chatear: el nombre se escribe a mano.
+      if (error instanceof AssistantError && this.config.provider() === 'openai-compatible') {
+        this._models.set([]);
+        return;
+      }
       if (error instanceof AssistantError) {
         this._error.set(error);
         this._status.set('error');
@@ -167,16 +175,32 @@ export class AssistantFacade {
   // ── Privado ──────────────────────────────────────────────────────────────
 
   private async resolveModel(): Promise<LlmModel> {
-    if (!this._models().length) {
-      await this.loadModelsOrThrow();
-    }
     const name = this.config.model();
-    // Un modelo que Ollama no lista se prueba igualmente, sin soporte de tools declarado.
+    if (!name) {
+      throw new AssistantError(
+        'openai-error',
+        'No hay modelo elegido. Abre las opciones del chat y elige uno.'
+      );
+    }
+    if (!this._models().length || this.modelsProvider !== this.config.provider()) {
+      try {
+        await this.loadModelsOrThrow();
+      } catch (error) {
+        // Sin lista de un servidor OpenAI-compatible se prueba el modelo escrito a mano.
+        if (!(error instanceof AssistantError) || this.config.provider() !== 'openai-compatible') {
+          throw error;
+        }
+        this._models.set([]);
+      }
+    }
+    // Un modelo que el proveedor no lista se prueba igualmente, sin soporte de tools declarado.
     return this._models().find(model => model.name === name) ?? { name, capabilities: [] };
   }
 
   private async loadModelsOrThrow(): Promise<void> {
+    const provider = this.config.provider();
     this._models.set(await this.llm.listModels());
+    this.modelsProvider = provider;
   }
 
   private askApproval(call: ToolCall): Promise<boolean> {

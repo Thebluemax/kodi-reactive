@@ -11,6 +11,12 @@ export type AssistantErrorKind =
   | 'ollama-unreachable'
   /** Ollama contestó con un error. */
   | 'ollama-error'
+  /** No se pudo contactar con el servidor OpenAI-compatible (red, URL o CORS). */
+  | 'openai-unreachable'
+  /** El servidor OpenAI-compatible rechazó la API key. */
+  | 'openai-unauthorized'
+  /** El servidor OpenAI-compatible contestó con un error. */
+  | 'openai-error'
   /** No se pudo contactar con el servidor MCP (red, URL o CORS). */
   | 'mcp-unreachable'
   /** El servidor MCP rechazó el token. */
