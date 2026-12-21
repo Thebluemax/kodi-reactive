@@ -16,6 +16,8 @@ export interface ChatRequest {
   readonly tools: readonly ToolInfo[];
   /** Tamaño de la ventana de contexto que se pide al servidor. */
   readonly contextLength: number;
+  /** Tokens máximos que puede generar el modelo en una respuesta. */
+  readonly maxTokens: number;
 }
 
 /**

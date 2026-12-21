@@ -29,3 +29,11 @@ export const MAX_RESULT_CHARS = 3000;
  * deja de llamar a tools sin dar ningún error.
  */
 export const CONTEXT_LENGTH = 8192;
+
+/**
+ * Tokens máximos que genera el modelo en una sola respuesta (razonamiento
+ * incluido). Sin tope, un modelo que razona sin parar llegó a generar más de 3700
+ * tokens en una ronda sin llamar a ninguna tool ni contestar, y consumió la
+ * ventana de contexto. Las respuestas normales miden unos cientos de tokens.
+ */
+export const MAX_RESPONSE_TOKENS = 2048;

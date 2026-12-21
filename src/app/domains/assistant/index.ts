@@ -36,6 +36,7 @@ export { ToolsRepository } from './domain/repositories/tools.repository';
 export {
   CONTEXT_LENGTH,
   DEFAULT_MODEL,
+  MAX_RESPONSE_TOKENS,
   MAX_RESULT_CHARS,
   MAX_TOOL_ROUNDS
 } from './domain/rules/assistant-limits';

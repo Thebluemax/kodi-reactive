@@ -95,5 +95,7 @@ Aditivo: sin configurar, el asistente solo muestra qué falta, y el servidor MCP
   - Coste de las tools con `num_ctx` 8192: 53 tools = 4783 tokens; los 3 grupos por defecto (22 tools) = 2339. Un resultado de 6000 caracteres de JSON ≈ 2100 tokens.
   - Con 6000 caracteres y cuatro listados de 50 elementos en una misma ronda, el prompt llegó a 7536 de 8192 tokens y el modelo perdió el hilo («¿Qué deseas hacer?»). Con 3000 quedó en 5933 y contestó bien. De ahí el recorte a 3000.
   - `num_ctx` se mantiene en 8192: en una GPU de 8 GB, 8192 ya reparte 13 % CPU / 87 % GPU (6,6 GB) y 16384 reparte 27 % / 73 % (7,8 GB), es decir, más lento. Con muchas tools activas (las 53) quedan solo ~3400 tokens libres: conviene mantener pocos grupos activos.
+  - Hallazgo en conversación larga (6 grupos activos): el prompt superó los 8192 tokens y Ollama hizo un `context shift` que descartó el principio (instrucciones y tools); el modelo dijo no tener acceso a ListenBrainz. Causa: se reenviaba el razonamiento de todos los turnos con tools. Ahora solo se reenvía el del turno en curso.
+  - Una ronda desbocada generó más de 3700 tokens sin llamar a ninguna tool ni contestar. Se añade `num_predict` = **2048** (`MAX_RESPONSE_TOKENS`).
   - Las 8 rondas no se alcanzaron en las cadenas probadas (2–3 rondas); se dejan como tope de seguridad.
 - Si más adelante se quiere conservar la conversación entre recargas (hoy fuera de alcance), habrá que decidir dónde y con qué límite.
