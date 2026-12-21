@@ -45,6 +45,8 @@ export class AssistantFacade {
   readonly models = this._models.asReadonly();
 
   readonly activeGroups = this.config.activeGroups;
+  /** Nombre del modelo elegido en la configuración (esté o no instalado). */
+  readonly modelName = this.config.model;
   readonly configured = this.config.configured;
   readonly missing = this.config.missing;
   readonly busy = computed(

@@ -23,6 +23,7 @@ import {
 import { ThemeService, ThemePreference } from '@shared/services/theme.service';
 import { KodiConfigService } from '@shared/services/kodi-config.service';
 import { NotificationService } from '@shared/services/notification.service';
+import { AssistantSettingsComponent } from '@domains/assistant';
 import { ListenBrainzConfigService } from '@domains/listenbrainz';
 import { LibraryFacade } from '@domains/library/application/library.facade';
 import {
@@ -58,7 +59,8 @@ const OPERATION_LABELS: Record<LibraryOperation, string> = {
     IonRadio,
     IonInput,
     IonButton,
-    IonSpinner
+    IonSpinner,
+    AssistantSettingsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

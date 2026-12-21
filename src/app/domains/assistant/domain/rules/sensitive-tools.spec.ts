@@ -1,5 +1,5 @@
 import { ALL_KNOWN_TOOLS, EXPECTED_SENSITIVE } from '../testing/known-tools.fixture';
-import { isSensitive } from './sensitive-tools';
+import { isSensitive, isSensitiveGroup } from './sensitive-tools';
 
 describe('isSensitive', () => {
   EXPECTED_SENSITIVE.forEach(name => {
@@ -38,5 +38,19 @@ describe('isSensitive', () => {
     expect(isSensitive('kodi_herramienta_nueva')).toBeTrue();
     expect(isSensitive('listenbrainz_futura')).toBeTrue();
     expect(isSensitive('')).toBeTrue();
+  });
+});
+
+describe('isSensitiveGroup', () => {
+  it('mantenimiento, escritura de ListenBrainz y «Otras» piden confirmación', () => {
+    expect(isSensitiveGroup('maintenance')).toBeTrue();
+    expect(isSensitiveGroup('listenbrainz-write')).toBeTrue();
+    expect(isSensitiveGroup('other')).toBeTrue();
+  });
+
+  it('el resto de grupos no', () => {
+    for (const id of ['playback', 'library', 'queue', 'remote', 'kodi-favourites', 'listenbrainz-read'] as const) {
+      expect(isSensitiveGroup(id)).withContext(id).toBeFalse();
+    }
   });
 });

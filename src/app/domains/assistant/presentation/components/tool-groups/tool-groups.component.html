@@ -1,0 +1,21 @@
+<ion-list lines="none">
+  @for (group of groups; track group.id) {
+    <ion-item>
+      <ion-toggle
+        [checked]="isActive(group.id)"
+        [attr.data-group]="group.id"
+        (ionChange)="onToggle(group.id, $event)"
+      >
+        <ion-label>
+          <h3>{{ group.label }}</h3>
+          <p>
+            {{ group.description }}
+            @if (group.sensitive) {
+              <strong class="tool-groups__sensitive">Pide confirmación.</strong>
+            }
+          </p>
+        </ion-label>
+      </ion-toggle>
+    </ion-item>
+  }
+</ion-list>

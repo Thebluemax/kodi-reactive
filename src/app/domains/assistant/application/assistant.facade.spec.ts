@@ -317,6 +317,15 @@ describe('AssistantFacade', () => {
       expect(facade.modelLacksTools()).toBeFalse();
     });
 
+    it('expone el nombre del modelo elegido aunque Ollama no lo liste', () => {
+      expect(facade.modelName()).toBe('qwen3:8b');
+
+      facade.selectModel('llama3.1:8b');
+
+      expect(facade.modelName()).toBe('llama3.1:8b');
+      expect(facade.selectedModel()).toBeNull();
+    });
+
     it('un modelo sin soporte de tools se avisa', async () => {
       llm.models = [{ name: 'gemma:2b', capabilities: [] }];
       await facade.loadModels();

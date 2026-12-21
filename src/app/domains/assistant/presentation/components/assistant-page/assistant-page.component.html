@@ -3,6 +3,16 @@
     <ion-title>Asistente</ion-title>
     <ion-buttons slot="end">
       <ion-button
+        class="assistant-options-toggle"
+        aria-label="Modelo y herramientas"
+        title="Modelo y herramientas"
+        [color]="optionsOpen() ? 'primary' : undefined"
+        [attr.aria-expanded]="optionsOpen()"
+        (click)="onToggleOptions()"
+      >
+        <ion-icon slot="icon-only" name="options-outline" />
+      </ion-button>
+      <ion-button
         class="assistant-new"
         aria-label="Nueva conversación"
         title="Nueva conversación"
@@ -16,6 +26,18 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  @if (optionsOpen() && facade.configured()) {
+    <section class="assistant-options" aria-label="Modelo y herramientas">
+      <app-model-selector
+        [models]="facade.models()"
+        [selected]="facade.modelName()"
+        (modelChange)="facade.selectModel($event)"
+      />
+      <h3>Herramientas que puede usar</h3>
+      <app-tool-groups [active]="facade.activeGroups()" (groupToggle)="facade.toggleGroup($event)" />
+    </section>
+  }
+
   @if (!facade.configured()) {
     <!-- Sin configurar: se dice qué falta y no se intenta ninguna conexión. -->
     <section class="assistant-notice" role="status">
@@ -33,7 +55,7 @@
     }
 
     @for (item of items(); track item.key) {
-      <app-chat-item [item]="item" />
+      <app-chat-item [item]="item" (approve)="facade.approve()" (reject)="facade.reject()" />
     }
 
     @if (thinking()) {

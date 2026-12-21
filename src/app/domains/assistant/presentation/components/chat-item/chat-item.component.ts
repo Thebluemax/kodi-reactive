@@ -6,21 +6,26 @@
 // argumentos y su resultado. Solo pinta: no conoce la facade.
 // ==========================================================================
 
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { IonIcon } from '@ionic/angular/standalone';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { IonButton, IonIcon } from '@ionic/angular/standalone';
 
 import { AssistantItem, ChatItem, ToolItem, UserItem } from '../../chat-items';
 
 @Component({
   selector: 'app-chat-item',
   standalone: true,
-  imports: [IonIcon],
+  imports: [IonButton, IonIcon],
   templateUrl: './chat-item.component.html',
   styleUrl: './chat-item.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChatItemComponent {
   readonly item = input.required<ChatItem>();
+
+  /** El usuario acepta la acción sensible que espera confirmación. */
+  readonly approve = output<void>();
+  /** El usuario rechaza la acción sensible que espera confirmación. */
+  readonly reject = output<void>();
 
   readonly user = computed(() => this.narrow<UserItem>('user'));
   readonly assistant = computed(() => this.narrow<AssistantItem>('assistant'));

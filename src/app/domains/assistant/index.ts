@@ -11,6 +11,9 @@
 // principal. La facade y el caso de uso se proveen desde la ruta lazy.
 export { AssistantConfigService, MissingSetting } from './application/assistant-config.service';
 
+// Presentation - solo la sección de Ajustes (depende de la configuración, no del SDK).
+export { AssistantSettingsComponent } from './presentation/components/assistant-settings/assistant-settings.component';
+
 // Domain - Entities
 export { AssistantError, AssistantErrorKind } from './domain/entities/assistant-error.entity';
 export { ChatChunk, ChatRequest } from './domain/entities/chat.entity';
@@ -37,7 +40,7 @@ export {
   MAX_TOOL_ROUNDS
 } from './domain/rules/assistant-limits';
 export { LimitedResult, TRUNCATION_MARKER, limitResult } from './domain/rules/result-limit';
-export { isSensitive } from './domain/rules/sensitive-tools';
+export { isSensitive, isSensitiveGroup } from './domain/rules/sensitive-tools';
 export { SYSTEM_PROMPT } from './domain/rules/system-prompt';
 export {
   DEFAULT_ACTIVE_GROUPS,

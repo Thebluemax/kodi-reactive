@@ -14,6 +14,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnDestroy,
+  OnInit,
   computed,
   effect,
   inject,
@@ -38,6 +39,8 @@ import { AssistantFacade } from '../../../application/assistant.facade';
 import { toChatItems } from '../../chat-items';
 import { describeAssistantError } from '../../describe-error';
 import { ChatItemComponent } from '../chat-item/chat-item.component';
+import { ModelSelectorComponent } from '../model-selector/model-selector.component';
+import { ToolGroupsComponent } from '../tool-groups/tool-groups.component';
 
 const MISSING_LABELS: Record<MissingSetting, string> = {
   'ollama-url': 'la URL de Ollama',
@@ -58,18 +61,22 @@ const MISSING_LABELS: Record<MissingSetting, string> = {
     IonContent,
     IonFooter,
     IonTextarea,
-    ChatItemComponent
+    ChatItemComponent,
+    ModelSelectorComponent,
+    ToolGroupsComponent
   ],
   templateUrl: './assistant-page.component.html',
   styleUrl: './assistant-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AssistantPageComponent implements OnDestroy {
+export class AssistantPageComponent implements OnInit, OnDestroy {
   readonly facade = inject(AssistantFacade);
   private readonly router = inject(Router);
   private readonly content = viewChild(IonContent);
 
   readonly draft = signal('');
+  /** Panel de modelo y grupos de tools. */
+  readonly optionsOpen = signal(false);
 
   readonly items = computed(() =>
     toChatItems(this.facade.messages(), {
@@ -113,6 +120,13 @@ export class AssistantPageComponent implements OnDestroy {
     });
   }
 
+  ngOnInit(): void {
+    // Sin configurar no se conecta: la lista de modelos espera a tener las URL.
+    if (this.facade.configured()) {
+      void this.facade.loadModels();
+    }
+  }
+
   ngOnDestroy(): void {
     void this.facade.close();
   }
@@ -141,6 +155,10 @@ export class AssistantPageComponent implements OnDestroy {
 
   onCancel(): void {
     this.facade.cancel();
+  }
+
+  onToggleOptions(): void {
+    this.optionsOpen.update(open => !open);
   }
 
   onNewConversation(): void {

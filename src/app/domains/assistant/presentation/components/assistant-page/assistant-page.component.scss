@@ -77,3 +77,16 @@
     border-radius: 1.2rem;
   }
 }
+
+.assistant-options {
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border: 1px solid var(--ion-color-step-200, rgba(127, 127, 127, 0.3));
+  border-radius: 0.5rem;
+
+  h3 {
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+    color: var(--ion-color-medium);
+  }
+}

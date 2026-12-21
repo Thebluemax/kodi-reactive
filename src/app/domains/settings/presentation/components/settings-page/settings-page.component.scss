@@ -2,3 +2,13 @@ ion-icon[slot='start'] {
   margin-inline-end: 16px;
   font-size: 1.25rem;
 }
+
+// La barra de reproduccion de Kodi es fija y tapaba el final de la pagina: el
+// shell reserva este mismo hueco (120px, 280px en movil) para el resto de rutas.
+ion-content {
+  --padding-bottom: 120px;
+
+  @media (max-width: 768px) {
+    --padding-bottom: 280px;
+  }
+}

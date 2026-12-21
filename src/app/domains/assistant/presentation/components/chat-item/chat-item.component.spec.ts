@@ -126,6 +126,54 @@ describe('ChatItemComponent', () => {
       expect(el.querySelector('.chat-item--tool')?.getAttribute('data-state')).toBe('awaiting');
     });
 
+    describe('tarjeta de confirmación', () => {
+      const sensitiveCall = { id: 'c9', name: 'kodi_clean_audio_library', arguments: { confirm: true } };
+      const awaitingItem = (): ToolItem => tool({ call: sensitiveCall, awaitingApproval: true });
+
+      it('muestra el nombre y los argumentos a la vista, sin desplegar', () => {
+        const el = render(awaitingItem());
+
+        expect(el.querySelector('[role="group"]')).not.toBeNull();
+        expect(el.querySelector('.chat-item__tool-name')?.textContent).toBe('kodi_clean_audio_library');
+        expect(el.querySelector('.chat-item__approval-args')?.textContent).toContain('"confirm": true');
+        expect(el.querySelector('details')).toBeNull();
+      });
+
+      it('Aceptar y Rechazar emiten cada uno su salida', () => {
+        const el = render(awaitingItem());
+        const approvals: string[] = [];
+        fixture.componentInstance.approve.subscribe(() => approvals.push('approve'));
+        fixture.componentInstance.reject.subscribe(() => approvals.push('reject'));
+
+        (el.querySelector('.chat-item__approve') as HTMLElement).click();
+        (el.querySelector('.chat-item__reject') as HTMLElement).click();
+
+        expect(approvals).toEqual(['approve', 'reject']);
+      });
+
+      it('sin confirmación pendiente no hay tarjeta ni botones', () => {
+        const el = render(tool());
+
+        expect(el.querySelector('[role="group"]')).toBeNull();
+        expect(el.querySelector('.chat-item__approve')).toBeNull();
+      });
+
+      it('una tool sensible sin argumentos pide confirmación sin bloque de argumentos', () => {
+        const el = render(tool({ call: { id: 'c9', name: 'kodi_scan_audio_library', arguments: {} }, awaitingApproval: true }));
+
+        expect(el.querySelector('.chat-item__approve')).not.toBeNull();
+        expect(el.querySelector('.chat-item__approval-args')).toBeNull();
+      });
+
+      it('al resolverse (con resultado) desaparece la tarjeta', () => {
+        const result = ToolResultFactory.rejected(sensitiveCall);
+
+        const el = render(tool({ call: sensitiveCall, result, awaitingApproval: false }));
+
+        expect(el.querySelector('[role="group"]')).toBeNull();
+      });
+    });
+
     it('sin argumentos no pinta el desplegable de argumentos', () => {
       const el = render(tool({ call: { id: 'c1', name: 'kodi_play_pause', arguments: {} } }));
 
