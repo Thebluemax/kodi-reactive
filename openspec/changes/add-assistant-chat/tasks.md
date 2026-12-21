@@ -36,8 +36,8 @@
 
 ## 6. Ruta, menú y carga bajo demanda
 
-- [ ] 6.1 Registrar la ruta `assistant` (lazy, con los `providers` de sus repositorios en la propia ruta), la entrada de menú «Asistente» en `layout/` y su icono en `src/icons.ts`; verificar que navega a la sección y que el icono aparece
-- [ ] 6.2 Exponer el API público del dominio por su `index.ts` sin reexportar la infraestructura y comprobar la carga bajo demanda; verificar con el informe de tamaños de `npm run build` que el SDK de MCP y la librería de Ollama están en el chunk lazy y no en el principal, y que el tamaño inicial no crece de forma apreciable
+- [x] 6.1 Registrar la ruta `assistant` (lazy, con los `providers` de sus repositorios en la propia ruta), la entrada de menú «Asistente» en `layout/` y su icono en `src/icons.ts`; verificar que navega a la sección y que el icono aparece
+- [x] 6.2 Exponer el API público del dominio por su `index.ts` sin reexportar la infraestructura y comprobar la carga bajo demanda; verificar con el informe de tamaños de `npm run build` que el SDK de MCP y la librería de Ollama están en el chunk lazy y no en el principal, y que el tamaño inicial no crece de forma apreciable
 
 ## 7. Verificación global
 
