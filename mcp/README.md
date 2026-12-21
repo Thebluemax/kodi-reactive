@@ -152,8 +152,8 @@ Todas devuelven `items` y `total`, y paginan con `limit` (1–200, por defecto 5
 | Tool | Parámetros | Qué lista |
 |---|---|---|
 | `kodi_list_songs` | `search`, `genre`, `artist`, `album`, `artistid`, `albumid`, `genreid`, `sort`, `limit`, `offset` | Canciones. |
-| `kodi_list_albums` | los mismos | Álbumes. |
-| `kodi_list_artists` | los mismos | Artistas. |
+| `kodi_list_albums` | `search`, `genre`, `artist`, `artistid`, `genreid`, `sort`, `limit`, `offset` | Álbumes. |
+| `kodi_list_artists` | `search`, `genre`, `genreid`, `albumid`, `sort`, `limit`, `offset` | Artistas. |
 | `kodi_list_audio_genres` | — | Géneros musicales. |
 | `kodi_list_movies` | `search`, `genre`, `sort`, `limit`, `offset` | Películas. |
 | `kodi_list_tvshows` | `search`, `genre`, `sort`, `limit`, `offset` | Series. |
@@ -163,7 +163,7 @@ Todas devuelven `items` y `total`, y paginan con `limit` (1–200, por defecto 5
 
 Los identificadores que devuelven (`songid`, `albumid`, `artistid`, `movieid`…) son los que consumen las tools de cola.
 
-**Filtros por id.** Filtrar por id es mucho más rápido que por nombre (ver [Rendimiento](#rendimiento)), pero Kodi no acepta cualquier id en cualquier listado:
+**Filtros por id.** Filtrar por id es mucho más rápido que por nombre (ver [Rendimiento](#rendimiento)), pero Kodi no acepta cualquier id en cualquier listado, así que cada tool anuncia solo los suyos:
 
 | Listado | Filtros por id válidos |
 |---|---|
@@ -171,7 +171,7 @@ Los identificadores que devuelven (`songid`, `albumid`, `artistid`, `movieid`…
 | `kodi_list_albums` | `artistid`, `genreid` |
 | `kodi_list_artists` | `genreid`, `albumid` |
 
-Otra combinación (p. ej. `albumid` en `kodi_list_albums`) hace que Kodi responda `Invalid params`, y la tool lo devuelve como error. Si se dan varios ids a la vez, solo se aplica uno (prioridad `artistid`, `albumid`, `genreid`); los filtros por texto se ignoran cuando hay un id. En películas y series solo valen `search` y `genre`.
+Los ids son excluyentes: si se dan dos a la vez, la tool devuelve un error («Indica solo uno de: …») en lugar de elegir uno. Un id no válido para esa tool ni se anuncia ni se aplica. Cuando hay un id, los filtros por texto se ignoran. En películas y series solo valen `search` y `genre`.
 
 ### Cola y reproducción de items
 
@@ -286,7 +286,6 @@ Este servidor controla la reproducción de Kodi y puede borrar entradas de su bi
 
 ## Limitaciones conocidas
 
-- Los listados comparten los mismos parámetros de filtro aunque algunos no apliquen a todos (ver [Filtros por id](#biblioteca-solo-lectura)); una combinación no válida llega a Kodi y vuelve como error.
 - Con audio y vídeo reproduciéndose a la vez, las tools de reproducción actúan sobre el primer reproductor activo.
 - No hay tool para seguir el progreso de un escaneo o una limpieza.
 

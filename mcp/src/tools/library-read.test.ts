@@ -1,10 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+
 import { KodiClient, type FetchFn } from '../kodi-client.js';
 import {
+  registerLibraryReadTools,
   listSongs,
   listAlbums,
+  listArtists,
   listMovies,
   listSeasons,
   listVideoGenres
@@ -180,4 +186,110 @@ test('listVideoGenres pasa el tipo', async () => {
 
   assert.equal(sent[0].params['type'], 'movie');
   assert.equal(res.total, 1);
+});
+
+// -- Filtros por id válidos para cada listado (#285) -----------------------
+
+test('listAlbums por artistid y por genreid usa el shortcut de id', async () => {
+  const { kodi, sent } = stubKodi({
+    'AudioLibrary.GetAlbums': { albums: [], limits: { total: 0 } }
+  });
+
+  await listAlbums(kodi, { artistid: 5 });
+  await listAlbums(kodi, { genreid: 3 });
+
+  assert.deepEqual(sent[0].params['filter'], { artistid: 5 });
+  assert.deepEqual(sent[1].params['filter'], { genreid: 3 });
+});
+
+test('listAlbums ignora albumid: Kodi no lo acepta en GetAlbums', async () => {
+  const { kodi, sent } = stubKodi({
+    'AudioLibrary.GetAlbums': { albums: [], limits: { total: 0 } }
+  });
+
+  await listAlbums(kodi, { albumid: 9 });
+
+  assert.equal('filter' in sent[0].params, false);
+});
+
+test('listArtists por genreid y por albumid usa el shortcut de id', async () => {
+  const { kodi, sent } = stubKodi({
+    'AudioLibrary.GetArtists': { artists: [], limits: { total: 0 } }
+  });
+
+  await listArtists(kodi, { genreid: 3 });
+  await listArtists(kodi, { albumid: 9 });
+
+  assert.deepEqual(sent[0].params['filter'], { genreid: 3 });
+  assert.deepEqual(sent[1].params['filter'], { albumid: 9 });
+});
+
+test('listArtists ignora artistid: Kodi no lo acepta en GetArtists', async () => {
+  const { kodi, sent } = stubKodi({
+    'AudioLibrary.GetArtists': { artists: [], limits: { total: 0 } }
+  });
+
+  await listArtists(kodi, { artistid: 1 });
+
+  assert.equal('filter' in sent[0].params, false);
+});
+
+test('listArtists con artistid y genreid aplica el válido (genreid) y no el inválido', async () => {
+  const { kodi, sent } = stubKodi({
+    'AudioLibrary.GetArtists': { artists: [], limits: { total: 0 } }
+  });
+
+  await listArtists(kodi, { artistid: 1, genreid: 3 });
+
+  assert.deepEqual(sent[0].params['filter'], { genreid: 3 });
+});
+
+test('dos ids válidos a la vez dan un error claro, sin llamar a Kodi', async () => {
+  const { kodi, sent } = stubKodi({});
+
+  await assert.rejects(
+    listSongs(kodi, { artistid: 1, albumid: 2 }),
+    /Indica solo uno de: artistid, albumid, genreid/
+  );
+  await assert.rejects(listAlbums(kodi, { artistid: 1, genreid: 2 }), /artistid, genreid/);
+  await assert.rejects(listArtists(kodi, { genreid: 1, albumid: 2 }), /genreid, albumid/);
+  assert.equal(sent.length, 0);
+});
+
+async function toolSchemas(): Promise<Record<string, string[]>> {
+  const { kodi } = stubKodi({});
+  const server = new McpServer({ name: 'test', version: '0.0.0' });
+  registerLibraryReadTools(server, kodi);
+
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'test-client', version: '0.0.0' });
+  await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
+
+  const { tools } = await client.listTools();
+  await client.close();
+
+  return Object.fromEntries(
+    tools.map(tool => [
+      tool.name,
+      Object.keys((tool.inputSchema as { properties?: Record<string, unknown> }).properties ?? {})
+    ])
+  );
+}
+
+test('tools/list: cada tool de lista anuncia solo los ids que Kodi acepta', async () => {
+  const schemas = await toolSchemas();
+  const ids = (name: string): string[] =>
+    schemas[name].filter(key => key.endsWith('id'));
+
+  assert.deepEqual(ids('kodi_list_songs'), ['artistid', 'albumid', 'genreid']);
+  assert.deepEqual(ids('kodi_list_albums'), ['artistid', 'genreid']);
+  assert.deepEqual(ids('kodi_list_artists'), ['genreid', 'albumid']);
+});
+
+test('tools/list: películas y series no anuncian filtros de audio', async () => {
+  const schemas = await toolSchemas();
+
+  for (const name of ['kodi_list_movies', 'kodi_list_tvshows']) {
+    assert.deepEqual(schemas[name], ['search', 'genre', 'sort', 'limit', 'offset']);
+  }
 });
