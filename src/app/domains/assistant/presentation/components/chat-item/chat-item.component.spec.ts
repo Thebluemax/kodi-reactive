@@ -47,6 +47,24 @@ describe('ChatItemComponent', () => {
     expect(el.querySelector('.chat-item--user')?.textContent).toContain('pon música');
   });
 
+  it('pinta el formato en línea de la respuesta sin mostrar los asteriscos', () => {
+    const el = render(assistant({ text: 'Tienes **12** discos de *Madonna*: `kodi_stop`' }));
+    const bubble = el.querySelector('.chat-item--assistant .chat-item__bubble') as HTMLElement;
+
+    expect(bubble.textContent).toBe('Tienes 12 discos de Madonna: kodi_stop');
+    expect(bubble.querySelector('strong')?.textContent).toBe('12');
+    expect(bubble.querySelector('em')?.textContent).toBe('Madonna');
+    expect(bubble.querySelector('code')?.textContent).toBe('kodi_stop');
+  });
+
+  it('el HTML de la respuesta no se interpreta', () => {
+    const el = render(assistant({ text: '<img src=x onerror=alert(1)> **ok**' }));
+    const bubble = el.querySelector('.chat-item--assistant .chat-item__bubble') as HTMLElement;
+
+    expect(bubble.querySelector('img')).toBeNull();
+    expect(bubble.textContent).toContain('<img src=x onerror=alert(1)>');
+  });
+
   it('pinta la respuesta del modelo', () => {
     const el = render(assistant());
 
