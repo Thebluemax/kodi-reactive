@@ -30,5 +30,5 @@
 ## 4. Cierre
 
 - [x] 4.1 `npm run build` y tests en verde
-- [ ] 4.2 Prueba manual contra un servidor OpenAI-compatible real (p. ej. LM Studio o llama.cpp) con una tool de Kodi, y contra Ollama para comprobar que no hay regresión
-- [ ] 4.3 Prueba de errores: URL errónea, API key inválida, CORS bloqueado
+- [x] 4.2 Prueba manual contra un servidor OpenAI-compatible real (p. ej. LM Studio o llama.cpp) con una tool de Kodi, y contra Ollama para comprobar que no hay regresión _(2026-12-21: hecha con el `/v1` de Ollama, con tool de lectura y confirmación rechazada, y con el proveedor Ollama nativo sin regresión; **no se probó LM Studio ni llama.cpp**. Hallazgo del contexto de 4096 por `/v1`: ver `docs/ollama-contexto-asistente.md`)_
+- [x] 4.3 Prueba de errores: URL errónea, API key inválida, CORS bloqueado _(2026-12-21: en vivo en la app, 401 con un servidor falso, CORS bloqueado con otro sin cabeceras, y URL sin escuchar y modelo inexistente contra Ollama)_

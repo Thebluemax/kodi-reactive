@@ -130,6 +130,50 @@ curl -i -X OPTIONS http://127.0.0.1:3000/mcp \
 
 Con un origen que no está en la lista, la respuesta no trae ninguna cabecera `Access-Control-*`.
 
+## Contexto del modelo del asistente (Ollama)
+
+El asistente de la app manda al modelo las instrucciones, las tools de los grupos activos y la conversación, y todo tiene que caber en su **contexto**. Si no cabe, Ollama recorta el principio del prompt —justo donde van las instrucciones y las tools— sin dar ningún error: el modelo empieza a contestar en inglés o a decir que «no tiene herramientas». En el log de Ollama aparece `truncating input prompt`.
+
+**Cuánto ocupan las tools** (tokens del prompt base, sin conversación; medido con `qwen3:8b`):
+
+| Grupos activos | Tokens |
+|---|---|
+| Solo las instrucciones | 220 |
+| Por defecto (reproducción, biblioteca y cola) | 2355 |
+| + ListenBrainz (lectura) | 3426 |
+| + ListenBrainz (lectura y escritura) | 3966 |
+| Los 8 grupos | 4799 |
+
+Por grupo: biblioteca 1241, ListenBrainz lectura 1148, cola 622, ListenBrainz escritura 617, mantenimiento 446, reproducción 426, mando 368, favoritos 250. Una conversación con tools suma además entre 1000 y 2500 tokens (resultados de hasta 3000 caracteres, razonamiento y respuesta). **Cada grupo que no necesites es contexto que ahorras.**
+
+**Qué contexto tiene cada proveedor**
+
+- **Ollama** (proveedor nativo): la app pide `num_ctx` 8192 en cada petición (`CONTEXT_LENGTH`).
+- **Servidor OpenAI-compatible**: la API de Chat Completions no permite pedirlo. Se usa el que tenga el servidor, y en Ollama es **4096** si no lo cambias. Con tus tools es insuficiente en cuanto activas más de los grupos por defecto.
+
+**Resultados** (`qwen3:8b`, tareas de «qué suena» y «dime 5 canciones de un artista», con tools reales de solo lectura; pocas repeticiones, y un modelo pequeño varía entre pasadas):
+
+| Contexto | 3 grupos | 5 grupos | 8 grupos |
+|---|---|---|---|
+| 4096 | bien | falla | falla (Ollama trunca el prompt) |
+| 8192 | bien | bien | a veces falla |
+| 16384 | bien | bien | bien |
+
+**Subirlo cuando usas `/v1`.** Elige una de las dos, siempre del lado de Ollama:
+
+- Variable de entorno del proceso de Ollama: `OLLAMA_CONTEXT_LENGTH=8192` (se pone como las de la sección de CORS y se reinicia).
+- Un modelo con el contexto fijado: un `Modelfile` con `FROM qwen3:8b` y `PARAMETER num_ctx 8192`, `ollama create qwen3-8k -f Modelfile`, y eliges `qwen3-8k` en el selector de modelo (verificado: Ollama lo respeta por `/v1`).
+
+**Qué contexto elegir.** El contexto no es gratis: la caché consume memoria. En una GPU de 8 GB, `qwen3:8b` cabe entero en GPU hasta 6144 de contexto; con 8192 pasa un 11 % a CPU, con 16384 un 27 % y con 32768 un 44 %, y la respuesta se vuelve más lenta. Lo que mejor funcionó:
+
+- **8192 para hasta 5 grupos.** Es lo que ya envía la app con el proveedor Ollama.
+- **Con `OLLAMA_FLASH_ATTENTION=1` y `OLLAMA_KV_CACHE_TYPE=q8_0`** la caché pesa menos y 8192 cabe **100 % en GPU** (en la prueba, con la misma tarea, 3 aciertos de 3). Con 16384 baja del 27 % al 20 % de CPU.
+- **16384 solo si necesitas los 8 grupos** o conversaciones largas, y asumiendo una respuesta bastante más lenta si el modelo no cabe en GPU.
+
+El razonamiento del modelo se mantiene activado: sin él las respuestas llegan 5 a 10 veces antes, pero el modelo se salta el paso de buscar el `artistid` y falla casi siempre. Un tope de respuesta de 1024 tokens es inestable (el razonamiento se lo come); 2048 funciona y 4096 no mejora.
+
+El detalle de las pruebas (método, tablas completas, memoria por contexto y límites del estudio) está en [`docs/ollama-contexto-asistente.md`](../docs/ollama-contexto-asistente.md).
+
 ## Tools
 
 Un `*` marca los parámetros obligatorios. Las tools sin parámetros no se listan con ninguno.
