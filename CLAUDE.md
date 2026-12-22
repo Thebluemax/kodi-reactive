@@ -3,7 +3,7 @@
 Frontend Angular + Ionic (standalone, zoneless) empaquetado como Add-on de Kodi. La versión actual del proyecto y sus dependencias se consultan en `package.json`.
 
 ## Arquitectura y Comunicación
-- **DDD estricto** en `src/app/domains/{music,video,library,files,remote,settings}/`:
+- **DDD estricto** en `src/app/domains/{music,video,library,files,favourites,remote,settings}/`:
   - `domain/` — entidades e interfaces de repositorio (sin Angular ni HTTP).
   - `application/` — casos de uso y facades.
   - `infrastructure/` — repositorios JSON-RPC.
