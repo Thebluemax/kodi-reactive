@@ -37,6 +37,11 @@
           <ion-icon slot="start" name="duplicate-outline" />
           Agregar a cola
         </ion-button>
+        <app-favourite-toggle
+          [title]="movie().title"
+          [path]="movie().file"
+          [thumbnail]="movie().thumbnail"
+        />
         <ion-button fill="outline" (click)="editRequested.emit(movie())">
           <ion-icon slot="start" name="create" />
           Editar

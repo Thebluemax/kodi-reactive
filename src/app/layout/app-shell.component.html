@@ -78,6 +78,15 @@
         size="small"
         fill="clear"
         color="dark"
+        title="Favoritos"
+        (click)="navigateTo('favourites')"
+      >
+        <ion-icon slot="icon-only" ios="heart-outline" md="heart-outline" />
+      </ion-button>
+      <ion-button
+        size="small"
+        fill="clear"
+        color="dark"
         (click)="navigateTo('local-player')"
       >
         <ion-icon slot="icon-only" ios="headset-outline" md="headset-outline" />
@@ -146,6 +155,17 @@
 
         <!-- Sección 3: Extras (party, playlist, volume) -->
         <div class="control-nav__extras">
+          @if (playBackFacade.playerInfo(); as track) {
+            @if (track.type === 'song') {
+              <app-favourite-toggle
+                size="small"
+                color="dark"
+                [title]="track.title || track.label"
+                [path]="track.file"
+                [thumbnail]="track.thumbnail"
+              />
+            }
+          }
           <ion-button
             size="small"
             fill="clear"

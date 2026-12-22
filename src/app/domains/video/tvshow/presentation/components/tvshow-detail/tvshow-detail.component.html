@@ -93,6 +93,12 @@
                 <p>{{ formatRuntime(ep.runtime) }}</p>
               }
             </ion-label>
+            <app-favourite-toggle
+              slot="end"
+              [title]="ep.title"
+              [path]="ep.file"
+              [thumbnail]="ep.thumbnail"
+            />
             <ion-button fill="clear" (click)="onPlayEpisode(ep.episodeId)" slot="end">
               <ion-icon slot="icon-only" name="play-outline" />
             </ion-button>

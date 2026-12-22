@@ -19,6 +19,7 @@ import { REMOTE_PROVIDERS } from '@domains/remote';
 import { LIBRARY_PROVIDERS } from '@domains/library';
 import { LOCAL_PLAYER_PROVIDERS } from '@domains/local-player';
 import { LISTENBRAINZ_PROVIDERS } from '@domains/listenbrainz';
+import { FAVOURITES_PROVIDERS } from '@domains/favourites';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -41,6 +42,7 @@ export const appConfig: ApplicationConfig = {
     ...REMOTE_PROVIDERS,
     ...LIBRARY_PROVIDERS,
     ...LOCAL_PLAYER_PROVIDERS,
-    ...LISTENBRAINZ_PROVIDERS
+    ...LISTENBRAINZ_PROVIDERS,
+    ...FAVOURITES_PROVIDERS
   ]
 };

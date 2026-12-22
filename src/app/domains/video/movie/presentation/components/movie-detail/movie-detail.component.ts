@@ -18,6 +18,7 @@ import {
 } from '@ionic/angular/standalone';
 
 import { Movie } from '../../../domain/entities/movie.entity';
+import { FavouriteToggleComponent } from '@domains/favourites';
 import { AssetsPipe } from '@shared/pipes/assets.pipe';
 import { ArrayToStringPipe } from '@shared/pipes/array-to-string.pipe';
 import { MediaPathComponent } from '@shared/components/media-path/media-path.component';
@@ -26,6 +27,7 @@ import { MediaPathComponent } from '@shared/components/media-path/media-path.com
   selector: 'app-movie-detail',
   standalone: true,
   imports: [
+    FavouriteToggleComponent,
     IonContent,
     IonImg,
     IonList,

@@ -56,6 +56,12 @@
               }
             </ion-label>
             <ion-note slot="end">{{ track.duration | secondsToStr }}</ion-note>
+            <app-favourite-toggle
+              slot="end"
+              [title]="track.title"
+              [path]="track.file"
+              [thumbnail]="album().thumbnail"
+            />
             <ion-buttons slot="end">
               <ion-button (click)="onAddTrack(track)">
                 <ion-icon slot="icon-only" size="small" name="add" />

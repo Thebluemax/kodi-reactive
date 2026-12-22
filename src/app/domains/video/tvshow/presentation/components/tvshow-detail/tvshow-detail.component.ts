@@ -19,6 +19,7 @@ import {
 } from '@ionic/angular/standalone';
 
 import { TVShow, Season, Episode } from '../../../domain/entities/tvshow.entity';
+import { FavouriteToggleComponent } from '@domains/favourites';
 import { AssetsPipe } from '@shared/pipes/assets.pipe';
 import { MediaPathComponent } from '@shared/components/media-path/media-path.component';
 import { fileName } from '@shared/utils/media-path';
@@ -28,6 +29,7 @@ import { ArrayToStringPipe } from '@shared/pipes/array-to-string.pipe';
   selector: 'app-tvshow-detail',
   standalone: true,
   imports: [
+    FavouriteToggleComponent,
     IonContent,
     IonImg,
     IonList,
