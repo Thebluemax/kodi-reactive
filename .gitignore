@@ -82,3 +82,6 @@ Thumbs.db
 # MCP package (build output and deps)
 /mcp/dist
 /mcp/node_modules
+
+# Claude Code local config and generated OpenSpec skills
+/.claude
