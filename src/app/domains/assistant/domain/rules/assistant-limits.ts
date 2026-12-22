@@ -43,3 +43,9 @@ export const CONTEXT_LENGTH = 8192;
  * ventana de contexto. Las respuestas normales miden unos cientos de tokens.
  */
 export const MAX_RESPONSE_TOKENS = 2048;
+
+/**
+ * Temperatura que se pide a Ollama. Baja para que la elección de tool y sus
+ * argumentos sean predecibles; el defecto de `qwen3:8b` es bastante más alto.
+ */
+export const TEMPERATURE = 0.2;

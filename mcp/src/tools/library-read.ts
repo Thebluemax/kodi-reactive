@@ -146,11 +146,10 @@ function listArgs(
 
 // -- Audio ----------------------------------------------------------------
 
-// Las propiedades de JOIN sobre canciones (artist/album/genre) son MUY lentas
-// en bibliotecas grandes o con almacenamiento lento (cada fila cruza tablas).
-// El default se queda ligero; el id del artista/álbum ya identifica el origen,
-// y la ruta del fichero muestra carpeta de artista/álbum.
-const SONG_PROPS = ['title', 'track', 'duration', 'file'];
+// Solo el título (el `songid` llega siempre): con la ruta del fichero solo
+// cabían 16 de 50 canciones en el contexto del agente. Las propiedades de JOIN
+// (artist/album/genre) además son MUY lentas en bibliotecas grandes.
+const SONG_PROPS = ['title'];
 const ALBUM_PROPS = ['title', 'year'];
 const ARTIST_PROPS: string[] = [];
 
@@ -217,9 +216,22 @@ export async function listArtists(
   );
 }
 
+/** Géneros como `"id:nombre"`: con objetos solo cabía un tercio. */
+async function genreQuery(
+  kodi: KodiClient,
+  method: string,
+  params: Record<string, unknown>
+): Promise<ListResult> {
+  const { items, total } = await listQuery(kodi, method, 'genres', params);
+  const compact = (items as { genreid: number; label?: string }[]).map(
+    genre => `${genre.genreid}:${genre.label ?? ''}`
+  );
+  return { items: compact, total };
+}
+
 /** Géneros de audio. */
 export async function listAudioGenres(kodi: KodiClient): Promise<ListResult> {
-  return listQuery(kodi, Methods.AudioLibraryGetGenres, 'genres', {});
+  return genreQuery(kodi, Methods.AudioLibraryGetGenres, {});
 }
 
 // -- Vídeo ----------------------------------------------------------------
@@ -306,7 +318,7 @@ export async function listVideoGenres(
   kodi: KodiClient,
   type: 'movie' | 'tvshow'
 ): Promise<ListResult> {
-  return listQuery(kodi, Methods.VideoLibraryGetGenres, 'genres', { type });
+  return genreQuery(kodi, Methods.VideoLibraryGetGenres, { type });
 }
 
 // -- Registro -------------------------------------------------------------
@@ -426,7 +438,7 @@ export function registerLibraryReadTools(
 
   server.registerTool(
     'kodi_list_audio_genres',
-    { description: 'Lista los géneros musicales de la biblioteca.' },
+    { description: 'Lista los géneros musicales de la biblioteca como "id:nombre".' },
     () => run(() => listAudioGenres(kodi))
   );
 
@@ -485,7 +497,7 @@ export function registerLibraryReadTools(
   server.registerTool(
     'kodi_list_video_genres',
     {
-      description: 'Lista los géneros de vídeo de un tipo (movie o tvshow).',
+      description: 'Lista los géneros de vídeo de un tipo (movie o tvshow) como "id:nombre".',
       inputSchema: { type: z.enum(['movie', 'tvshow']) }
     },
     ({ type }) => run(() => listVideoGenres(kodi, type))

@@ -7,7 +7,7 @@
 //
 // La facade la provee la ruta (junto a los repositorios); aquí solo se inyecta,
 // de modo que la presentación no conoce la infraestructura. Al salir de la
-// página se cierra la sesión con el servidor MCP.
+// página se cierra la sesión con el servidor MCP, si la hay.
 // ==========================================================================
 
 import {
@@ -44,9 +44,7 @@ import { ToolGroupsComponent } from '../tool-groups/tool-groups.component';
 
 const MISSING_LABELS: Record<MissingSetting, string> = {
   'ollama-url': 'la URL de Ollama',
-  'openai-url': 'la URL base del servidor OpenAI-compatible',
-  'mcp-url': 'la URL del servidor MCP',
-  'mcp-token': 'el token del servidor MCP'
+  'openai-url': 'la URL base del servidor OpenAI-compatible'
 };
 
 @Component({
@@ -91,7 +89,12 @@ export class AssistantPageComponent implements OnInit, OnDestroy {
     return error ? describeAssistantError(error) : null;
   });
 
-  /** Lo que falta por configurar, en texto: «la URL de Ollama y el token del servidor MCP». */
+  readonly warningView = computed(() => {
+    const warning = this.facade.warning();
+    return warning ? describeAssistantError(warning) : null;
+  });
+
+  /** Lo que falta por configurar, en texto: «la URL de Ollama». */
   readonly missingText = computed(() => {
     const labels = this.facade.missing().map(setting => MISSING_LABELS[setting]);
     return labels.length > 1

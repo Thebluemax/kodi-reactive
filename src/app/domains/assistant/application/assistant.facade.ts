@@ -32,6 +32,7 @@ export class AssistantFacade {
   private readonly _messages = signal<readonly Message[]>([]);
   private readonly _status = signal<AssistantStatus>('idle');
   private readonly _error = signal<AssistantError | null>(null);
+  private readonly _warning = signal<AssistantError | null>(null);
   private readonly _pendingApproval = signal<ToolCall | null>(null);
   private readonly _models = signal<readonly LlmModel[]>([]);
   /** Proveedor al que pertenece la lista de modelos guardada: otro proveedor, otra lista. */
@@ -43,6 +44,8 @@ export class AssistantFacade {
   readonly messages = this._messages.asReadonly();
   readonly status = this._status.asReadonly();
   readonly error = this._error.asReadonly();
+  /** Fallo que no cortó el turno (p. ej. el MCP caído). */
+  readonly warning = this._warning.asReadonly();
   readonly pendingApproval = this._pendingApproval.asReadonly();
   readonly models = this._models.asReadonly();
 
@@ -77,6 +80,7 @@ export class AssistantFacade {
     }
 
     this._error.set(null);
+    this._warning.set(null);
     this._status.set('generating');
     const controller = new AbortController();
     this.abortController = controller;
@@ -87,6 +91,7 @@ export class AssistantFacade {
     try {
       const model = await this.resolveModel();
       const tools = await this.tools.listTools();
+      this._warning.set(this.tools.takeWarning());
       if (controller.signal.aborted) {
         return;
       }
@@ -135,6 +140,7 @@ export class AssistantFacade {
     this.cancel();
     this._messages.set([]);
     this._error.set(null);
+    this._warning.set(null);
     this._status.set('idle');
   }
 

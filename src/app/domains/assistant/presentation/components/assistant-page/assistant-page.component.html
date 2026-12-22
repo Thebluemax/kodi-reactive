@@ -55,6 +55,16 @@
       </section>
     }
 
+    @if (warningView(); as warning) {
+      <section class="assistant-warning" role="status">
+        <ion-icon name="alert-circle-outline" />
+        <div>
+          <strong>{{ warning.title }}</strong>
+          <p>Sigo con las herramientas de la app. {{ warning.hint }}</p>
+        </div>
+      </section>
+    }
+
     @for (item of items(); track item.key) {
       <app-chat-item [item]="item" (approve)="facade.approve()" (reject)="facade.reject()" />
     }

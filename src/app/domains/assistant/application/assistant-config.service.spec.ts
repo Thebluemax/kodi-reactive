@@ -33,20 +33,19 @@ describe('AssistantConfigService', () => {
     const config = create();
 
     expect(config.configured()).toBeFalse();
-    expect(config.missing()).toEqual(['ollama-url', 'mcp-url', 'mcp-token']);
+    expect(config.missing()).toEqual(['ollama-url']);
 
     config.setOllamaUrl('http://pc.local:11434');
 
-    expect(config.missing()).toEqual(['mcp-url', 'mcp-token']);
+    expect(config.missing()).toEqual([]);
   });
 
-  it('con URL de Ollama, URL y token del MCP está configurado', () => {
+  it('con la URL de Ollama está configurado, sin servidor MCP', () => {
     const config = create();
 
     config.setOllamaUrl('http://pc.local:11434');
-    config.setMcpUrl('http://pc.local:3000/mcp');
-    config.setMcpToken('secreto');
 
+    expect(config.mcpUrl()).toBe('');
     expect(config.configured()).toBeTrue();
     expect(config.missing()).toEqual([]);
   });

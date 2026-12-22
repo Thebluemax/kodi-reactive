@@ -57,6 +57,10 @@ export const ROUND_LIMIT_MESSAGE =
   `Me detengo: se ha alcanzado el máximo de ${MAX_TOOL_ROUNDS} rondas de herramientas en este turno. ` +
   'Dime cómo quieres seguir.';
 
+/** Mensaje de un turno en el que el modelo no contesta ni pide ninguna tool. */
+export const EMPTY_REPLY_MESSAGE =
+  'El modelo no ha devuelto ninguna respuesta. Vuelve a intentarlo o pídelo de otra forma.';
+
 let callCounter = 0;
 function nextCallId(): string {
   callCounter += 1;
@@ -114,7 +118,9 @@ export class SendMessageUseCase {
 
       // ── 2. Respuesta final ─────────────────────────────────────────────
       if (!calls.length) {
-        committed = [...committed, MessageFactory.assistant(content, { thinking })];
+        // Vacía (p. ej. agotó el tope de la respuesta): el turno no puede acabar mudo.
+        const reply = content.trim() ? content : EMPTY_REPLY_MESSAGE;
+        committed = [...committed, MessageFactory.assistant(reply, { thinking })];
         hooks.onMessages(committed);
         return { messages: committed };
       }

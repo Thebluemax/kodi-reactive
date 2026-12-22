@@ -14,6 +14,10 @@ describe('system prompt y límites', () => {
     expect(play).toBeGreaterThan(songs);
   });
 
+  it('para poner un artista basta su id, sin listar canciones', () => {
+    expect(SYSTEM_PROMPT).toContain('2) kodi_play con ese artistid');
+  });
+
   it('toda tool que el prompt nombra existe (no se queda desfasado)', () => {
     const mentioned = SYSTEM_PROMPT.match(/\b(?:kodi|listenbrainz)_[a-z_]+/g) ?? [];
 

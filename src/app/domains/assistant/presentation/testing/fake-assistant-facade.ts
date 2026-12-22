@@ -20,6 +20,7 @@ export class FakeAssistantFacade {
   readonly messages = signal<readonly Message[]>([]);
   readonly status = signal<AssistantStatus>('idle');
   readonly error = signal<AssistantError | null>(null);
+  readonly warning = signal<AssistantError | null>(null);
   readonly pendingApproval = signal<ToolCall | null>(null);
   readonly missing = signal<readonly MissingSetting[]>([]);
   readonly models = signal<readonly LlmModel[]>([]);

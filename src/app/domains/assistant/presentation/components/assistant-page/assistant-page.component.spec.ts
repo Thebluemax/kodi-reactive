@@ -46,22 +46,22 @@ describe('AssistantPageComponent', () => {
   }
 
   describe('sin configurar', () => {
-    beforeEach(() => facade.missing.set(['ollama-url', 'mcp-url', 'mcp-token']));
+    beforeEach(() => facade.missing.set(['ollama-url']));
 
     it('dice qué falta y cómo configurarlo, sin conversación', async () => {
       await render();
 
       expect(text()).toContain('El asistente aún no está configurado');
-      expect(text()).toContain('la URL de Ollama, la URL del servidor MCP y el token del servidor MCP');
+      expect(text()).toContain('Falta la URL de Ollama.');
       expect(el().querySelector('app-chat-item')).toBeNull();
     });
 
-    it('con solo una cosa pendiente, nombra solo esa', async () => {
-      facade.missing.set(['mcp-token']);
+    it('con varias cosas pendientes, las enumera', async () => {
+      facade.missing.set(['ollama-url', 'openai-url']);
 
       await render();
 
-      expect(text()).toContain('Falta el token del servidor MCP.');
+      expect(text()).toContain('la URL de Ollama y la URL base del servidor OpenAI-compatible');
     });
 
     it('no envía nada aunque haya texto escrito', async () => {
@@ -240,6 +240,18 @@ describe('AssistantPageComponent', () => {
 
       expect(alert).toContain('No se puede contactar con el servidor MCP');
       expect(alert).toContain('MCP_CORS_ORIGINS');
+    });
+
+    it('aviso del MCP: dice la causa y que sigue con las herramientas de la app', async () => {
+      facade.warning.set(new AssistantError('mcp-unreachable', 'sin respuesta'));
+
+      await render();
+
+      const warning = el().querySelector('.assistant-warning')?.textContent ?? '';
+
+      expect(warning).toContain('No se puede contactar con el servidor MCP');
+      expect(warning).toContain('Sigo con las herramientas de la app');
+      expect(el().querySelector('[role="alert"]')).toBeNull();
     });
 
     it('sin error no hay aviso', async () => {

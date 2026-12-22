@@ -19,7 +19,7 @@ import {
   deferred,
   say
 } from '../testing/fake-repositories';
-import {
+import { EMPTY_REPLY_MESSAGE,
   ROUND_LIMIT_MESSAGE,
   SendMessageUseCase,
   TurnHooks,
@@ -152,6 +152,14 @@ describe('SendMessageUseCase', () => {
       expect(roles(result)).toEqual(['user', 'assistant']);
       expect(result.messages[1].content).toBe('Empiezo');
       expect(result.error).toBeUndefined();
+    });
+
+    it('una respuesta vacía del modelo se dice en el chat', async () => {
+      llm.script([{ thinking: 'pensando sin parar' }]);
+
+      const result = await run('pon madonna');
+
+      expect(result.messages[result.messages.length - 1].content).toBe(EMPTY_REPLY_MESSAGE);
     });
 
     it('si se interrumpe antes de recibir nada, no añade una respuesta vacía', async () => {

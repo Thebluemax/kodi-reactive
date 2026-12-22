@@ -1,0 +1,59 @@
+# Spec Delta
+
+## Purpose
+
+Permite que el asistente actúe sobre Kodi con tools ejecutadas por la propia app, sin depender de un servidor MCP, y que las combine con las de un MCP cuando lo haya.
+
+## ADDED Requirements
+
+### Requirement: Tools de Kodi nativas
+El sistema SHALL ofrecer sin servidor MCP las tools de Kodi de reproducción, biblioteca y cola, con los mismos nombres, descripciones y parámetros que las del servidor MCP, ejecutadas contra el Kodi al que está conectada la app.
+
+#### Scenario: Sin MCP configurado
+- **WHEN** el usuario pide pausar la reproducción sin tener configurado ningún servidor MCP
+- **THEN** el modelo dispone de la tool, se ejecuta contra Kodi y el usuario ve el resultado
+
+#### Scenario: Búsqueda y reproducción encadenadas
+- **WHEN** el usuario pide poner canciones de un género
+- **THEN** el modelo puede listarlas y reproducirlas solo con tools nativas
+
+#### Scenario: Grupo sin tools nativas
+- **WHEN** el usuario activa el grupo de mando sin tener MCP configurado
+- **THEN** no se ofrece ninguna tool de ese grupo y el resto sigue funcionando
+
+### Requirement: Fallos y argumentos de las tools nativas
+El sistema SHALL validar los argumentos de una tool nativa antes de llamar a Kodi. Un argumento inválido o un rechazo de Kodi MUST entregarse al modelo como resultado de error, sin cortar la conversación.
+
+#### Scenario: Argumento inválido
+- **WHEN** el modelo pide fijar el volumen a 150
+- **THEN** no se llama a Kodi y el modelo recibe un error que dice qué argumento está mal
+
+#### Scenario: Kodi rechaza la orden
+- **WHEN** Kodi responde con un error
+- **THEN** el error se muestra en la conversación y se entrega al modelo
+
+### Requirement: Combinar con el servidor MCP
+Con URL y token de MCP configurados, el sistema SHALL ofrecer las tools nativas más las del MCP cuyo nombre no exista entre las nativas. En un nombre repetido MUST ofrecer una sola tool y ejecutarla de forma nativa.
+
+#### Scenario: Nombre repetido
+- **WHEN** el MCP ofrece `kodi_play_pause` y el modelo la pide
+- **THEN** aparece una sola vez y se ejecuta en la app
+
+#### Scenario: Tool que solo tiene el MCP
+- **WHEN** el grupo de ListenBrainz está activo y el modelo pide una de sus tools
+- **THEN** se ejecuta contra el servidor MCP
+
+#### Scenario: MCP caído
+- **WHEN** el servidor MCP está configurado pero no responde o rechaza el token
+- **THEN** el turno continúa con las tools nativas y el usuario ve un aviso con la causa
+
+### Requirement: Listados compactos
+El sistema SHALL devolver de cada canción solo su identificador y su título, y cada género como `id:nombre`, para que quepan en el contexto del modelo.
+
+#### Scenario: Canciones
+- **WHEN** se listan canciones
+- **THEN** cada una trae `songid` y `title`, sin ruta de archivo
+
+#### Scenario: Géneros
+- **WHEN** se listan géneros de audio o de vídeo
+- **THEN** cada uno llega como `id:nombre`

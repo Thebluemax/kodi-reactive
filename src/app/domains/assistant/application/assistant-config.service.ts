@@ -2,14 +2,14 @@
 // APPLICATION - Assistant Config Service
 // ==========================================================================
 // Persiste lo que el usuario aporta: proveedor del modelo (Ollama u
-// OpenAI-compatible), sus URL, API key y modelo, URL y token del servidor MCP y
+// OpenAI-compatible), sus URL, API key y modelo, URL y token del servidor MCP (opcionales) y
 // grupos de tools activos. Mismo patrón que
 // `ListenBrainzConfigService`: valor en localStorage, expuesto como signal.
 //
 // No hay URL de Ollama por defecto: el navegador puede estar en un dispositivo
 // distinto al que ejecuta Ollama, y asumir `localhost` hablaría con otro equipo
-// o con ninguno. Sin la URL del proveedor activo, la del MCP o el token, el
-// asistente está «sin configurar» y no intenta conectar. La API key del servidor
+// o con ninguno. Sin la URL del proveedor activo, el asistente está «sin
+// configurar» y no intenta conectar. La API key del servidor
 // OpenAI-compatible es opcional: muchos servidores locales no la piden.
 // ==========================================================================
 
@@ -30,7 +30,7 @@ const OPENAI_KEY_KEY = 'assistant-openai-key';
 const OPENAI_MODEL_KEY = 'assistant-openai-model';
 
 /** Lo que falta por configurar. */
-export type MissingSetting = 'ollama-url' | 'openai-url' | 'mcp-url' | 'mcp-token';
+export type MissingSetting = 'ollama-url' | 'openai-url';
 
 @Injectable({ providedIn: 'root' })
 export class AssistantConfigService {
@@ -62,12 +62,6 @@ export class AssistantConfigService {
     }
     if (this.provider() === 'openai-compatible' && !this.openAiUrl()) {
       missing.push('openai-url');
-    }
-    if (!this.mcpUrl()) {
-      missing.push('mcp-url');
-    }
-    if (!this.mcpToken()) {
-      missing.push('mcp-token');
     }
     return missing;
   });
