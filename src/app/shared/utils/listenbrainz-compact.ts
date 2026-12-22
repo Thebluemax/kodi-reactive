@@ -14,6 +14,28 @@ export const STATS_NOT_COMPUTED =
   'ListenBrainz todavía no ha calculado esta estadística para ese rango ' +
   '(sin datos aún). Prueba más tarde o con otro rango.';
 
+/**
+ * ListenBrainz solo calcula el año en curso y el anterior. El año pedido se
+ * traduce aquí, para que el modelo no entregue los datos de otro.
+ */
+export function statsRange(range: string | undefined, year: number | undefined, now: Date): string {
+  if (year === undefined) {
+    if (!range) {
+      throw new Error('Indica range o year.');
+    }
+    return range;
+  }
+
+  const current = now.getFullYear();
+  if (year === current) return 'this_year';
+  if (year === current - 1) return 'year';
+
+  throw new Error(
+    `ListenBrainz no da estadísticas de ${year}, solo de ${current - 1} y ${current}. ` +
+      'Díselo al usuario y no consultes otro periodo en su lugar.'
+  );
+}
+
 function list(value: unknown): Raw[] {
   return Array.isArray(value) ? value : [];
 }

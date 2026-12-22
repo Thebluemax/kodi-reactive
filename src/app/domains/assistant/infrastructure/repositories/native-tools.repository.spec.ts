@@ -33,10 +33,10 @@ const PARAMETERS: Readonly<Record<string, string>> = {
   kodi_playlist_add: 'playlistid songids albumids',
   kodi_playlist_clear: 'playlistid',
   kodi_playlist_remove: 'position* playlistid',
-  listenbrainz_top_artists: 'user range* count',
-  listenbrainz_top_releases: 'user range* count',
-  listenbrainz_top_recordings: 'user range* count',
-  listenbrainz_listening_activity: 'user range*',
+  listenbrainz_top_artists: 'user range year count',
+  listenbrainz_top_releases: 'user range year count',
+  listenbrainz_top_recordings: 'user range year count',
+  listenbrainz_listening_activity: 'user range year',
   listenbrainz_listens: 'user count max_ts',
   listenbrainz_user_playlists: 'user count offset',
   listenbrainz_playlists_created_for: 'user count offset',
@@ -163,6 +163,16 @@ describe('NativeToolsRepository', () => {
 
       expect(request.request.headers.has('Authorization')).toBeFalse();
       expect((await call).content).toBe('{"items":[{"artist":"Gorillaz","listens":3}]}');
+    });
+
+    it('un año sin estadísticas es un error y no llama', async () => {
+      config().setUsername('maxi');
+
+      const result = await repository.callTool('listenbrainz_top_recordings', { year: 2019 });
+
+      expect(result.isError).toBeTrue();
+      expect(result.content).toContain('2019');
+      http().expectNone(() => true);
     });
 
     it('un 204 dice que aún no está calculado', async () => {

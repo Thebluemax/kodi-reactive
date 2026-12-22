@@ -73,6 +73,10 @@ Las tools de estadísticas SHALL admitir el periodo en curso (`this_week`, `this
 - **WHEN** en 2026 el usuario pide su top de 2025
 - **THEN** el modelo consulta el periodo `year`, sin tratar 2025 como futuro
 
+#### Scenario: Año sin estadísticas
+- **WHEN** el modelo pide las estadísticas de un año que no es el actual ni el anterior
+- **THEN** no se llama a ListenBrainz y el error dice qué años hay
+
 ### Requirement: Respuestas compactas de ListenBrainz
 El sistema SHALL devolver de ListenBrainz solo los campos que el modelo usa, conservando los MBID que piden otras tools y los datos de paginación.
 

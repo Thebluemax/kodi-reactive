@@ -1,4 +1,5 @@
 import {
+  statsRange,
   compactActivity,
   compactFeedback,
   compactListens,
@@ -48,6 +49,16 @@ describe('respuestas compactas de ListenBrainz', () => {
       compactActivity({ listening_activity: [{ time_range: 'lunes', listen_count: 4, to_ts: 1 }] })
         .items
     ).toEqual([{ period: 'lunes', listens: 4 }]);
+  });
+
+  it('traduce el año pedido y rechaza los que no hay', () => {
+    const now = new Date(2026, 11, 22);
+
+    expect(statsRange(undefined, 2025, now)).toBe('year');
+    expect(statsRange('year', 2026, now)).toBe('this_year');
+    expect(statsRange('week', undefined, now)).toBe('week');
+    expect(() => statsRange('year', 2023, now)).toThrowError(/2023/);
+    expect(() => statsRange(undefined, undefined, now)).toThrowError(/range o year/);
   });
 
   it('un top dice de qué fechas es', () => {

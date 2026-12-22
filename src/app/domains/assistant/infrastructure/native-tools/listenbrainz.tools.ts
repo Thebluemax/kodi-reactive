@@ -16,7 +16,8 @@ import {
   compactPlaylists,
   compactTopArtists,
   compactTopRecordings,
-  compactTopReleases
+  compactTopReleases,
+  statsRange
 } from '@shared/utils/listenbrainz-compact';
 import { NativeTool, PropertySchema, ToolArgs, objectSchema } from './native-tool';
 
@@ -84,6 +85,11 @@ const RANGE: PropertySchema = {
     'Periodo. En curso: this_week, this_month, this_year. Anterior ya cerrado: week, month, year (year = el año pasado). all_time = todo. No hay otros años.'
 };
 
+const YEAR: PropertySchema = {
+  type: 'integer',
+  description: 'Año concreto que pidan (p. ej. 2025). Ponlo en vez de range.'
+};
+
 function stat(
   name: string,
   description: string,
@@ -98,16 +104,17 @@ function stat(
       {
         user: USER,
         range: RANGE,
+        year: YEAR,
         ...(withCount
           ? { count: { ...COUNT, description: 'Número máximo de resultados.' } }
           : {})
-      },
-      ['range']
+      }
     ),
     run: async (lb, args) => {
+      const range = statsRange(args['range'], args['year'], new Date());
       const response = await lb.get<{ payload: Record<string, any> }>(
         `/stats/user/${userOf(lb, args)}/${path}`,
-        { range: args['range'], count: args['count'] }
+        { range, count: args['count'] }
       );
       return response ? compact(response.payload) : STATS_NOT_COMPUTED;
     }

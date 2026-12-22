@@ -18,7 +18,8 @@ import {
   compactListens,
   compactTopArtists,
   compactTopRecordings,
-  compactTopReleases
+  compactTopReleases,
+  statsRange
 } from '../../../../src/app/shared/utils/listenbrainz-compact.js';
 
 /** Rangos que admite ListenBrainz (alineados con el front). */
@@ -116,7 +117,14 @@ export function registerStatsTools(
     .string()
     .optional()
     .describe('Usuario de ListenBrainz; si se omite, usa LISTENBRAINZ_USER.');
-  const rangeArg = z.enum(RANGES).describe(
+  const yearArg = z
+    .number()
+    .int()
+    .optional()
+    .describe('Año concreto que pidan (p. ej. 2025). Ponlo en vez de range.');
+  const pick = (range: Range | undefined, year: number | undefined) =>
+    statsRange(range, year, new Date()) as Range;
+  const rangeArg = z.enum(RANGES).optional().describe(
     'Periodo. En curso: this_week, this_month, this_year. Anterior ya cerrado: week, month, year (year = el año pasado). all_time = todo. No hay otros años.'
   );
   const countArg = z
@@ -131,30 +139,30 @@ export function registerStatsTools(
     'listenbrainz_top_artists',
     {
       description: 'Artistas más escuchados por un usuario en un rango.',
-      inputSchema: { user: userArg, range: rangeArg, count: countArg }
+      inputSchema: { user: userArg, range: rangeArg, year: yearArg, count: countArg }
     },
-    ({ user, range, count }) =>
-      run(() => compacted(topArtists(lb, resolveUser(user, defaultUser), range, count), compactTopArtists))
+    ({ user, range, year, count }) =>
+      run(() => compacted(topArtists(lb, resolveUser(user, defaultUser), pick(range, year), count), compactTopArtists))
   );
 
   server.registerTool(
     'listenbrainz_top_releases',
     {
       description: 'Álbumes (releases) más escuchados por un usuario en un rango.',
-      inputSchema: { user: userArg, range: rangeArg, count: countArg }
+      inputSchema: { user: userArg, range: rangeArg, year: yearArg, count: countArg }
     },
-    ({ user, range, count }) =>
-      run(() => compacted(topReleases(lb, resolveUser(user, defaultUser), range, count), compactTopReleases))
+    ({ user, range, year, count }) =>
+      run(() => compacted(topReleases(lb, resolveUser(user, defaultUser), pick(range, year), count), compactTopReleases))
   );
 
   server.registerTool(
     'listenbrainz_top_recordings',
     {
       description: 'Grabaciones (recordings) más escuchadas por un usuario en un rango.',
-      inputSchema: { user: userArg, range: rangeArg, count: countArg }
+      inputSchema: { user: userArg, range: rangeArg, year: yearArg, count: countArg }
     },
-    ({ user, range, count }) =>
-      run(() => compacted(topRecordings(lb, resolveUser(user, defaultUser), range, count), compactTopRecordings))
+    ({ user, range, year, count }) =>
+      run(() => compacted(topRecordings(lb, resolveUser(user, defaultUser), pick(range, year), count), compactTopRecordings))
   );
 
   server.registerTool(
@@ -162,10 +170,10 @@ export function registerStatsTools(
     {
       description:
         'Actividad de escucha de un usuario (escuchas por periodo) en un rango.',
-      inputSchema: { user: userArg, range: rangeArg }
+      inputSchema: { user: userArg, range: rangeArg, year: yearArg }
     },
-    ({ user, range }) =>
-      run(() => compacted(listeningActivity(lb, resolveUser(user, defaultUser), range), compactActivity))
+    ({ user, range, year }) =>
+      run(() => compacted(listeningActivity(lb, resolveUser(user, defaultUser), pick(range, year)), compactActivity))
   );
 
   server.registerTool(

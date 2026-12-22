@@ -9,6 +9,10 @@ Las tools de estadísticas SHALL admitir `this_week`, `this_month` y `this_year`
 - **WHEN** se pide el top del año en curso
 - **THEN** se consulta el rango `this_year`
 
+#### Scenario: Año sin estadísticas
+- **WHEN** se piden las estadísticas de un año que no es el actual ni el anterior
+- **THEN** la tool devuelve un error que dice qué años hay, sin llamar a la API
+
 ### Requirement: Respuestas compactas
 El servidor SHALL devolver de ListenBrainz solo los campos que el modelo usa, conservando los MBID que piden otras tools y los datos de paginación.
 
