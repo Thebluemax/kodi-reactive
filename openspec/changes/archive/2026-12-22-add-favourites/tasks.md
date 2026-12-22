@@ -21,4 +21,4 @@
 ## 4. Cierre
 
 - [x] 4.1 Ejecutar tests y build; verificar que terminan sin errores
-- [ ] 4.2 QA del operador contra Kodi real: marcar, desmarcar y reproducir película, episodio y canción
+- [x] 4.2 QA del operador contra Kodi real: marcar, desmarcar y reproducir película, episodio y canción
