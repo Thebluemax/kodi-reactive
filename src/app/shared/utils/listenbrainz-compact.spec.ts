@@ -50,6 +50,12 @@ describe('respuestas compactas de ListenBrainz', () => {
     ).toEqual([{ period: 'lunes', listens: 4 }]);
   });
 
+  it('un top dice de qué fechas es', () => {
+    const result = compactTopArtists({ from_ts: 1735689600, to_ts: 1767225600, artists: [] });
+
+    expect(JSON.stringify(result)).toContain('"from":"2025-01-01","to":"2026-01-01"');
+  });
+
   it('playlists: título, mbid sacado de la URL y día', () => {
     const playlist = {
       title: 'Daily Jams',

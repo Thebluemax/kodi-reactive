@@ -9,7 +9,7 @@ import { LlmRepository } from '../../domain/repositories/llm.repository';
 import { ToolsRepository } from '../../domain/repositories/tools.repository';
 import { MAX_RESULT_CHARS, MAX_TOOL_ROUNDS } from '../../domain/rules/assistant-limits';
 import { TRUNCATION_MARKER } from '../../domain/rules/result-limit';
-import { SYSTEM_PROMPT } from '../../domain/rules/system-prompt';
+import { systemPromptFor } from '../../domain/rules/system-prompt';
 import { DEFAULT_ACTIVE_GROUPS, ToolGroupId } from '../../domain/rules/tool-groups';
 import {
   FakeLlmRepository,
@@ -127,8 +127,10 @@ describe('SendMessageUseCase', () => {
 
       const request = llm.requests[0];
 
-      expect(request.messages[0]).toEqual(MessageFactory.system(SYSTEM_PROMPT));
-      expect(request.messages.map(m => m.content)).toEqual([SYSTEM_PROMPT, 'primero', 'r1', 'segundo']);
+      const prompt = systemPromptFor(new Date());
+
+      expect(request.messages[0]).toEqual(MessageFactory.system(prompt));
+      expect(request.messages.map(m => m.content)).toEqual([prompt, 'primero', 'r1', 'segundo']);
       expect(request.contextLength).toBeGreaterThan(0);
       expect(request.maxTokens).toBeGreaterThan(0);
     });

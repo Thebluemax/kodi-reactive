@@ -29,6 +29,8 @@
 - [x] 3.4 Aplicar el recorte en `mcp/` y verificar contra la API real
 - [x] 3.5 Comprobar contra el modelo real qué tool elige y corregir descripciones y prompt
 
+- [x] 3.6 Surgido en QA: fecha actual en el prompt y periodos en curso en las estadísticas; verificar con specs y contra el modelo real
+
 ## 4. Verificación
 
 - [x] 4.1 Ejecutar tests, lint y build sin errores

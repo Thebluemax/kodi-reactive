@@ -26,7 +26,7 @@ import { LlmRepository } from '../../domain/repositories/llm.repository';
 import { ToolsRepository } from '../../domain/repositories/tools.repository';
 import { CONTEXT_LENGTH, MAX_RESPONSE_TOKENS, MAX_TOOL_ROUNDS } from '../../domain/rules/assistant-limits';
 import { isSensitive } from '../../domain/rules/sensitive-tools';
-import { SYSTEM_PROMPT } from '../../domain/rules/system-prompt';
+import { systemPromptFor } from '../../domain/rules/system-prompt';
 import { ToolGroupId, isOffered, offeredTools } from '../../domain/rules/tool-groups';
 
 export interface TurnInput {
@@ -88,7 +88,7 @@ export class SendMessageUseCase {
         const stream = this.llm.chat(
           {
             model: input.model,
-            messages: [MessageFactory.system(SYSTEM_PROMPT), ...committed],
+            messages: [MessageFactory.system(systemPromptFor(new Date())), ...committed],
             tools: offered,
             contextLength: CONTEXT_LENGTH,
             maxTokens: MAX_RESPONSE_TOKENS

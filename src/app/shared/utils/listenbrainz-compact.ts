@@ -24,6 +24,13 @@ function mbidOf(identifier: unknown): string | undefined {
   return typeof url === 'string' ? url.replace(/\/+$/, '').split('/').pop() : undefined;
 }
 
+/** Fechas que cubre una estadística, para que no se atribuya a otro periodo. */
+function period(payload: Raw): Raw {
+  const day = (ts: unknown) =>
+    typeof ts === 'number' ? new Date(ts * 1000).toISOString().slice(0, 10) : undefined;
+  return { from: day(payload['from_ts']), to: day(payload['to_ts']) };
+}
+
 function recording(entry: Raw): Raw {
   const meta: Raw = entry['track_metadata'] ?? {};
   return {
@@ -39,6 +46,7 @@ function recording(entry: Raw): Raw {
 export function compactTopArtists(data: object) {
   const payload = data as Raw;
   return {
+    ...period(payload),
     items: list(payload['artists']).map(a => ({
       artist: a['artist_name'],
       listens: a['listen_count'],
@@ -50,6 +58,7 @@ export function compactTopArtists(data: object) {
 export function compactTopReleases(data: object) {
   const payload = data as Raw;
   return {
+    ...period(payload),
     items: list(payload['releases']).map(r => ({
       release: r['release_name'],
       artist: r['artist_name'],
@@ -62,6 +71,7 @@ export function compactTopReleases(data: object) {
 export function compactTopRecordings(data: object) {
   const payload = data as Raw;
   return {
+    ...period(payload),
     items: list(payload['recordings']).map(r => ({
       track: r['track_name'],
       artist: r['artist_name'],

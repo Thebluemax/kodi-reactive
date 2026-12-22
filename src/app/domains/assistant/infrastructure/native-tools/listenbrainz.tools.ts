@@ -79,8 +79,9 @@ const RECORDINGS: PropertySchema = {
 };
 const RANGE: PropertySchema = {
   type: 'string',
-  enum: ['week', 'month', 'year', 'all_time'],
-  description: 'Rango temporal de la estadística.'
+  enum: ['this_week', 'this_month', 'this_year', 'week', 'month', 'year', 'all_time'],
+  description:
+    'Periodo. En curso: this_week, this_month, this_year. Anterior ya cerrado: week, month, year (year = el año pasado). all_time = todo. No hay otros años.'
 };
 
 function stat(

@@ -22,7 +22,15 @@ import {
 } from '../../../../src/app/shared/utils/listenbrainz-compact.js';
 
 /** Rangos que admite ListenBrainz (alineados con el front). */
-export const RANGES = ['week', 'month', 'year', 'all_time'] as const;
+export const RANGES = [
+  'this_week',
+  'this_month',
+  'this_year',
+  'week',
+  'month',
+  'year',
+  'all_time'
+] as const;
 export type Range = (typeof RANGES)[number];
 
 /** Devuelve el payload de una estadística, o el aviso de "sin datos" (204). */
@@ -108,7 +116,9 @@ export function registerStatsTools(
     .string()
     .optional()
     .describe('Usuario de ListenBrainz; si se omite, usa LISTENBRAINZ_USER.');
-  const rangeArg = z.enum(RANGES).describe('Rango temporal de la estadística.');
+  const rangeArg = z.enum(RANGES).describe(
+    'Periodo. En curso: this_week, this_month, this_year. Anterior ya cerrado: week, month, year (year = el año pasado). all_time = todo. No hay otros años.'
+  );
   const countArg = z
     .number()
     .int()

@@ -66,6 +66,13 @@ El sistema SHALL ofrecer sin servidor MCP las tools de ListenBrainz de lectura y
 - **WHEN** ListenBrainz responde 401 a una escritura
 - **THEN** el error dice que se revise el token
 
+### Requirement: Periodos de las estadísticas
+Las tools de estadísticas SHALL admitir el periodo en curso (`this_week`, `this_month`, `this_year`), el anterior (`week`, `month`, `year`) y `all_time`. El sistema SHALL decir al modelo la fecha actual.
+
+#### Scenario: El año pasado
+- **WHEN** en 2026 el usuario pide su top de 2025
+- **THEN** el modelo consulta el periodo `year`, sin tratar 2025 como futuro
+
 ### Requirement: Respuestas compactas de ListenBrainz
 El sistema SHALL devolver de ListenBrainz solo los campos que el modelo usa, conservando los MBID que piden otras tools y los datos de paginación.
 
