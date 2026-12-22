@@ -1,0 +1,41 @@
+<ion-content>
+  @if (facade.isLoading()) {
+    <ion-progress-bar type="indeterminate" />
+  }
+
+  @if (facade.loadError()) {
+    <app-empty-state [error]="facade.loadError()" (retry)="facade.reload()" />
+  } @else if (!facade.items().length) {
+    @if (!facade.isLoading()) {
+      <app-empty-state icon="heart-outline" message="No hay favoritos" />
+    }
+  } @else {
+    <ion-list>
+      @for (item of facade.items(); track item.path) {
+        <ion-item>
+          @if (item.thumbnail) {
+            <ion-thumbnail slot="start">
+              <img [src]="item.thumbnail | assets" alt="" />
+            </ion-thumbnail>
+          }
+          <ion-label>{{ item.title }}</ion-label>
+          <ion-button
+            fill="clear"
+            slot="end"
+            title="Reproducir"
+            aria-label="Reproducir"
+            (click)="onPlay(item.path)"
+          >
+            <ion-icon slot="icon-only" name="play-outline" />
+          </ion-button>
+          <app-favourite-toggle
+            slot="end"
+            [title]="item.title"
+            [path]="item.path"
+            [thumbnail]="item.thumbnail"
+          />
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>

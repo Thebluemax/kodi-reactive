@@ -1,0 +1,13 @@
+@if (path()) {
+  <ion-button
+    fill="clear"
+    [color]="color()"
+    [size]="size()"
+    [disabled]="isBusy()"
+    [title]="label()"
+    [attr.aria-label]="label()"
+    (click)="onToggle()"
+  >
+    <ion-icon slot="icon-only" [name]="isFavourite() ? 'heart' : 'heart-outline'" />
+  </ion-button>
+}

@@ -20,6 +20,7 @@ import {
 
 import { Album } from '../../../domain/entities/album.entity';
 import { Track } from '@domains/music/track/domain/entities/track.entity';
+import { FavouriteToggleComponent } from '@domains/favourites';
 import { AssetsPipe } from '@shared/pipes/assets.pipe';
 import { ArrayToStringPipe } from '@shared/pipes/array-to-string.pipe';
 import { SecondsToStringPipe } from '@shared/pipes/seconds-to-string.pipe';
@@ -34,6 +35,7 @@ import { NotificationService } from '@shared/services/notification.service';
   selector: 'app-album-detail',
   standalone: true,
   imports: [
+    FavouriteToggleComponent,
     IonContent,
     IonImg,
     IonList,

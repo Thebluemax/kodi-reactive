@@ -50,6 +50,10 @@ export enum Methods {
   FilesGetDirectory = 'Files.GetDirectory',
   FilesPrepareDownload = 'Files.PrepareDownload',
 
+  // Favourites
+  FavouritesGetFavourites = 'Favourites.GetFavourites',
+  FavouritesAddFavourite = 'Favourites.AddFavourite',
+
   // VideoLibrary
   VideoLibraryGetMovies = 'VideoLibrary.GetMovies',
   VideoLibraryGetMovieDetails = 'VideoLibrary.GetMovieDetails',

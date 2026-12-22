@@ -35,6 +35,13 @@ export const LAYOUT_ROUTES: Routes = [
           ),
       },
       {
+        path: 'favourites',
+        loadComponent: () =>
+          import('../domains/favourites/presentation/components/favourites-page/favourites-page.component').then(
+            (m) => m.FavouritesPageComponent
+          ),
+      },
+      {
         path: 'local-player',
         loadChildren: () =>
           import('../domains/local-player').then((m) => m.LOCAL_PLAYER_ROUTES),

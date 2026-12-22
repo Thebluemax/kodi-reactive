@@ -12,6 +12,7 @@ import { GlobalSearchService } from '@shared/services/global-search.service';
 import { ThemeService } from '@shared/services/theme.service';
 import { KodiSocketService } from '@shared/services/kodi-socket.service';
 import { LibraryFacade } from '@domains/library/application/library.facade';
+import { FavouriteToggleComponent } from '@domains/favourites';
 
 @Component({
   selector: 'app-shell',
@@ -20,6 +21,7 @@ import { LibraryFacade } from '@domains/library/application/library.facade';
   imports: [
     CurrentPlayListComponent,
     IonRouterOutlet,
+    FavouriteToggleComponent,
     CurrentTrackComponent,
     PlayerControlComponent,
     SoundComponent,
