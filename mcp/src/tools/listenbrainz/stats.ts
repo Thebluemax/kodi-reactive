@@ -12,15 +12,18 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 import type { ListenBrainzClient } from '../../listenbrainz-client.js';
 import { run, resolveUser } from './result.js';
+import {
+  STATS_NOT_COMPUTED,
+  compactActivity,
+  compactListens,
+  compactTopArtists,
+  compactTopRecordings,
+  compactTopReleases
+} from '../../../../src/app/shared/utils/listenbrainz-compact.js';
 
 /** Rangos que admite ListenBrainz (alineados con el front). */
 export const RANGES = ['week', 'month', 'year', 'all_time'] as const;
 export type Range = (typeof RANGES)[number];
-
-/** Mensaje cuando la estadística aún no está calculada para ese rango. */
-const NOT_COMPUTED =
-  'ListenBrainz todavía no ha calculado esta estadística para ese rango ' +
-  '(sin datos aún). Prueba más tarde o con otro rango.';
 
 /** Devuelve el payload de una estadística, o el aviso de "sin datos" (204). */
 async function stat(
@@ -30,9 +33,18 @@ async function stat(
 ): Promise<unknown> {
   const res = await lb.get<{ payload?: unknown }>(path, query);
   if (res === null) {
-    return NOT_COMPUTED;
+    return STATS_NOT_COMPUTED;
   }
   return res.payload ?? res;
+}
+
+/** Proyecta una estadística; el aviso de «sin datos» pasa tal cual. */
+async function compacted(
+  result: Promise<unknown>,
+  compact: (payload: Record<string, unknown>) => unknown
+): Promise<unknown> {
+  const value = await result;
+  return typeof value === 'string' ? value : compact((value ?? {}) as Record<string, unknown>);
 }
 
 const statsBase = (user: string) => `/1/stats/user/${encodeURIComponent(user)}`;
@@ -112,7 +124,7 @@ export function registerStatsTools(
       inputSchema: { user: userArg, range: rangeArg, count: countArg }
     },
     ({ user, range, count }) =>
-      run(() => topArtists(lb, resolveUser(user, defaultUser), range, count))
+      run(() => compacted(topArtists(lb, resolveUser(user, defaultUser), range, count), compactTopArtists))
   );
 
   server.registerTool(
@@ -122,7 +134,7 @@ export function registerStatsTools(
       inputSchema: { user: userArg, range: rangeArg, count: countArg }
     },
     ({ user, range, count }) =>
-      run(() => topReleases(lb, resolveUser(user, defaultUser), range, count))
+      run(() => compacted(topReleases(lb, resolveUser(user, defaultUser), range, count), compactTopReleases))
   );
 
   server.registerTool(
@@ -132,7 +144,7 @@ export function registerStatsTools(
       inputSchema: { user: userArg, range: rangeArg, count: countArg }
     },
     ({ user, range, count }) =>
-      run(() => topRecordings(lb, resolveUser(user, defaultUser), range, count))
+      run(() => compacted(topRecordings(lb, resolveUser(user, defaultUser), range, count), compactTopRecordings))
   );
 
   server.registerTool(
@@ -143,7 +155,7 @@ export function registerStatsTools(
       inputSchema: { user: userArg, range: rangeArg }
     },
     ({ user, range }) =>
-      run(() => listeningActivity(lb, resolveUser(user, defaultUser), range))
+      run(() => compacted(listeningActivity(lb, resolveUser(user, defaultUser), range), compactActivity))
   );
 
   server.registerTool(
@@ -164,6 +176,6 @@ export function registerStatsTools(
       }
     },
     ({ user, count, max_ts }) =>
-      run(() => listens(lb, resolveUser(user, defaultUser), count, max_ts))
+      run(() => compacted(listens(lb, resolveUser(user, defaultUser), count, max_ts), compactListens))
   );
 }

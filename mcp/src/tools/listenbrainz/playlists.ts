@@ -14,6 +14,10 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 import type { ListenBrainzClient } from '../../listenbrainz-client.js';
 import { run, resolveUser } from './result.js';
+import {
+  compactPlaylist,
+  compactPlaylists
+} from '../../../../src/app/shared/utils/listenbrainz-compact.js';
 
 /** Prefijo de la URL de una grabación en MusicBrainz (identifier de JSPF). */
 const RECORDING_PREFIX = 'https://musicbrainz.org/recording/';
@@ -156,7 +160,11 @@ export function registerPlaylistTools(
       }
     },
     ({ user, count, offset }) =>
-      run(() => userPlaylists(lb, resolveUser(user, defaultUser), count, offset))
+      run(async () =>
+        compactPlaylists(
+          (await userPlaylists(lb, resolveUser(user, defaultUser), count, offset)) as object
+        )
+      )
   );
 
   server.registerTool(
@@ -170,8 +178,10 @@ export function registerPlaylistTools(
       }
     },
     ({ user, count, offset }) =>
-      run(() =>
-        playlistsCreatedFor(lb, resolveUser(user, defaultUser), count, offset)
+      run(async () =>
+        compactPlaylists(
+          (await playlistsCreatedFor(lb, resolveUser(user, defaultUser), count, offset)) as object
+        )
       )
   );
 
@@ -188,7 +198,9 @@ export function registerPlaylistTools(
       }
     },
     ({ playlist_mbid, fetch_metadata }) =>
-      run(() => getPlaylist(lb, playlist_mbid, fetch_metadata))
+      run(async () =>
+        compactPlaylist((await getPlaylist(lb, playlist_mbid, fetch_metadata)) as object)
+      )
   );
 
   // -- Gestión (token) --

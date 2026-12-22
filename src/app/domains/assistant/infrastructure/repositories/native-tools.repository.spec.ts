@@ -1,7 +1,10 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 
+import { ListenBrainzConfigService } from '@domains/listenbrainz';
 import { KodiRpcService } from '@shared/services/kodi-rpc.service';
 import { EXPECTED_GROUPS } from '../../domain/testing/known-tools.fixture';
 import { NativeToolsRepository } from './native-tools.repository';
@@ -29,7 +32,22 @@ const PARAMETERS: Readonly<Record<string, string>> = {
   kodi_play_songs: 'songids* clear',
   kodi_playlist_add: 'playlistid songids albumids',
   kodi_playlist_clear: 'playlistid',
-  kodi_playlist_remove: 'position* playlistid'
+  kodi_playlist_remove: 'position* playlistid',
+  listenbrainz_top_artists: 'user range* count',
+  listenbrainz_top_releases: 'user range* count',
+  listenbrainz_top_recordings: 'user range* count',
+  listenbrainz_listening_activity: 'user range*',
+  listenbrainz_listens: 'user count max_ts',
+  listenbrainz_user_playlists: 'user count offset',
+  listenbrainz_playlists_created_for: 'user count offset',
+  listenbrainz_get_playlist: 'playlist_mbid* fetch_metadata',
+  listenbrainz_list_loves: 'user score count offset',
+  listenbrainz_feedback_for_recordings: 'user recording_mbids*',
+  listenbrainz_create_playlist: 'title* recording_mbids public',
+  listenbrainz_playlist_add_items: 'playlist_mbid* recording_mbids* offset',
+  listenbrainz_playlist_remove_items: 'playlist_mbid* index* count',
+  listenbrainz_delete_playlist: 'playlist_mbid*',
+  listenbrainz_set_feedback: 'recording_mbid* feedback*'
 };
 
 describe('NativeToolsRepository', () => {
@@ -37,10 +55,13 @@ describe('NativeToolsRepository', () => {
   let repository: NativeToolsRepository;
 
   beforeEach(() => {
+    localStorage.clear();
     rpc = jasmine.createSpyObj<KodiRpcService>('KodiRpcService', ['query', 'command']);
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
         NativeToolsRepository,
         { provide: KodiRpcService, useValue: rpc }
       ]
@@ -48,11 +69,19 @@ describe('NativeToolsRepository', () => {
     repository = TestBed.inject(NativeToolsRepository);
   });
 
-  it('ofrece exactamente las tools de reproducción, biblioteca y cola', async () => {
+  afterEach(() => localStorage.clear());
+
+  it('ofrece las tools de reproducción, biblioteca, cola y ListenBrainz', async () => {
     const names = (await repository.listTools()).map(tool => tool.name);
 
     expect(names.sort()).toEqual(
-      [...EXPECTED_GROUPS.playback, ...EXPECTED_GROUPS.library, ...EXPECTED_GROUPS.queue].sort()
+      [
+        ...EXPECTED_GROUPS.playback,
+        ...EXPECTED_GROUPS.library,
+        ...EXPECTED_GROUPS.queue,
+        ...EXPECTED_GROUPS['listenbrainz-read'],
+        ...EXPECTED_GROUPS['listenbrainz-write']
+      ].sort()
     );
   });
 
@@ -117,5 +146,86 @@ describe('NativeToolsRepository', () => {
 
     expect(unsubscribed).toBeTrue();
     expect(rpc.command).toHaveBeenCalledTimes(1);
+  });
+
+  describe('ListenBrainz', () => {
+    const API = 'https://api.listenbrainz.org/1';
+    const MBID = '40313583-d07e-4ed3-a2db-1a6d3f63906e';
+    const config = () => TestBed.inject(ListenBrainzConfigService);
+    const http = () => TestBed.inject(HttpTestingController);
+
+    it('lee con el usuario de Ajustes y entrega la respuesta compacta', async () => {
+      config().setUsername('maxi');
+
+      const call = repository.callTool('listenbrainz_top_artists', { range: 'week' });
+      const request = http().expectOne(`${API}/stats/user/maxi/artists?range=week`);
+      request.flush({ payload: { artists: [{ artist_name: 'Gorillaz', listen_count: 3 }] } });
+
+      expect(request.request.headers.has('Authorization')).toBeFalse();
+      expect((await call).content).toBe('{"items":[{"artist":"Gorillaz","listens":3}]}');
+    });
+
+    it('un 204 dice que aún no está calculado', async () => {
+      const call = repository.callTool('listenbrainz_top_artists', { range: 'year', user: 'rob' });
+      http()
+        .expectOne(`${API}/stats/user/rob/artists?range=year`)
+        .flush(null, { status: 204, statusText: 'No Content' });
+
+      expect((await call).content).toContain('todavía no ha calculado');
+    });
+
+    it('sin usuario es un error y no llama', async () => {
+      const result = await repository.callTool('listenbrainz_listens', {});
+
+      expect(result.isError).toBeTrue();
+      http().expectNone(() => true);
+    });
+
+    it('escribir sin token es un error y no llama', async () => {
+      const result = await repository.callTool('listenbrainz_delete_playlist', {
+        playlist_mbid: MBID
+      });
+
+      expect(result.isError).toBeTrue();
+      expect(result.content).toContain('token');
+      http().expectNone(() => true);
+    });
+
+    it('escribe con el token en la cabecera', async () => {
+      config().setToken('secreto');
+
+      const call = repository.callTool('listenbrainz_set_feedback', {
+        recording_mbid: MBID,
+        feedback: 'love'
+      });
+      const request = http().expectOne(`${API}/feedback/recording-feedback`);
+      request.flush({ status: 'ok' });
+
+      expect(request.request.headers.get('Authorization')).toBe('Token secreto');
+      expect(request.request.body).toEqual({ recording_mbid: MBID, score: 1 });
+      expect((await call).isError).toBeFalse();
+    });
+
+    it('un MBID que no lo es no llega a la ruta', async () => {
+      config().setToken('secreto');
+
+      const result = await repository.callTool('listenbrainz_delete_playlist', {
+        playlist_mbid: '../otra'
+      });
+
+      expect(result.isError).toBeTrue();
+      http().expectNone(() => true);
+    });
+
+    it('un token rechazado se dice', async () => {
+      config().setToken('malo');
+
+      const call = repository.callTool('listenbrainz_create_playlist', { title: 'x' });
+      http()
+        .expectOne(`${API}/playlist/create`)
+        .flush({ error: 'Invalid token' }, { status: 401, statusText: 'Unauthorized' });
+
+      expect((await call).content).toContain('Revisa el token');
+    });
   });
 });

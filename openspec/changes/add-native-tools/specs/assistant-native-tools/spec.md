@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Permite que el asistente actúe sobre Kodi con tools ejecutadas por la propia app, sin depender de un servidor MCP, y que las combine con las de un MCP cuando lo haya.
+Permite que el asistente actúe sobre Kodi y ListenBrainz con tools ejecutadas por la propia app, sin depender de un servidor MCP, y que las combine con las de un MCP cuando lo haya.
 
 ## ADDED Requirements
 
@@ -40,12 +40,38 @@ Con URL y token de MCP configurados, el sistema SHALL ofrecer las tools nativas 
 - **THEN** aparece una sola vez y se ejecuta en la app
 
 #### Scenario: Tool que solo tiene el MCP
-- **WHEN** el grupo de ListenBrainz está activo y el modelo pide una de sus tools
+- **WHEN** el grupo de mando está activo y el modelo pide una de sus tools
 - **THEN** se ejecuta contra el servidor MCP
 
 #### Scenario: MCP caído
 - **WHEN** el servidor MCP está configurado pero no responde o rechaza el token
 - **THEN** el turno continúa con las tools nativas y el usuario ve un aviso con la causa
+
+### Requirement: Tools de ListenBrainz nativas
+El sistema SHALL ofrecer sin servidor MCP las tools de ListenBrainz de lectura y de escritura, con los mismos nombres y parámetros que las del servidor MCP. Las lecturas SHALL usar el usuario de los ajustes si no se indica otro. Las escrituras MUST exigir el token de usuario y, sin él, fallar sin enviar ninguna petición. El token MUST enviarse solo a ListenBrainz y solo en las escrituras.
+
+#### Scenario: Consultar lo escuchado
+- **WHEN** el usuario pregunta qué ha escuchado sin tener configurado ningún servidor MCP
+- **THEN** el modelo dispone de la tool, se consulta ListenBrainz con su usuario y ve el resultado
+
+#### Scenario: Estadística sin calcular
+- **WHEN** ListenBrainz responde sin contenido a una estadística
+- **THEN** el modelo recibe que aún no hay datos para ese rango
+
+#### Scenario: Escribir sin token
+- **WHEN** el modelo pide marcar un favorito sin token configurado
+- **THEN** no se envía nada y el error dice que hay que ponerlo en los ajustes
+
+#### Scenario: Token rechazado
+- **WHEN** ListenBrainz responde 401 a una escritura
+- **THEN** el error dice que se revise el token
+
+### Requirement: Respuestas compactas de ListenBrainz
+El sistema SHALL devolver de ListenBrainz solo los campos que el modelo usa, conservando los MBID que piden otras tools y los datos de paginación.
+
+#### Scenario: Historial
+- **WHEN** se consultan 25 escuchas
+- **THEN** cada una trae canción, artista, `recording_mbid` y `listened_at`, y al menos 20 caben en el resultado que recibe el modelo
 
 ### Requirement: Listados compactos
 El sistema SHALL devolver de cada canción solo su identificador y su título, y cada género como `id:nombre`, para que quepan en el contexto del modelo.

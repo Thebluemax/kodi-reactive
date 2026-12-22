@@ -140,7 +140,7 @@
       <ion-icon slot="start" name="stats-chart-outline" />
       <ion-label>
         <h2>Usuario</h2>
-        <p>Solo lectura de datos públicos; nunca se envían escuchas</p>
+        <p>Para leer sus datos públicos; nunca se envían escuchas</p>
       </ion-label>
       <ion-input
         slot="end"
@@ -148,6 +148,20 @@
         [value]="listenBrainz.username()"
         (ionChange)="onListenBrainzUserChange($event)"
         placeholder="tu-usuario"
+      />
+    </ion-item>
+
+    <ion-item>
+      <ion-icon slot="start" name="key-outline" />
+      <ion-input
+        class="settings__listenbrainz-token"
+        label="Token (opcional)"
+        labelPlacement="stacked"
+        type="password"
+        autocomplete="off"
+        helperText="Solo para que el asistente cree playlists y marque favoritos. Se guarda en este navegador, sin cifrar."
+        [value]="listenBrainz.token()"
+        (ionChange)="onListenBrainzTokenChange($event)"
       />
     </ion-item>
   </ion-list>

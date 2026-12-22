@@ -32,11 +32,12 @@ export interface ObjectSchema extends Readonly<Record<string, unknown>> {
 /** Argumentos ya validados contra el esquema. */
 export type ToolArgs = Readonly<Record<string, any>>;
 
-export interface NativeTool {
+/** `P` es el puerto que la tool necesita: Kodi o ListenBrainz. */
+export interface NativeTool<P = KodiPort> {
   readonly name: string;
   readonly description: string;
   readonly inputSchema: ObjectSchema;
-  run(kodi: KodiPort, args: ToolArgs): Promise<unknown>;
+  run(port: P, args: ToolArgs): Promise<unknown>;
 }
 
 export function objectSchema(

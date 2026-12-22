@@ -115,6 +115,10 @@ export class SettingsPageComponent {
     this.listenBrainz.setUsername((event.detail.value as string) ?? '');
   }
 
+  onListenBrainzTokenChange(event: CustomEvent): void {
+    this.listenBrainz.setToken((event.detail.value as string) ?? '');
+  }
+
   onScan(type: LibraryType): void {
     this.library.scan(type);
   }

@@ -8,12 +8,12 @@
 
 **Goals:**
 
-- Asistente funcional sin servidor MCP para reproducción, biblioteca y cola.
+- Asistente funcional sin servidor MCP para reproducción, biblioteca, cola y ListenBrainz.
 - Paridad de nombres, esquemas y resultados con el MCP.
 
 **Non-Goals:**
 
-- Resto de grupos, ListenBrainz, definiciones compartidas con `mcp/`, selector de origen.
+- Resto de grupos, definiciones compartidas con `mcp/`, selector de origen.
 
 ## Decisions
 
@@ -29,8 +29,16 @@
 - **Temperatura 0,2 en Ollama** (operador): elección de tool más predecible. No se envía al servidor OpenAI-compatible, porque algunos modelos rechazan un valor distinto del suyo.
 - **Respuesta vacía:** si no hay texto ni llamadas, el turno se cierra con un mensaje que lo dice.
 
+- **ListenBrainz se llama desde el navegador**: la API admite CORS, también en el `POST` con `Authorization`. Puerto propio `get`/`post` en `native-tools/listenbrainz.tools.ts`; usuario y token salen de `ListenBrainzConfigService`, por la API pública del dominio.
+- **El recorte vive en `shared/utils`**, como funciones puras que compila también `mcp/`, para que las dos salidas no diverjan.
+- **Descripciones de ListenBrainz propias cuando el modelo fallaba con las del MCP**: inventaba `user: "tu_usuario"` y contestaba «qué he escuchado» con la actividad, que solo trae recuentos. Nombres y parámetros siguen iguales.
+- **Un MBID de playlist se comprueba antes de ponerlo en la ruta**, para que un valor inventado no acabe en otra operación con el token.
+
 ## Risks / Trade-offs
 
+- [El token queda sin cifrar en el navegador] → opcional, solo se envía a ListenBrainz y los ajustes lo advierten.
+- [Sin el freno de una petición por segundo que tiene el MCP] → el asistente llama a las tools de una en una; un 429 se le dice al usuario.
+- [El navegador no permite fijar `User-Agent`] → se envía el del navegador.
 - [Las definiciones se duplican y pueden divergir] → spec que fija nombres y esquemas; fase 2 las unifica.
 - [Cancelar no deshace una orden ya enviada a Kodi] → la señal cancela la petición en curso y no se envían las siguientes.
 - [Con MCP contra otro Kodi, ganan las nativas y actúan sobre el de la app] → comportamiento acordado; queda dicho en los ajustes.

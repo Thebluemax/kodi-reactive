@@ -21,7 +21,15 @@
 
 - [x] 2.7 Canciones con solo `songid` y `title` y géneros como `id:nombre`, en la app y en `mcp/`; verificar con tests de ambos y midiendo contra Kodi real
 
-## 3. Verificación
+## 3. ListenBrainz
 
-- [x] 3.1 Ejecutar tests, lint y build sin errores
-- [ ] 3.2 QA del operador contra Kodi real: sin MCP, con MCP y con MCP caído
+- [x] 3.1 Recorte compartido en `shared/utils` con spec: proyecciones y que 25 elementos dejen entrar al menos 20
+- [x] 3.2 Las 15 tools nativas con spec: usuario de ajustes, 204, sin usuario, sin token, cabecera, MBID inválido y 401
+- [x] 3.3 Token de usuario en la configuración y en los ajustes, con el aviso de que se guarda sin cifrar
+- [x] 3.4 Aplicar el recorte en `mcp/` y verificar contra la API real
+- [x] 3.5 Comprobar contra el modelo real qué tool elige y corregir descripciones y prompt
+
+## 4. Verificación
+
+- [x] 4.1 Ejecutar tests, lint y build sin errores
+- [ ] 4.2 QA del operador: sin MCP, con MCP y con MCP caído; lecturas y escrituras de ListenBrainz
