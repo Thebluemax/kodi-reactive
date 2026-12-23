@@ -172,12 +172,6 @@ export class AssistantFacade {
     this.config.toggleGroup(id);
   }
 
-  /** Libera la sesión con el servidor MCP al salir del chat. */
-  async close(): Promise<void> {
-    this.cancel();
-    await this.tools.close();
-  }
-
   // ── Privado ──────────────────────────────────────────────────────────────
 
   private async resolveModel(): Promise<LlmModel> {

@@ -6,14 +6,13 @@
 // con su pista y la caja de entrada, con interrumpir y nueva conversación.
 //
 // La facade la provee la ruta (junto a los repositorios); aquí solo se inyecta,
-// de modo que la presentación no conoce la infraestructura. Al salir de la
-// página se cierra la sesión con el servidor MCP, si la hay.
+// de modo que la presentación no conoce la infraestructura. Salir de la página
+// no interrumpe el turno: la facade y la sesión MCP viven con la app.
 // ==========================================================================
 
 import {
   ChangeDetectionStrategy,
   Component,
-  OnDestroy,
   OnInit,
   computed,
   effect,
@@ -68,7 +67,7 @@ const MISSING_LABELS: Record<MissingSetting, string> = {
   styleUrl: './assistant-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AssistantPageComponent implements OnInit, OnDestroy {
+export class AssistantPageComponent implements OnInit {
   readonly facade = inject(AssistantFacade);
   private readonly router = inject(Router);
   private readonly content = viewChild(IonContent);
@@ -129,10 +128,6 @@ export class AssistantPageComponent implements OnInit, OnDestroy {
     if (this.facade.configured()) {
       void this.facade.loadModels();
     }
-  }
-
-  ngOnDestroy(): void {
-    void this.facade.close();
   }
 
   onDraftInput(event: CustomEvent): void {

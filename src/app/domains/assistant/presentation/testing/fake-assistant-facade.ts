@@ -41,7 +41,6 @@ export class FakeAssistantFacade {
   modelLoads = 0;
   cancels = 0;
   newConversations = 0;
-  closes = 0;
 
   async send(text: string): Promise<void> {
     this.sent.push(text);
@@ -73,9 +72,5 @@ export class FakeAssistantFacade {
 
   newConversation(): void {
     this.newConversations += 1;
-  }
-
-  async close(): Promise<void> {
-    this.closes += 1;
   }
 }

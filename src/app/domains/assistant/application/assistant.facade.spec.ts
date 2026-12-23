@@ -426,14 +426,6 @@ describe('AssistantFacade', () => {
     });
   });
 
-  describe('cerrar', () => {
-    it('cancela y libera la sesión con el servidor MCP', async () => {
-      await facade.close();
-
-      expect(tools.closed).toBe(1);
-    });
-  });
-
   describe('aviso de las tools', () => {
     it('lo expone sin marcar el turno como fallido y lo borra en una conversación nueva', async () => {
       configure();
