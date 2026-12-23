@@ -91,7 +91,6 @@ describe('AssistantSettingsComponent', () => {
     component.onMcpTokenChange(change(''));
 
     expect(config.mcpToken()).toBe('');
-    expect(config.missing()).toContain('mcp-token');
   });
 
   describe('proveedor OpenAI-compatible', () => {

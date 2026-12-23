@@ -214,7 +214,7 @@ export class OpenAiChatRepository extends LlmRepository {
     try {
       const response = await this.fetchFn(`${base}/chat/completions`, {
         method: 'POST',
-        headers: { ...this.headers(apiKey), 'Content-Type': 'application/json' },
+        headers: { ...this.headers(base, apiKey), 'Content-Type': 'application/json' },
         body: JSON.stringify(this.body(request)),
         signal
       });
@@ -258,7 +258,7 @@ export class OpenAiChatRepository extends LlmRepository {
     const base = this.baseUrl(url);
 
     try {
-      const response = await this.fetchFn(`${base}/models`, { headers: this.headers(apiKey) });
+      const response = await this.fetchFn(`${base}/models`, { headers: this.headers(base, apiKey) });
       await this.assertOk(response);
 
       const body = (await response.json()) as { data?: { id?: unknown }[] };
@@ -287,9 +287,20 @@ export class OpenAiChatRepository extends LlmRepository {
     };
   }
 
-  private headers(apiKey: string): Record<string, string> {
+  private headers(base: string, apiKey: string): Record<string, string> {
     const key = apiKey.trim();
-    return key ? { Authorization: `Bearer ${key}` } : {};
+    return {
+      ...(key ? { Authorization: `Bearer ${key}` } : {}),
+      // La API de Claude solo admite peticiones desde un navegador que lo pida
+      // así, y su listado de modelos exige la versión. Otros servidores
+      // rechazarían en CORS unas cabeceras que no esperan.
+      ...(new URL(base).hostname === 'api.anthropic.com'
+        ? {
+            'anthropic-dangerous-direct-browser-access': 'true',
+            'anthropic-version': '2023-06-01'
+          }
+        : {})
+    };
   }
 
   private parseEvent(data: string): StreamEvent {

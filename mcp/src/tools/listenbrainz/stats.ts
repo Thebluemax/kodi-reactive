@@ -12,15 +12,27 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 import type { ListenBrainzClient } from '../../listenbrainz-client.js';
 import { run, resolveUser } from './result.js';
+import {
+  STATS_NOT_COMPUTED,
+  compactActivity,
+  compactListens,
+  compactTopArtists,
+  compactTopRecordings,
+  compactTopReleases,
+  statsRange
+} from '../../../../src/app/shared/utils/listenbrainz-compact.js';
 
 /** Rangos que admite ListenBrainz (alineados con el front). */
-export const RANGES = ['week', 'month', 'year', 'all_time'] as const;
+export const RANGES = [
+  'this_week',
+  'this_month',
+  'this_year',
+  'week',
+  'month',
+  'year',
+  'all_time'
+] as const;
 export type Range = (typeof RANGES)[number];
-
-/** Mensaje cuando la estadística aún no está calculada para ese rango. */
-const NOT_COMPUTED =
-  'ListenBrainz todavía no ha calculado esta estadística para ese rango ' +
-  '(sin datos aún). Prueba más tarde o con otro rango.';
 
 /** Devuelve el payload de una estadística, o el aviso de "sin datos" (204). */
 async function stat(
@@ -30,9 +42,18 @@ async function stat(
 ): Promise<unknown> {
   const res = await lb.get<{ payload?: unknown }>(path, query);
   if (res === null) {
-    return NOT_COMPUTED;
+    return STATS_NOT_COMPUTED;
   }
   return res.payload ?? res;
+}
+
+/** Proyecta una estadística; el aviso de «sin datos» pasa tal cual. */
+async function compacted(
+  result: Promise<unknown>,
+  compact: (payload: Record<string, unknown>) => unknown
+): Promise<unknown> {
+  const value = await result;
+  return typeof value === 'string' ? value : compact((value ?? {}) as Record<string, unknown>);
 }
 
 const statsBase = (user: string) => `/1/stats/user/${encodeURIComponent(user)}`;
@@ -96,7 +117,16 @@ export function registerStatsTools(
     .string()
     .optional()
     .describe('Usuario de ListenBrainz; si se omite, usa LISTENBRAINZ_USER.');
-  const rangeArg = z.enum(RANGES).describe('Rango temporal de la estadística.');
+  const yearArg = z
+    .number()
+    .int()
+    .optional()
+    .describe('Año concreto que pidan (p. ej. 2025). Ponlo en vez de range.');
+  const pick = (range: Range | undefined, year: number | undefined) =>
+    statsRange(range, year, new Date()) as Range;
+  const rangeArg = z.enum(RANGES).optional().describe(
+    'Periodo. En curso: this_week, this_month, this_year. Anterior ya cerrado: week, month, year (year = el año pasado). all_time = todo. No hay otros años.'
+  );
   const countArg = z
     .number()
     .int()
@@ -109,30 +139,30 @@ export function registerStatsTools(
     'listenbrainz_top_artists',
     {
       description: 'Artistas más escuchados por un usuario en un rango.',
-      inputSchema: { user: userArg, range: rangeArg, count: countArg }
+      inputSchema: { user: userArg, range: rangeArg, year: yearArg, count: countArg }
     },
-    ({ user, range, count }) =>
-      run(() => topArtists(lb, resolveUser(user, defaultUser), range, count))
+    ({ user, range, year, count }) =>
+      run(() => compacted(topArtists(lb, resolveUser(user, defaultUser), pick(range, year), count), compactTopArtists))
   );
 
   server.registerTool(
     'listenbrainz_top_releases',
     {
       description: 'Álbumes (releases) más escuchados por un usuario en un rango.',
-      inputSchema: { user: userArg, range: rangeArg, count: countArg }
+      inputSchema: { user: userArg, range: rangeArg, year: yearArg, count: countArg }
     },
-    ({ user, range, count }) =>
-      run(() => topReleases(lb, resolveUser(user, defaultUser), range, count))
+    ({ user, range, year, count }) =>
+      run(() => compacted(topReleases(lb, resolveUser(user, defaultUser), pick(range, year), count), compactTopReleases))
   );
 
   server.registerTool(
     'listenbrainz_top_recordings',
     {
       description: 'Grabaciones (recordings) más escuchadas por un usuario en un rango.',
-      inputSchema: { user: userArg, range: rangeArg, count: countArg }
+      inputSchema: { user: userArg, range: rangeArg, year: yearArg, count: countArg }
     },
-    ({ user, range, count }) =>
-      run(() => topRecordings(lb, resolveUser(user, defaultUser), range, count))
+    ({ user, range, year, count }) =>
+      run(() => compacted(topRecordings(lb, resolveUser(user, defaultUser), pick(range, year), count), compactTopRecordings))
   );
 
   server.registerTool(
@@ -140,10 +170,10 @@ export function registerStatsTools(
     {
       description:
         'Actividad de escucha de un usuario (escuchas por periodo) en un rango.',
-      inputSchema: { user: userArg, range: rangeArg }
+      inputSchema: { user: userArg, range: rangeArg, year: yearArg }
     },
-    ({ user, range }) =>
-      run(() => listeningActivity(lb, resolveUser(user, defaultUser), range))
+    ({ user, range, year }) =>
+      run(() => compacted(listeningActivity(lb, resolveUser(user, defaultUser), pick(range, year)), compactActivity))
   );
 
   server.registerTool(
@@ -164,6 +194,6 @@ export function registerStatsTools(
       }
     },
     ({ user, count, max_ts }) =>
-      run(() => listens(lb, resolveUser(user, defaultUser), count, max_ts))
+      run(() => compacted(listens(lb, resolveUser(user, defaultUser), count, max_ts), compactListens))
   );
 }

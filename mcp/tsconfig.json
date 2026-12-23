@@ -18,6 +18,7 @@
   "include": [
     "src/**/*",
     "../src/app/shared/enums/methods.ts",
-    "../src/app/shared/utils/kodi-envelope.ts"
+    "../src/app/shared/utils/kodi-envelope.ts",
+    "../src/app/shared/utils/listenbrainz-compact.ts"
   ]
 }

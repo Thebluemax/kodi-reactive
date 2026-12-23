@@ -62,7 +62,7 @@ describe('AssistantFacade', () => {
       await facade.send('hola');
 
       expect(facade.configured()).toBeFalse();
-      expect(facade.missing()).toEqual(['ollama-url', 'mcp-url', 'mcp-token']);
+      expect(facade.missing()).toEqual(['ollama-url']);
       expect(facade.messages()).toEqual([]);
       expect(llm.requests).toEqual([]);
     });
@@ -431,6 +431,25 @@ describe('AssistantFacade', () => {
       await facade.close();
 
       expect(tools.closed).toBe(1);
+    });
+  });
+
+  describe('aviso de las tools', () => {
+    it('lo expone sin marcar el turno como fallido y lo borra en una conversación nueva', async () => {
+      configure();
+      const warning = new AssistantError('mcp-unreachable', 'sin respuesta');
+      spyOn(tools, 'takeWarning').and.returnValue(warning);
+      llm.script(say('hola'));
+
+      await facade.send('hola');
+
+      expect(facade.warning()).toBe(warning);
+      expect(facade.error()).toBeNull();
+      expect(facade.status()).toBe('idle');
+
+      facade.newConversation();
+
+      expect(facade.warning()).toBeNull();
     });
   });
 });

@@ -61,7 +61,7 @@ interface ListParams {
   album?: string;
   // Filtros por identificador (rápidos e indexados en Kodi). Filtrar canciones
   // por NOMBRE de artista/álbum es muy lento en bibliotecas grandes; por id es
-  // inmediato. Si se da un id, tiene prioridad sobre los filtros por texto.
+  // inmediato. Un id no se combina con filtros de texto: es un error.
   artistid?: number;
   albumid?: number;
   genreid?: number;
@@ -93,6 +93,14 @@ function idFilter(
   const given = allowed.filter(key => p[key] !== undefined);
   if (given.length > 1) {
     throw new Error(`Indica solo uno de: ${allowed.join(', ')} (se recibieron ${given.join(' y ')}).`);
+  }
+  // Kodi no combina un id con filtros de texto: mejor fallar que ignorarlos.
+  const text = (['search', 'genre', 'artist', 'album'] as const).filter(key => p[key]);
+  if (given.length === 1 && text.length > 0) {
+    throw new Error(
+      `${given[0]} no se puede combinar con ${text.join(', ')}. Para cruzar filtros quita el id ` +
+        'y usa los nombres (genre, artist, album, search).'
+    );
   }
   return given.length === 1 ? { [given[0]]: p[given[0]] as number } : undefined;
 }
@@ -146,17 +154,16 @@ function listArgs(
 
 // -- Audio ----------------------------------------------------------------
 
-// Las propiedades de JOIN sobre canciones (artist/album/genre) son MUY lentas
-// en bibliotecas grandes o con almacenamiento lento (cada fila cruza tablas).
-// El default se queda ligero; el id del artista/álbum ya identifica el origen,
-// y la ruta del fichero muestra carpeta de artista/álbum.
-const SONG_PROPS = ['title', 'track', 'duration', 'file'];
+// Solo el título (el `songid` llega siempre): con la ruta del fichero solo
+// cabían 16 de 50 canciones en el contexto del agente. Las propiedades de JOIN
+// (artist/album/genre) además son MUY lentas en bibliotecas grandes.
+const SONG_PROPS = ['title'];
 const ALBUM_PROPS = ['title', 'year'];
 const ARTIST_PROPS: string[] = [];
 
 /**
  * Canciones; filtrables por id (artistid/albumid/genreid, rápido) o por texto
- * (género/artista/álbum/título). El id tiene prioridad.
+ * (género/artista/álbum/título). El id va solo, sin texto.
  */
 export async function listSongs(
   kodi: KodiClient,
@@ -217,9 +224,22 @@ export async function listArtists(
   );
 }
 
+/** Géneros como `"id:nombre"`: con objetos solo cabía un tercio. */
+async function genreQuery(
+  kodi: KodiClient,
+  method: string,
+  params: Record<string, unknown>
+): Promise<ListResult> {
+  const { items, total } = await listQuery(kodi, method, 'genres', params);
+  const compact = (items as { genreid: number; label?: string }[]).map(
+    genre => `${genre.genreid}:${genre.label ?? ''}`
+  );
+  return { items: compact, total };
+}
+
 /** Géneros de audio. */
 export async function listAudioGenres(kodi: KodiClient): Promise<ListResult> {
-  return listQuery(kodi, Methods.AudioLibraryGetGenres, 'genres', {});
+  return genreQuery(kodi, Methods.AudioLibraryGetGenres, {});
 }
 
 // -- Vídeo ----------------------------------------------------------------
@@ -306,7 +326,7 @@ export async function listVideoGenres(
   kodi: KodiClient,
   type: 'movie' | 'tvshow'
 ): Promise<ListResult> {
-  return listQuery(kodi, Methods.VideoLibraryGetGenres, 'genres', { type });
+  return genreQuery(kodi, Methods.VideoLibraryGetGenres, { type });
 }
 
 // -- Registro -------------------------------------------------------------
@@ -342,7 +362,7 @@ const ARTIST_ID = z
   .number()
   .int()
   .optional()
-  .describe('Filtrar por id de artista (rápido; prioritario sobre el nombre).');
+  .describe('Filtrar por id de artista (rápido; no se combina con filtros de texto).');
 const ALBUM_ID = z.number().int().optional().describe('Filtrar por id de álbum.');
 const GENRE_ID = z.number().int().optional().describe('Filtrar por id de género.');
 
@@ -426,7 +446,7 @@ export function registerLibraryReadTools(
 
   server.registerTool(
     'kodi_list_audio_genres',
-    { description: 'Lista los géneros musicales de la biblioteca.' },
+    { description: 'Lista los géneros musicales de la biblioteca como "id:nombre".' },
     () => run(() => listAudioGenres(kodi))
   );
 
@@ -485,7 +505,7 @@ export function registerLibraryReadTools(
   server.registerTool(
     'kodi_list_video_genres',
     {
-      description: 'Lista los géneros de vídeo de un tipo (movie o tvshow).',
+      description: 'Lista los géneros de vídeo de un tipo (movie o tvshow) como "id:nombre".',
       inputSchema: { type: z.enum(['movie', 'tvshow']) }
     },
     ({ type }) => run(() => listVideoGenres(kodi, type))

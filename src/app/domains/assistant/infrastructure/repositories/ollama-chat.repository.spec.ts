@@ -228,6 +228,7 @@ describe('OllamaChatRepository.chat', () => {
     expect(calls[0].body.stream).toBeTrue();
     expect(calls[0].body.options.num_ctx).toBe(8192);
     expect(calls[0].body.options.num_predict).toBe(2048);
+    expect(calls[0].body.options.temperature).toBe(0.2);
     expect(calls[0].body.messages).toEqual([
       { role: 'system', content: 'reglas' },
       { role: 'user', content: 'hola' }
@@ -237,14 +238,14 @@ describe('OllamaChatRepository.chat', () => {
     expect(calls[0].body.tools[0].function.parameters).toEqual(TOOL.inputSchema);
   });
 
-  it('pide razonamiento solo a un modelo que lo declara', async () => {
+  it('desactiva el razonamiento solo en un modelo que lo declara', async () => {
     const { fn, calls } = recordingFetch(() => ndjson([part({}, true)]));
     const repository = setup(fn);
 
     await collect(repository.chat(request({ model: THINKING_MODEL })));
     await collect(repository.chat(request({ model: PLAIN_MODEL })));
 
-    expect(calls[0].body.think).toBeTrue();
+    expect(calls[0].body.think).toBeFalse();
     expect('think' in calls[1].body).toBeFalse();
   });
 

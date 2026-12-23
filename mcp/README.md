@@ -170,7 +170,7 @@ Por grupo: biblioteca 1241, ListenBrainz lectura 1148, cola 622, ListenBrainz es
 - **Con `OLLAMA_FLASH_ATTENTION=1` y `OLLAMA_KV_CACHE_TYPE=q8_0`** la caché pesa menos y 8192 cabe **100 % en GPU** (en la prueba, con la misma tarea, 3 aciertos de 3). Con 16384 baja del 27 % al 20 % de CPU.
 - **16384 solo si necesitas los 8 grupos** o conversaciones largas, y asumiendo una respuesta bastante más lenta si el modelo no cabe en GPU.
 
-El razonamiento del modelo se mantiene activado: sin él las respuestas llegan 5 a 10 veces antes, pero el modelo se salta el paso de buscar el `artistid` y falla casi siempre. Un tope de respuesta de 1024 tokens es inestable (el razonamiento se lo come); 2048 funciona y 4096 no mejora.
+La app pide a Ollama que no razone (`think: false`): contesta mucho antes. En las pruebas de #309 el modelo sin razonamiento se saltaba el paso de buscar el `artistid`; con la receta actual del prompt (#314) lo busca. Un servidor OpenAI-compatible sigue con su comportamiento por defecto. El tope de la respuesta es de 2048 tokens; si el modelo no devuelve nada, el chat lo dice.
 
 El detalle de las pruebas (método, tablas completas, memoria por contexto y límites del estudio) está en [`docs/ollama-contexto-asistente.md`](../docs/ollama-contexto-asistente.md).
 

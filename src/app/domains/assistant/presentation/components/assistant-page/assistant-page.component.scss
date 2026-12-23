@@ -60,6 +60,27 @@
   }
 }
 
+.assistant-warning {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--ion-color-warning);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--ion-color-warning) 10%, transparent);
+
+  ion-icon {
+    flex: none;
+    margin-top: 0.1rem;
+    font-size: 1.4rem;
+    color: var(--ion-color-warning);
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}
+
 .assistant-composer {
   display: flex;
   align-items: flex-end;

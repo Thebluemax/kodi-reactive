@@ -1,8 +1,8 @@
 // ==========================================================================
 // DOMAIN ENTITY - Tool Info
 // ==========================================================================
-// Una tool que el servidor MCP ofrece. `inputSchema` es el JSON Schema de sus
-// argumentos tal como lo publica el servidor, y es lo que se entrega al modelo.
+// Una tool que se puede ofrecer al modelo. `inputSchema` es el JSON Schema de
+// sus argumentos, y es lo que se entrega al modelo.
 // ==========================================================================
 
 export interface ToolInfo {

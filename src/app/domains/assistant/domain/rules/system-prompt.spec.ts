@@ -1,7 +1,7 @@
 import { ALL_KNOWN_TOOLS } from '../testing/known-tools.fixture';
 import { CONTEXT_LENGTH, DEFAULT_MODEL, MAX_RESULT_CHARS, MAX_TOOL_ROUNDS } from './assistant-limits';
 import { TRUNCATION_MARKER } from './result-limit';
-import { SYSTEM_PROMPT } from './system-prompt';
+import { SYSTEM_PROMPT, systemPromptFor } from './system-prompt';
 
 describe('system prompt y límites', () => {
   it('el prompt describe el flujo de ids para lanzar canciones de un artista', () => {
@@ -12,6 +12,10 @@ describe('system prompt y límites', () => {
     expect(artists).toBeGreaterThan(-1);
     expect(songs).toBeGreaterThan(artists);
     expect(play).toBeGreaterThan(songs);
+  });
+
+  it('para poner un artista basta su id, sin listar canciones', () => {
+    expect(SYSTEM_PROMPT).toContain('2) kodi_play con ese artistid');
   });
 
   it('toda tool que el prompt nombra existe (no se queda desfasado)', () => {
@@ -38,5 +42,13 @@ describe('system prompt y límites', () => {
     // ~4 caracteres por token: un resultado entero no debe ocupar la ventana.
     expect(MAX_RESULT_CHARS / 4).toBeLessThan(CONTEXT_LENGTH / 2);
     expect(MAX_RESULT_CHARS).toBeGreaterThan(TRUNCATION_MARKER.length * 10);
+  });
+
+  it('dice qué día es y cuál fue el año pasado', () => {
+    const prompt = systemPromptFor(new Date(2026, 11, 22));
+
+    expect(prompt).toContain('22 de diciembre de 2026');
+    expect(prompt).toContain('«el último año» y 2025 son range="year"');
+    expect(prompt).toContain('2026, range="this_year"');
   });
 });

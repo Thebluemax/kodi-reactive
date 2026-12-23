@@ -12,6 +12,10 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ListenBrainzError } from '../../listenbrainz-client.js';
 import type { ListenBrainzClient } from '../../listenbrainz-client.js';
 import { run, resolveUser } from './result.js';
+import {
+  compactFeedback,
+  compactLoves
+} from '../../../../src/app/shared/utils/listenbrainz-compact.js';
 
 /** Valores de feedback que admite ListenBrainz. */
 export const SCORES = { love: 1, hate: -1, clear: 0 } as const;
@@ -120,8 +124,10 @@ export function registerFeedbackTools(
       }
     },
     ({ user, score, count, offset }) =>
-      run(() =>
-        listFeedback(lb, resolveUser(user, defaultUser), score ?? 1, count, offset)
+      run(async () =>
+        compactLoves(
+          (await listFeedback(lb, resolveUser(user, defaultUser), score ?? 1, count, offset)) as object
+        )
       )
   );
 
@@ -140,8 +146,10 @@ export function registerFeedbackTools(
       }
     },
     ({ user, recording_mbids }) =>
-      run(() =>
-        feedbackForRecordings(lb, resolveUser(user, defaultUser), recording_mbids)
+      run(async () =>
+        compactFeedback(
+          (await feedbackForRecordings(lb, resolveUser(user, defaultUser), recording_mbids)) as object
+        )
       )
   );
 }

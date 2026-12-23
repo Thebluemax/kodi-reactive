@@ -15,6 +15,7 @@ import {
   type Tool as OllamaTool
 } from 'ollama/browser';
 
+import { TEMPERATURE } from '../../domain/rules/assistant-limits';
 import { AssistantError } from '../../domain/entities/assistant-error.entity';
 import { ChatChunk, ChatRequest } from '../../domain/entities/chat.entity';
 import { LlmModel, supportsThinking } from '../../domain/entities/llm-model.entity';
@@ -183,9 +184,15 @@ export class OllamaChatRepository extends LlmRepository {
       messages: toOllamaMessages(request.messages),
       tools: request.tools.map(toOllamaTool),
       stream: true,
-      // Solo a los modelos que declaran razonamiento: a otro, la petición le sentaría mal.
-      ...(supportsThinking(request.model) ? { think: true } : {}),
-      options: { num_ctx: request.contextLength, num_predict: request.maxTokens }
+      // Sin razonamiento: es varias veces más rápido y no agota el tope de la
+      // respuesta. Hay que pedirlo (qwen3 razona si no se dice nada), y solo a los
+      // modelos que lo declaran: a otro, la petición le sentaría mal.
+      ...(supportsThinking(request.model) ? { think: false } : {}),
+      options: {
+        num_ctx: request.contextLength,
+        num_predict: request.maxTokens,
+        temperature: TEMPERATURE
+      }
     });
   }
 
