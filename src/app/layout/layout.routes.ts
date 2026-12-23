@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AppShellComponent } from './app-shell.component';
+import { assistantAsColumn } from './assistant-panel.guard';
 
 export const LAYOUT_ROUTES: Routes = [
   {
@@ -53,6 +54,7 @@ export const LAYOUT_ROUTES: Routes = [
       },
       {
         path: 'assistant',
+        canMatch: [assistantAsColumn],
         loadChildren: () =>
           import('../domains/assistant/presentation/assistant.routes').then(
             (m) => m.ASSISTANT_ROUTES

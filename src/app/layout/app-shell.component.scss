@@ -207,3 +207,32 @@ app-album {
     }
   }
 }
+
+.app-shell__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+
+  ion-content {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.app-shell__panel {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 380px;
+  min-height: 0;
+  border-inline-start: 1px solid var(--ion-color-step-150, rgba(127, 127, 127, 0.25));
+  background: var(--ion-background-color);
+
+  // La barra de reproducción está fija abajo: la columna termina por encima.
+  &--above-bar {
+    margin-bottom: 90px;
+  }
+
+  &--hidden {
+    display: none;
+  }
+}

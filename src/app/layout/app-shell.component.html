@@ -115,9 +115,10 @@
         class="app-shell__assistant"
         size="small"
         fill="clear"
-        color="dark"
+        [color]="assistantPanel.visible() ? 'primary' : 'dark'"
         title="Asistente"
-        (click)="navigateTo('assistant')"
+        [attr.aria-expanded]="assistantPanel.wide() ? assistantPanel.visible() : null"
+        (click)="onAssistant()"
       >
         <ion-icon slot="icon-only" ios="chatbubbles-outline" md="chatbubbles-outline" />
       </ion-button>
@@ -128,71 +129,86 @@
   </ion-toolbar>
 </ion-header>
 
+<div class="app-shell__body">
 <ion-content id="main-content" class="ion-padding">
   <div class="canvas-player" [class.canvas-player--no-bar]="hidePlaybackBar()">
     <div class="flex-div">
       <ion-router-outlet />
     </div>
-
-    @if (!hidePlaybackBar()) {
-      <div class="control-nav">
-        <div
-          class="control-nav__bg"
-          [style.background-image]="
-            controlBgUrl() ? 'url(' + controlBgUrl() + ')' : 'none'
-          "
-        ></div>
-        <div class="control-nav__overlay"></div>
-        <!-- Sección 1: Track Info -->
-        <div class="control-nav__info">
-          <player-current-track [currentTrack]="playBackFacade.playerInfo()" />
-        </div>
-
-        <!-- Sección 2: Playback Controls + Seekbar -->
-        <div class="control-nav__playback">
-          <app-player-control class="player-control" />
-        </div>
-
-        <!-- Sección 3: Extras (party, playlist, volume) -->
-        <div class="control-nav__extras">
-          @if (playBackFacade.playerInfo(); as track) {
-            @if (track.type === 'song') {
-              <app-favourite-toggle
-                size="small"
-                color="dark"
-                [title]="track.title || track.label"
-                [path]="track.file"
-                [thumbnail]="track.thumbnail"
-              />
-            }
-          }
-          <ion-button
-            size="small"
-            fill="clear"
-            (click)="playBackFacade.togglePartyMode()"
-            [color]="
-              playBackFacade.playerState()?.partyMode ? 'primary' : 'dark'
-            "
-          >
-            <ion-icon slot="icon-only" name="beer-outline" />
-          </ion-button>
-          <ion-menu-toggle>
-            <ion-button size="small" fill="clear" color="dark">
-              <ion-icon
-                slot="icon-only"
-                ios="reorder-three-outline"
-                md="reorder-three-outline"
-              />
-            </ion-button>
-          </ion-menu-toggle>
-          <app-sound
-            [volume]="playBackFacade.volume()"
-            [isMute]="playBackFacade.isMute()"
-            (volumeChange)="updateVolume($event)"
-            (muteToggle)="toggleMute()"
-          />
-        </div>
-      </div>
-    }
   </div>
 </ion-content>
+
+  <!-- Se descarga al abrirla por primera vez; después se oculta sin destruirse. -->
+  @defer (when assistantPanel.visible()) {
+    <aside
+      class="app-shell__panel"
+      aria-label="Asistente"
+      [class.app-shell__panel--hidden]="!assistantPanel.visible()"
+      [class.app-shell__panel--above-bar]="!hidePlaybackBar()"
+    >
+      <app-assistant-host />
+    </aside>
+  }
+</div>
+
+<!-- Fuera de ion-content: dentro, su `contain` la encogería al abrir la columna. -->
+@if (!hidePlaybackBar()) {
+  <div class="control-nav">
+    <div
+      class="control-nav__bg"
+      [style.background-image]="
+        controlBgUrl() ? 'url(' + controlBgUrl() + ')' : 'none'
+      "
+    ></div>
+    <div class="control-nav__overlay"></div>
+    <!-- Sección 1: Track Info -->
+    <div class="control-nav__info">
+      <player-current-track [currentTrack]="playBackFacade.playerInfo()" />
+    </div>
+
+    <!-- Sección 2: Playback Controls + Seekbar -->
+    <div class="control-nav__playback">
+      <app-player-control class="player-control" />
+    </div>
+
+    <!-- Sección 3: Extras (party, playlist, volume) -->
+    <div class="control-nav__extras">
+      @if (playBackFacade.playerInfo(); as track) {
+        @if (track.type === 'song') {
+          <app-favourite-toggle
+            size="small"
+            color="dark"
+            [title]="track.title || track.label"
+            [path]="track.file"
+            [thumbnail]="track.thumbnail"
+          />
+        }
+      }
+      <ion-button
+        size="small"
+        fill="clear"
+        (click)="playBackFacade.togglePartyMode()"
+        [color]="
+          playBackFacade.playerState()?.partyMode ? 'primary' : 'dark'
+        "
+      >
+        <ion-icon slot="icon-only" name="beer-outline" />
+      </ion-button>
+      <ion-menu-toggle>
+        <ion-button size="small" fill="clear" color="dark">
+          <ion-icon
+            slot="icon-only"
+            ios="reorder-three-outline"
+            md="reorder-three-outline"
+          />
+        </ion-button>
+      </ion-menu-toggle>
+      <app-sound
+        [volume]="playBackFacade.volume()"
+        [isMute]="playBackFacade.isMute()"
+        (volumeChange)="updateVolume($event)"
+        (muteToggle)="toggleMute()"
+      />
+    </div>
+  </div>
+}

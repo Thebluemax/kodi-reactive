@@ -361,11 +361,11 @@ describe('AssistantPageComponent', () => {
     });
   });
 
-  it('al salir de la página libera la sesión con el servidor MCP', async () => {
+  it('salir de la página no interrumpe el turno', async () => {
     await render();
 
     fixture.destroy();
 
-    expect(facade.closes).toBe(1);
+    expect(facade.cancels).toBe(0);
   });
 });

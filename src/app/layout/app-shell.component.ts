@@ -11,6 +11,8 @@ import { PlaybackFacade } from '@domains/music/playback/application/playback.fac
 import { GlobalSearchService } from '@shared/services/global-search.service';
 import { ThemeService } from '@shared/services/theme.service';
 import { KodiSocketService } from '@shared/services/kodi-socket.service';
+import { AssistantPanelService } from '@shared/services/assistant-panel.service';
+import { AssistantHostComponent } from '@domains/assistant/presentation/components/assistant-host/assistant-host.component';
 import { LibraryFacade } from '@domains/library/application/library.facade';
 import { FavouriteToggleComponent } from '@domains/favourites';
 
@@ -19,6 +21,7 @@ import { FavouriteToggleComponent } from '@domains/favourites';
   templateUrl: './app-shell.component.html',
   styleUrls: ['./app-shell.component.scss'],
   imports: [
+    AssistantHostComponent,
     CurrentPlayListComponent,
     IonRouterOutlet,
     FavouriteToggleComponent,
@@ -51,6 +54,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   readonly isKodiReconnecting = this.socket.isReconnecting;
   readonly globalSearch = inject(GlobalSearchService);
   readonly themeService = inject(ThemeService);
+  readonly assistantPanel = inject(AssistantPanelService);
 
   /**
    * Oculta la barra de reproduccion de Kodi (`.control-nav`) en las rutas que
@@ -68,6 +72,14 @@ export class AppShellComponent implements OnInit, OnDestroy {
     const src = track?.fanart || track?.thumbnail || '';
     if (!src) return '';
     return this.assetsPipe.transform(src);
+  });
+
+  // Si la ventana se ensancha estando en la página del asistente, pasa a la columna.
+  private readonly widenEffect = effect(() => {
+    if (this.assistantPanel.wide() && this.router.url.startsWith('/assistant')) {
+      this.assistantPanel.open();
+      void this.router.navigateByUrl('/music');
+    }
   });
 
   private readonly titleEffect = effect(() => {
@@ -132,6 +144,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   onPlaylistChanged(): void {
     this.playBackFacade.getPlaylist();
+  }
+
+  /** En ancha abre y cierra la columna; en estrecha va a la página. */
+  onAssistant(): void {
+    if (this.assistantPanel.wide()) {
+      this.assistantPanel.toggle();
+    } else {
+      this.navigateTo('assistant');
+    }
   }
 
   onSearch(event: CustomEvent): void {
