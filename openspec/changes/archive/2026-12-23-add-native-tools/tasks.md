@@ -36,4 +36,4 @@
 ## 4. Verificación
 
 - [x] 4.1 Ejecutar tests, lint y build sin errores
-- [ ] 4.2 QA del operador: sin MCP, con MCP y con MCP caído; lecturas y escrituras de ListenBrainz
+- [x] 4.2 QA del operador: sin MCP, con MCP y con MCP caído; lecturas y escrituras de ListenBrainz
