@@ -16,4 +16,4 @@
 
 - [x] 3.1 Tests, lint y build; comprobar que el bundle inicial no crece con los SDK
 - [x] 3.2 Revisar en el navegador música, vídeo, ajustes y los cajones laterales con la columna abierta
-- [ ] 3.3 QA del operador en escritorio y móvil
+- [x] 3.3 QA del operador en escritorio y móvil
