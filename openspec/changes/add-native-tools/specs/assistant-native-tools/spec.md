@@ -7,7 +7,7 @@ Permite que el asistente actúe sobre Kodi y ListenBrainz con tools ejecutadas p
 ## ADDED Requirements
 
 ### Requirement: Tools de Kodi nativas
-El sistema SHALL ofrecer sin servidor MCP las tools de Kodi de reproducción, biblioteca y cola, con los mismos nombres, descripciones y parámetros que las del servidor MCP, ejecutadas contra el Kodi al que está conectada la app.
+El sistema SHALL ofrecer sin servidor MCP las tools de Kodi de reproducción, biblioteca, cola y favoritos, con los mismos nombres, descripciones y parámetros que las del servidor MCP, ejecutadas contra el Kodi al que está conectada la app.
 
 #### Scenario: Sin MCP configurado
 - **WHEN** el usuario pide pausar la reproducción sin tener configurado ningún servidor MCP
@@ -83,6 +83,20 @@ El sistema SHALL devolver de ListenBrainz solo los campos que el modelo usa, con
 #### Scenario: Historial
 - **WHEN** se consultan 25 escuchas
 - **THEN** cada una trae canción, artista, `recording_mbid` y `listened_at`, y al menos 20 caben en el resultado que recibe el modelo
+
+### Requirement: Datos de lo que suena
+El estado de reproducción SHALL incluir el género de la pista y, si Kodi lo tiene, su MBID como `recording_mbid`.
+
+#### Scenario: Me gusta en ListenBrainz
+- **WHEN** el usuario pide marcar en ListenBrainz la canción que suena y está etiquetada con MBID
+- **THEN** el modelo obtiene el `recording_mbid` del estado de reproducción
+
+### Requirement: Filtros que no se pueden combinar
+Si un listado recibe un id y un filtro de texto, el sistema MUST devolver un error que diga cómo hacerlo, en lugar de ignorar el texto.
+
+#### Scenario: Título dentro de un género
+- **WHEN** el modelo pide canciones con `genreid` y `search`
+- **THEN** no se llama a Kodi y el error indica usar el nombre del género
 
 ### Requirement: Listados compactos
 El sistema SHALL devolver de cada canción solo su identificador y su título, y cada género como `id:nombre`, para que quepan en el contexto del modelo.

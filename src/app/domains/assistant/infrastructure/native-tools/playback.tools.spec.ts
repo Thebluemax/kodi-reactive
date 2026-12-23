@@ -54,6 +54,19 @@ describe('tools nativas de reproducción', () => {
     );
   });
 
+  it('el estado da el género y el MBID como recording_mbid', async () => {
+    const kodi = new FakeKodi({
+      'Application.GetProperties': { volume: 50, muted: false },
+      'Player.GetActivePlayers': [{ playerid: 0, type: 'audio' }],
+      'Player.GetProperties': { speed: 1 },
+      'Player.GetItem': { item: { genre: ['Techno'], musicbrainztrackid: 'mbid-1' } }
+    });
+
+    const status = (await run('kodi_playback_status', kodi)) as { item: unknown };
+
+    expect(status.item).toEqual({ genre: ['Techno'], recording_mbid: 'mbid-1' });
+  });
+
   it('volumen y silencio', async () => {
     const kodi = new FakeKodi({ 'Application.SetVolume': 30, 'Application.SetMute': true });
 

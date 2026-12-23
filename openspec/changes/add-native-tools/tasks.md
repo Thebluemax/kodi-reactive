@@ -31,6 +31,8 @@
 
 - [x] 3.6 Surgido en QA: fecha actual en el prompt y periodos en curso en las estadísticas; verificar con specs y contra el modelo real
 
+- [x] 3.7 Surgido en QA: cabeceras de navegador para la API de Claude; favoritos nativos; género y `recording_mbid` en el estado; error al combinar id y texto (app y `mcp/`)
+
 ## 4. Verificación
 
 - [x] 4.1 Ejecutar tests, lint y build sin errores

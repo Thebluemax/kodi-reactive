@@ -16,7 +16,9 @@ El asistente de chat solo puede actuar sobre Kodi a través del servidor MCP (`m
 - Sin selector nuevo en la interfaz: los ajustes del MCP se presentan como opcionales.
 - Surgido en QA («pon Madonna» acababa sin respuesta): el prompt pone la música de un artista con su id, sin listar canciones; Ollama se usa sin razonamiento; una respuesta vacía se dice en el chat.
 
-Fuera de alcance: mando, favoritos y mantenimiento nativos (siguen disponibles por MCP), y compartir las definiciones entre `mcp/` y la app (fase 2 del issue).
+Surgido en QA con un modelo comercial: favoritos de Kodi nativos (3 tools); el estado de reproducción da género y `recording_mbid`; combinar un id con un filtro de texto es un error en lugar de ignorar el texto; cabeceras de navegador para la API de Claude.
+
+Fuera de alcance: mando y mantenimiento nativos (siguen disponibles por MCP), y compartir las definiciones entre `mcp/` y la app (fase 2 del issue).
 
 ## Capabilities
 

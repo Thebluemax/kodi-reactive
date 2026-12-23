@@ -33,6 +33,9 @@ const PARAMETERS: Readonly<Record<string, string>> = {
   kodi_playlist_add: 'playlistid songids albumids',
   kodi_playlist_clear: 'playlistid',
   kodi_playlist_remove: 'position* playlistid',
+  kodi_list_favourites: '',
+  kodi_favourite_current: '',
+  kodi_unfavourite_current: '',
   listenbrainz_top_artists: 'user range year count',
   listenbrainz_top_releases: 'user range year count',
   listenbrainz_top_recordings: 'user range year count',
@@ -71,7 +74,7 @@ describe('NativeToolsRepository', () => {
 
   afterEach(() => localStorage.clear());
 
-  it('ofrece las tools de reproducción, biblioteca, cola y ListenBrainz', async () => {
+  it('ofrece las tools de reproducción, biblioteca, cola, favoritos y ListenBrainz', async () => {
     const names = (await repository.listTools()).map(tool => tool.name);
 
     expect(names.sort()).toEqual(
@@ -79,6 +82,7 @@ describe('NativeToolsRepository', () => {
         ...EXPECTED_GROUPS.playback,
         ...EXPECTED_GROUPS.library,
         ...EXPECTED_GROUPS.queue,
+        ...EXPECTED_GROUPS['kodi-favourites'],
         ...EXPECTED_GROUPS['listenbrainz-read'],
         ...EXPECTED_GROUPS['listenbrainz-write']
       ].sort()

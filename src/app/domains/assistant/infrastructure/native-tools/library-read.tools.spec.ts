@@ -24,10 +24,20 @@ describe('tools nativas de biblioteca', () => {
     });
   });
 
-  it('el filtro por id gana al texto y respeta offset y limit', async () => {
+  it('un id mezclado con texto es un error, sin llamar a Kodi', async () => {
+    const kodi = new FakeKodi();
+
+    await expectAsync(
+      run('kodi_list_songs', kodi, { genreid: 1, search: 'amor' })
+    ).toBeRejectedWithError(/no se puede combinar con search/);
+
+    expect(kodi.calls).toEqual([]);
+  });
+
+  it('el filtro por id respeta offset y limit', async () => {
     const kodi = new FakeKodi({ 'AudioLibrary.GetSongs': {} });
 
-    await run('kodi_list_songs', kodi, { artistid: 7, genre: 'Pop', offset: 10, limit: 5 });
+    await run('kodi_list_songs', kodi, { artistid: 7, offset: 10, limit: 5 });
 
     expect(params(kodi)['filter']).toEqual({ artistid: 7 });
     expect(params(kodi)['limits']).toEqual({ start: 10, end: 15 });

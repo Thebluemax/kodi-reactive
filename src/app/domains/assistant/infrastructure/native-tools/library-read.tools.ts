@@ -38,6 +38,14 @@ function idFilter(args: ToolArgs, allowed: readonly IdKey[]): Record<string, num
       `Indica solo uno de: ${allowed.join(', ')} (se recibieron ${given.join(' y ')}).`
     );
   }
+  // Kodi no combina un id con filtros de texto: mejor fallar que ignorarlos.
+  const text = (['search', 'genre', 'artist', 'album'] as const).filter(key => args[key]);
+  if (given.length === 1 && text.length > 0) {
+    throw new Error(
+      `${given[0]} no se puede combinar con ${text.join(', ')}. Para cruzar filtros quita el id ` +
+        'y usa los nombres (genre, artist, album, search).'
+    );
+  }
   return given.length === 1 ? { [given[0]]: args[given[0]] } : undefined;
 }
 
@@ -113,7 +121,7 @@ const PAGING = {
 
 const ARTIST_ID: PropertySchema = {
   type: 'integer',
-  description: 'Filtrar por id de artista (rápido; prioritario sobre el nombre).'
+  description: 'Filtrar por id de artista (rápido; no se combina con filtros de texto).'
 };
 const ALBUM_ID: PropertySchema = { type: 'integer', description: 'Filtrar por id de álbum.' };
 const GENRE_ID: PropertySchema = { type: 'integer', description: 'Filtrar por id de género.' };

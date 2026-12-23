@@ -13,7 +13,7 @@
 
 **Non-Goals:**
 
-- Resto de grupos, definiciones compartidas con `mcp/`, selector de origen.
+- Mando y mantenimiento, definiciones compartidas con `mcp/`, selector de origen.
 
 ## Decisions
 
@@ -33,6 +33,8 @@
 - **El recorte vive en `shared/utils`**, como funciones puras que compila también `mcp/`, para que las dos salidas no diverjan.
 - **Descripciones de ListenBrainz propias cuando el modelo fallaba con las del MCP**: inventaba `user: "tu_usuario"` y contestaba «qué he escuchado» con la actividad, que solo trae recuentos. Nombres y parámetros siguen iguales.
 - **Un MBID de playlist se comprueba antes de ponerlo en la ruta**, para que un valor inventado no acabe en otra operación con el token.
+
+- **Cabeceras de navegador solo para `api.anthropic.com`**: sin `anthropic-dangerous-direct-browser-access` la API bloquea por CORS; otros servidores rechazarían cabeceras que no esperan.
 
 ## Risks / Trade-offs
 

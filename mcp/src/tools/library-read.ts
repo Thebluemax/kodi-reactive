@@ -61,7 +61,7 @@ interface ListParams {
   album?: string;
   // Filtros por identificador (rápidos e indexados en Kodi). Filtrar canciones
   // por NOMBRE de artista/álbum es muy lento en bibliotecas grandes; por id es
-  // inmediato. Si se da un id, tiene prioridad sobre los filtros por texto.
+  // inmediato. Un id no se combina con filtros de texto: es un error.
   artistid?: number;
   albumid?: number;
   genreid?: number;
@@ -93,6 +93,14 @@ function idFilter(
   const given = allowed.filter(key => p[key] !== undefined);
   if (given.length > 1) {
     throw new Error(`Indica solo uno de: ${allowed.join(', ')} (se recibieron ${given.join(' y ')}).`);
+  }
+  // Kodi no combina un id con filtros de texto: mejor fallar que ignorarlos.
+  const text = (['search', 'genre', 'artist', 'album'] as const).filter(key => p[key]);
+  if (given.length === 1 && text.length > 0) {
+    throw new Error(
+      `${given[0]} no se puede combinar con ${text.join(', ')}. Para cruzar filtros quita el id ` +
+        'y usa los nombres (genre, artist, album, search).'
+    );
   }
   return given.length === 1 ? { [given[0]]: p[given[0]] as number } : undefined;
 }
@@ -155,7 +163,7 @@ const ARTIST_PROPS: string[] = [];
 
 /**
  * Canciones; filtrables por id (artistid/albumid/genreid, rápido) o por texto
- * (género/artista/álbum/título). El id tiene prioridad.
+ * (género/artista/álbum/título). El id va solo, sin texto.
  */
 export async function listSongs(
   kodi: KodiClient,
@@ -354,7 +362,7 @@ const ARTIST_ID = z
   .number()
   .int()
   .optional()
-  .describe('Filtrar por id de artista (rápido; prioritario sobre el nombre).');
+  .describe('Filtrar por id de artista (rápido; no se combina con filtros de texto).');
 const ALBUM_ID = z.number().int().optional().describe('Filtrar por id de álbum.');
 const GENRE_ID = z.number().int().optional().describe('Filtrar por id de género.');
 

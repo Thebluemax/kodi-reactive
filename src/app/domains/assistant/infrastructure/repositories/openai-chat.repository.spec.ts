@@ -276,6 +276,21 @@ describe('OpenAiChatRepository.chat', () => {
     expect('Authorization' in without.calls[0].headers).toBeFalse();
   });
 
+  it('las cabeceras de navegador de Claude solo van a su API', async () => {
+    const claude = recordingFetch(() => sse(['[DONE]']));
+    const url = 'https://api.anthropic.com/v1';
+    await collect(setup(claude.fn, () => ({ url, apiKey: 'sk-1' })).chat(request()));
+
+    expect(claude.calls[0].headers['anthropic-dangerous-direct-browser-access']).toBe('true');
+    expect(claude.calls[0].headers['anthropic-version']).toBe('2023-06-01');
+
+    TestBed.resetTestingModule();
+    const other = recordingFetch(() => sse(['[DONE]']));
+    await collect(setup(other.fn).chat(request()));
+
+    expect(Object.keys(other.calls[0].headers)).toEqual(['Content-Type']);
+  });
+
   it('quita las barras finales de la URL base', async () => {
     const { fn, calls } = recordingFetch(() => sse(['[DONE]']));
 

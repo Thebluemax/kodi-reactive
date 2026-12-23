@@ -77,14 +77,14 @@ test('listSongs por artistid usa el shortcut de id (rápido), no el nombre', asy
   assert.equal((sent[0].params['properties'] as string[]).includes('artist'), false);
 });
 
-test('listSongs: el id tiene prioridad sobre el filtro por texto', async () => {
-  const { kodi, sent } = stubKodi({
-    'AudioLibrary.GetSongs': { songs: [], limits: { total: 0 } }
-  });
+test('listSongs: un id mezclado con texto es un error, sin llamar a Kodi', async () => {
+  const { kodi, sent } = stubKodi({});
 
-  await listSongs(kodi, { artistid: 1506, genre: 'Pop', artist: 'otro' });
-
-  assert.deepEqual(sent[0].params['filter'], { artistid: 1506 });
+  await assert.rejects(
+    listSongs(kodi, { genreid: 1, search: 'amor' }),
+    /no se puede combinar con search/
+  );
+  assert.equal(sent.length, 0);
 });
 
 test('listSongs con varios filtros los combina con and', async () => {

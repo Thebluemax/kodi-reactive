@@ -27,6 +27,15 @@ async function withPlayer(
   return player ? work(player) : NOTHING_PLAYING;
 }
 
+/** El MBID de la grabación, con el nombre que piden las tools de ListenBrainz. */
+function withRecordingMbid(item: Record<string, unknown> | undefined) {
+  if (!item) {
+    return null;
+  }
+  const { musicbrainztrackid, ...rest } = item;
+  return musicbrainztrackid ? { ...rest, recording_mbid: musicbrainztrackid } : rest;
+}
+
 async function playbackStatus(kodi: KodiPort): Promise<unknown> {
   const [app, player] = await Promise.all([
     kodi.query<{ volume: number; muted: boolean }>(Methods.ApplicationGetProperties, [
@@ -46,7 +55,7 @@ async function playbackStatus(kodi: KodiPort): Promise<unknown> {
     ]),
     kodi.query<{ item?: Record<string, unknown> }>(Methods.PlayerGetItem, [
       player.playerid,
-      ['title', 'artist', 'album', 'duration', 'file']
+      ['title', 'artist', 'album', 'genre', 'duration', 'file', 'musicbrainztrackid']
     ])
   ]);
 
@@ -58,7 +67,7 @@ async function playbackStatus(kodi: KodiPort): Promise<unknown> {
     paused: speed === 0,
     player,
     properties,
-    item: item.item ?? null,
+    item: withRecordingMbid(item.item),
     volume: app.volume,
     muted: app.muted
   };
@@ -81,7 +90,7 @@ export const PLAYBACK_TOOLS: readonly NativeTool[] = [
   {
     name: 'kodi_playback_status',
     description:
-      'Devuelve qué está reproduciendo Kodi (item y progreso) y el ' +
+      'Devuelve qué está reproduciendo Kodi (item con su género y recording_mbid, y progreso) y el ' +
       'volumen, o indica que no hay nada reproduciéndose.',
     inputSchema: objectSchema(),
     run: playbackStatus

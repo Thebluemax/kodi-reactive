@@ -15,6 +15,7 @@ import { KodiRpcService } from '@shared/services/kodi-rpc.service';
 import { ToolInfo } from '../../domain/entities/tool-info.entity';
 import { ToolExecution } from '../../domain/entities/tool-result.entity';
 import { ToolsRepository } from '../../domain/repositories/tools.repository';
+import { FAVOURITES_TOOLS } from '../native-tools/favourites.tools';
 import { LIBRARY_READ_TOOLS } from '../native-tools/library-read.tools';
 import { LISTENBRAINZ_TOOLS, ListenBrainzPort } from '../native-tools/listenbrainz.tools';
 import { KodiPort, NativeTool, validateArgs } from '../native-tools/native-tool';
@@ -24,7 +25,8 @@ import { QUEUE_TOOLS } from '../native-tools/queue.tools';
 const KODI_TOOLS: readonly NativeTool[] = [
   ...PLAYBACK_TOOLS,
   ...LIBRARY_READ_TOOLS,
-  ...QUEUE_TOOLS
+  ...QUEUE_TOOLS,
+  ...FAVOURITES_TOOLS
 ];
 
 const NATIVE_TOOLS = [...KODI_TOOLS, ...LISTENBRAINZ_TOOLS];
